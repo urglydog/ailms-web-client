@@ -71,6 +71,8 @@ export default function AntiCheatExamPage() {
   const [violationCount, setViolationCount] = useState(0);
   // Bài có giám sát: học viên phải xác nhận đã đọc quy định trước khi bắt đầu.
   const [rulesAccepted, setRulesAccepted] = useState(false);
+  // Lịch sử làm bài chỉ hiện vài lượt gần nhất để nút "Bắt đầu" không bị đẩy xuống cuối trang khi đã làm nhiều lần.
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const hasAutoSubmittedRef = useRef(false);
 
@@ -1199,6 +1201,13 @@ export default function AntiCheatExamPage() {
 
     const sortedHistory = [...(history || [])].sort((a, b) => parseDate(a.submittedAt) - parseDate(b.submittedAt));
     const ongoingAttempt = history?.find(h => h.status === 'IN_PROGRESS');
+    const HISTORY_PREVIEW = 5;
+    // Mới nhất lên đầu; giữ số thứ tự lượt gốc (lượt 35 vẫn là 35).
+    const historyRows = sortedHistory
+      .map((h, index) => ({ h, index }))
+      .filter(({ h }) => h.status !== 'IN_PROGRESS')
+      .reverse();
+    const visibleHistoryRows = showAllHistory ? historyRows : historyRows.slice(0, HISTORY_PREVIEW);
     const completedAttempts = sortedHistory.filter(h => h.status === 'COMPLETED');
     const completedCount = completedAttempts.length;
     const highestAttempt = completedAttempts.length > 0 
@@ -1338,9 +1347,7 @@ export default function AntiCheatExamPage() {
                       </td>
                     </tr>
                   ) : (
-                    sortedHistory.map((h, index) => {
-                      if (h.status === 'IN_PROGRESS') return null;
-
+                    visibleHistoryRows.map(({ h, index }) => {
                       const formatSubmittedAt = (d: string | number[]) => {
                         if (Array.isArray(d)) {
                           return new Date(d[0] || 0, (d[1] || 1) - 1, d[2] || 1, d[3] || 0, d[4] || 0, d[5] || 0).toLocaleString('vi-VN');
@@ -1376,6 +1383,15 @@ export default function AntiCheatExamPage() {
               </table>
               </div>
             </div>
+            {historyRows.length > HISTORY_PREVIEW && (
+              <button
+                type="button"
+                onClick={() => setShowAllHistory((v) => !v)}
+                className="mt-3 text-sm font-semibold text-accent hover:underline"
+              >
+                {showAllHistory ? t('historyShowLess') : t('historyShowMore', { count: historyRows.length - HISTORY_PREVIEW })}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col items-center mt-8 space-y-4 pb-8">

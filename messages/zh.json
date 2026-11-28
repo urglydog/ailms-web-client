@@ -6697,6 +6697,8 @@
       "rule5": "AI 或系统检测到的异常行为会被记为违规。违规次数达到本测验设定的上限时，系统将自动提交并关闭本次考试。",
       "rule6": "部分检测依赖于设备和浏览器；设备不支持的检测不会生效，但上述规则依然适用。",
       "ackLabel": "我已阅读并同意遵守以上监考规则。",
+      "historyShowMore": "显示更早的 {count} 次作答",
+      "historyShowLess": "收起历史记录",
       "officialScore": "您的正式成绩",
       "officialNote": "系统会记录您所有考试中的最高分。",
       "scorePoints": "{score} 分（十分制）",

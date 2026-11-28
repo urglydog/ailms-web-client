@@ -6697,6 +6697,8 @@
       "rule5": "Unusual behavior detected by AI or the system is marked as a violation. When the number of violations reaches the limit set for this quiz, your attempt is submitted automatically and closed.",
       "rule6": "Some checks depend on your device and browser. A check your device does not support is not applied, but the rules above still apply.",
       "ackLabel": "I have read and agree to follow these proctoring rules.",
+      "historyShowMore": "Show {count} older attempts",
+      "historyShowLess": "Collapse history",
       "officialScore": "Your official score",
       "officialNote": "The system records the highest score among your attempts.",
       "scorePoints": "{score} points (out of 10)",
