@@ -82,6 +82,7 @@ export type ViolationType =
   | 'AUDIO_VOICE_DETECTED'
   | 'DEVTOOLS_OPEN'
   | 'COPY_PASTE_BLOCKED'
+  | 'SCREENSHOT'
   | 'IDLE_TOO_LONG';
 
 export interface ViolationReq {

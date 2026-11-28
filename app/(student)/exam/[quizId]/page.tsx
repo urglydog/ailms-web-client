@@ -69,6 +69,8 @@ export default function AntiCheatExamPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [violationCount, setViolationCount] = useState(0);
+  // Bài có giám sát: học viên phải xác nhận đã đọc quy định trước khi bắt đầu.
+  const [rulesAccepted, setRulesAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const hasAutoSubmittedRef = useRef(false);
 
@@ -1279,6 +1281,22 @@ export default function AntiCheatExamPage() {
                   <p className="text-danger font-semibold text-sm flex items-center gap-2">
                     {t('proctoredNote')}
                   </p>
+                  <h4 className="mt-4 mb-1 text-sm font-bold text-ink">{t('rulesTitle')}</h4>
+                  <p className="m-0 text-sm text-ink-muted">{t('rulesIntro')}</p>
+                  <ol className="mt-3 mb-0 list-decimal space-y-1.5 pl-5 text-sm text-ink">
+                    {(['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6'] as const).map((key) => (
+                      <li key={key}>{t(key)}</li>
+                    ))}
+                  </ol>
+                  <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={rulesAccepted}
+                      onChange={(e) => setRulesAccepted(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-accent"
+                    />
+                    <span>{t('ackLabel')}</span>
+                  </label>
                 </div>
               )}
             </div>
@@ -1392,7 +1410,7 @@ export default function AntiCheatExamPage() {
             ) : (
               <button
                 onClick={startExam}
-                disabled={(!isProctored ? false : !isModelLoaded) || isStarting}
+                disabled={(!isProctored ? false : !isModelLoaded || !rulesAccepted) || isStarting}
                 className="bg-accent hover:bg-accent-hover text-white font-bold py-3 px-8 rounded-full shadow-lg transition disabled:opacity-50"
               >
                 {isStarting ? t('preparing') : (!isProctored ? t('startNew') : isModelLoaded ? t('startWithCamera') : t('loadingModel'))}
