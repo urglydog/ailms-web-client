@@ -6697,6 +6697,8 @@
       "rule5": "Hành vi bất thường mà AI hoặc hệ thống phát hiện sẽ được đánh dấu là vi phạm. Khi số lần vi phạm đạt giới hạn của bài thi, bài làm được tự động nộp và đóng lại.",
       "rule6": "Một số kiểm tra phụ thuộc vào thiết bị và trình duyệt. Kiểm tra nào thiết bị không hỗ trợ sẽ không được áp dụng, nhưng các quy định trên vẫn có hiệu lực.",
       "ackLabel": "Tôi đã đọc và đồng ý tuân thủ các quy định giám sát trên.",
+      "historyShowMore": "Xem thêm {count} lượt cũ hơn",
+      "historyShowLess": "Thu gọn lịch sử",
       "officialScore": "Điểm chính thức của bạn",
       "officialNote": "Hệ thống ghi nhận điểm cao nhất trong số các lần thi của bạn.",
       "scorePoints": "{score} điểm (Hệ 10)",
