@@ -69,6 +69,10 @@ export default function AntiCheatExamPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [violationCount, setViolationCount] = useState(0);
+  // Bài có giám sát: học viên phải xác nhận đã đọc quy định trước khi bắt đầu.
+  const [rulesAccepted, setRulesAccepted] = useState(false);
+  // Lịch sử làm bài chỉ hiện vài lượt gần nhất để nút "Bắt đầu" không bị đẩy xuống cuối trang khi đã làm nhiều lần.
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const hasAutoSubmittedRef = useRef(false);
 
@@ -1197,6 +1201,13 @@ export default function AntiCheatExamPage() {
 
     const sortedHistory = [...(history || [])].sort((a, b) => parseDate(a.submittedAt) - parseDate(b.submittedAt));
     const ongoingAttempt = history?.find(h => h.status === 'IN_PROGRESS');
+    const HISTORY_PREVIEW = 5;
+    // Mới nhất lên đầu; giữ số thứ tự lượt gốc (lượt 35 vẫn là 35).
+    const historyRows = sortedHistory
+      .map((h, index) => ({ h, index }))
+      .filter(({ h }) => h.status !== 'IN_PROGRESS')
+      .reverse();
+    const visibleHistoryRows = showAllHistory ? historyRows : historyRows.slice(0, HISTORY_PREVIEW);
     const completedAttempts = sortedHistory.filter(h => h.status === 'COMPLETED');
     const completedCount = completedAttempts.length;
     const highestAttempt = completedAttempts.length > 0 
@@ -1279,6 +1290,22 @@ export default function AntiCheatExamPage() {
                   <p className="text-danger font-semibold text-sm flex items-center gap-2">
                     {t('proctoredNote')}
                   </p>
+                  <h4 className="mt-4 mb-1 text-sm font-bold text-ink">{t('rulesTitle')}</h4>
+                  <p className="m-0 text-sm text-ink-muted">{t('rulesIntro')}</p>
+                  <ol className="mt-3 mb-0 list-decimal space-y-1.5 pl-5 text-sm text-ink">
+                    {(['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6'] as const).map((key) => (
+                      <li key={key}>{t(key)}</li>
+                    ))}
+                  </ol>
+                  <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={rulesAccepted}
+                      onChange={(e) => setRulesAccepted(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-accent"
+                    />
+                    <span>{t('ackLabel')}</span>
+                  </label>
                 </div>
               )}
             </div>
@@ -1320,9 +1347,7 @@ export default function AntiCheatExamPage() {
                       </td>
                     </tr>
                   ) : (
-                    sortedHistory.map((h, index) => {
-                      if (h.status === 'IN_PROGRESS') return null;
-
+                    visibleHistoryRows.map(({ h, index }) => {
                       const formatSubmittedAt = (d: string | number[]) => {
                         if (Array.isArray(d)) {
                           return new Date(d[0] || 0, (d[1] || 1) - 1, d[2] || 1, d[3] || 0, d[4] || 0, d[5] || 0).toLocaleString('vi-VN');
@@ -1358,6 +1383,15 @@ export default function AntiCheatExamPage() {
               </table>
               </div>
             </div>
+            {historyRows.length > HISTORY_PREVIEW && (
+              <button
+                type="button"
+                onClick={() => setShowAllHistory((v) => !v)}
+                className="mt-3 text-sm font-semibold text-accent hover:underline"
+              >
+                {showAllHistory ? t('historyShowLess') : t('historyShowMore', { count: historyRows.length - HISTORY_PREVIEW })}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col items-center mt-8 space-y-4 pb-8">
@@ -1392,7 +1426,7 @@ export default function AntiCheatExamPage() {
             ) : (
               <button
                 onClick={startExam}
-                disabled={(!isProctored ? false : !isModelLoaded) || isStarting}
+                disabled={(!isProctored ? false : !isModelLoaded || !rulesAccepted) || isStarting}
                 className="bg-accent hover:bg-accent-hover text-white font-bold py-3 px-8 rounded-full shadow-lg transition disabled:opacity-50"
               >
                 {isStarting ? t('preparing') : (!isProctored ? t('startNew') : isModelLoaded ? t('startWithCamera') : t('loadingModel'))}
