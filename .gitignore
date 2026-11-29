@@ -4,6 +4,9 @@ node_modules/
 .pnp.js
 .yarn/install-state.gz
 
+# ── Wasm MediaPipe: chép từ node_modules lúc postinstall (scripts/copy-vision-assets.mjs), không commit ──
+public/mediapipe/*/wasm/
+
 # ── Next.js build ──────────────────────────────
 .next/
 out/

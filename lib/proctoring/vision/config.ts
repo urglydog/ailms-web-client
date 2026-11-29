@@ -1,0 +1,82 @@
+/**
+ * Cấu hình giám sát bằng thị giác chạy NGAY TRÊN TRÌNH DUYỆT (MediaPipe) — giai đoạn B của "Giám sát thi v2".
+ *
+ * Mọi ngưỡng nằm ở đây, không rải số cứng. Các ngưỡng có ghi "khởi điểm" là giá trị ban đầu CHƯA hiệu chỉnh trên
+ * dữ liệu thật; vì vậy BE đang xếp các loại vi phạm thị giác mới ở chế độ "chỉ ghi nhận" (không cộng số đếm tự nộp
+ * bài) cho tới khi có bảng hiệu chỉnh — xem `PROCTORING_VIOLATION_TYPES_ADVISORY` ở BE.
+ */
+
+/** Đổi số này khi thay model/wasm để trình duyệt tải bản mới (các file được cache `immutable` 1 năm). */
+export const VISION_ASSET_VERSION = 'v1';
+const VISION_ASSET_BASE = `/mediapipe/${VISION_ASSET_VERSION}`;
+
+export const VISION_PATHS = {
+  /** Thư mục wasm do `scripts/copy-vision-assets.mjs` chép từ node_modules (không commit). */
+  wasm: `${VISION_ASSET_BASE}/wasm`,
+  faceLandmarker: `${VISION_ASSET_BASE}/models/face_landmarker.task`,
+  objectDetector: `${VISION_ASSET_BASE}/models/efficientdet_lite0.tflite`,
+} as const;
+
+/**
+ * Công tắc tổng. Mặc định TẮT: chỉ bật khi đặt `NEXT_PUBLIC_PROCTORING_VISION=on` (Vercel: bật riêng môi trường
+ * Preview để thử trước). Tắt/đổi về khác `on` rồi deploy lại = quay về hoàn toàn đường face-api cũ.
+ */
+export const PROCTORING_VISION_ENABLED = process.env.NEXT_PUBLIC_PROCTORING_VISION === 'on';
+
+export const PROCTORING_THRESHOLDS = {
+  // --- Nhịp quét ---
+  /** Face Landmarker ~5 khung/giây. */
+  landmarkerIntervalMs: 200,
+  /** Nhịp hạ xuống khi máy yếu (xử lý trung bình 1 khung > slowAvgMs trong slowWindowMs). */
+  slowIntervalMs: 500,
+  slowAvgMs: 120,
+  slowWindowMs: 10_000,
+  /** Object Detector mỗi 3 giây. */
+  objectIntervalMs: 3_000,
+  /** Số lần phát hiện liên tiếp (~6 giây) mới coi là có vật thể. */
+  objectConsecutive: 2,
+  /** Số lần quét lỗi liên tiếp thì coi là hỏng nặng và rơi về face-api. */
+  fatalConsecutiveErrors: 5,
+
+  // --- Có mặt / nhiều người ---
+  noFaceMs: 3_000,
+  multiFaceMs: 2_000,
+
+  // --- Hiệu chỉnh cá nhân (baseline) ---
+  calibrationMs: 10_000,
+  calibrationMinSamples: 15,
+
+  // --- Quay đầu (độ lệch so với baseline, đơn vị độ) — khởi điểm ---
+  headYawDeg: 25,
+  headPitchDeg: 20,
+  headTurnedMs: 2_000,
+
+  // --- Ánh mắt — khởi điểm ---
+  /** Độ lệch tỉ lệ vị trí mống mắt trong mắt (0..1). */
+  gazeRatioDelta: 0.18,
+  /** Độ lệch điểm blendshape eyeLook* (0..1). */
+  gazeBlendDelta: 0.35,
+  /** Mức tăng của điểm nhìn xuống so với baseline (thường là điện thoại/tài liệu trên bàn). */
+  gazeDownDelta: 0.4,
+  gazeAwayMs: 3_000,
+  /** Điểm chớp mắt trung bình trên mức này thì bỏ qua khung. */
+  blinkScore: 0.5,
+
+  // --- Mấp máy môi — khởi điểm ---
+  mouthWindowMs: 3_000,
+  mouthMinCrossings: 4,
+  mouthMinAmplitude: 0.12,
+  /** Dải trễ quanh mức giữa, tính theo tỉ lệ biên độ, để nhiễu nhỏ không bị đếm là dao động. */
+  mouthHysteresis: 0.15,
+  /** Mic có tiếng trong khoảng này thì coi là "đang có giọng nói". */
+  voiceWindowMs: 3_000,
+
+  // --- Vật thể (COCO) ---
+  phoneScore: 0.5,
+  bookScore: 0.5,
+
+  /** Mỗi loại tối đa 1 lần ghi vi phạm / khoảng này. */
+  emitThrottleMs: 20_000,
+} as const;
+
+export type ProctoringThresholds = typeof PROCTORING_THRESHOLDS;
