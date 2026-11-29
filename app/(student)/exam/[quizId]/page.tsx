@@ -1721,8 +1721,9 @@ export default function AntiCheatExamPage() {
                         <div>{`mặt ${visionDebug.faces} | hiệu chỉnh ${visionDebug.calibrated ? 'xong' : `${visionDebug.calibratingSec}s/${Math.round(PROCTORING_THRESHOLDS.calibrationMs / 1000)}s`} | trạng thái ${visionDebug.status}`}</div>
                         <div>{`đầu yaw ${fmtDebug(visionDebug.yaw, 0)} pitch ${fmtDebug(visionDebug.pitch, 0)} | lệch ${fmtDebug(visionDebug.dYaw, 0)}/${fmtDebug(visionDebug.dPitch, 0)} | quay ${visionDebug.headTurned ? 'CÓ' : 'không'}`}</div>
                         <div>{`mắt ngang ${fmtDebug(visionDebug.gazeRatioH, 2)} blend ${fmtDebug(visionDebug.gazeBlendH, 2)} xuống ${fmtDebug(visionDebug.gazeBlendDown, 2)} | rời ${visionDebug.gazeAway ? 'CÓ' : 'không'}`}</div>
+                        <div>{`mắt lệch: ngang ${fmtDebug(visionDebug.gazeDRatio, 2)}/${PROCTORING_THRESHOLDS.gazeRatioDelta} blend ${fmtDebug(visionDebug.gazeDBlend, 2)}/${PROCTORING_THRESHOLDS.gazeBlendDelta} xuống ${fmtDebug(visionDebug.gazeDDown, 2)}/${PROCTORING_THRESHOLDS.gazeDownDelta}`}</div>
                         <div>{`miệng jawOpen ${fmtDebug(visionDebug.jawOpen, 2)} | mấp máy ${visionDebug.lipMoving ? 'CÓ' : 'không'} | mic ${visionDebug.voice ? 'có tiếng' : 'im'}`}</div>
-                        <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (điểm cao nhất, ngưỡng ${PROCTORING_THRESHOLDS.phoneScore})`}</div>
+                        <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (ngưỡng ${PROCTORING_THRESHOLDS.phoneScore}) | thấy: ${visionDebug.objectTop}`}</div>
                         <div>{`mic ${micDebug || '–'}`}</div>
                       </>
                     ) : (

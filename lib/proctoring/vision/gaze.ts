@@ -36,8 +36,19 @@ export interface GazeBaseline {
 export interface GazeLimits {
   ratioDelta: number;
   blendDelta: number;
+  /** Một tín hiệu đơn lẻ vượt ngưỡng × hệ số này cũng đủ để báo. */
+  strongFactor: number;
   downDelta: number;
   blinkScore: number;
+}
+
+/** Độ lệch so với baseline (dùng cho chẩn đoán và cho `isGazeAway`). */
+export function gazeDeltas(sample: GazeSample, baseline: GazeBaseline): { ratio: number; blend: number; down: number } {
+  return {
+    ratio: Math.abs(sample.ratioH - baseline.ratioH),
+    blend: Math.abs(sample.blendH - baseline.blendH),
+    down: sample.blendDown - baseline.blendDown,
+  };
 }
 
 const RIGHT_EYE = { outer: 33, inner: 133, iris: 468 } as const;
@@ -80,14 +91,16 @@ export function computeGazeSample(landmarks: readonly Point2[], bs: Blendshapes)
 }
 
 /**
- * Ánh mắt rời màn hình. Để ưu tiên độ chính xác (ít báo nhầm): nhìn NGANG phải được CẢ hai tín hiệu (hình học mống
- * mắt và blendshape) cùng xác nhận; nhìn XUỐNG chỉ cần blendshape vượt mức tăng so với baseline. Đang chớp mắt thì bỏ qua.
+ * Ánh mắt rời màn hình. Nhìn NGANG: cả hai tín hiệu (hình học mống mắt và blendshape) cùng vượt ngưỡng, HOẶC một
+ * tín hiệu vượt rất mạnh (ngưỡng × `strongFactor`) — liếc mắt khi đầu đứng yên thường chỉ làm lệch ít. Nhìn XUỐNG:
+ * blendshape tăng vượt ngưỡng so với baseline. Đang chớp mắt thì bỏ qua.
  */
 export function isGazeAway(sample: GazeSample, baseline: GazeBaseline, limits: GazeLimits): boolean {
   if (sample.blink > limits.blinkScore) return false;
+  const d = gazeDeltas(sample, baseline);
   const horizontal =
-    Math.abs(sample.ratioH - baseline.ratioH) > limits.ratioDelta &&
-    Math.abs(sample.blendH - baseline.blendH) > limits.blendDelta;
-  const down = sample.blendDown - baseline.blendDown > limits.downDelta;
-  return horizontal || down;
+    (d.ratio > limits.ratioDelta && d.blend > limits.blendDelta) ||
+    d.ratio > limits.ratioDelta * limits.strongFactor ||
+    d.blend > limits.blendDelta * limits.strongFactor;
+  return horizontal || d.down > limits.downDelta;
 }

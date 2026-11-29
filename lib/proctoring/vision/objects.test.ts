@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestScores, nextStreak, summarizeObjects } from './objects';
+import { bestScores, nextStreak, summarizeObjects, topCategory } from './objects';
 
 const limits = { phoneScore: 0.5, bookScore: 0.5 };
 
@@ -51,5 +51,15 @@ describe('bestScores', () => {
 
   it('không có gì → 0', () => {
     expect(bestScores([])).toEqual({ phone: 0, book: 0 });
+  });
+});
+
+describe('topCategory', () => {
+  it('vật có điểm cao nhất, kể cả loại khác', () => {
+    expect(topCategory([{ categories: [{ categoryName: 'person', score: 0.87 }, { categoryName: 'cell phone', score: 0.3 }] }])).toBe('person 0.87');
+  });
+
+  it('không có gì → chuỗi báo không thấy', () => {
+    expect(topCategory([])).toBe('không thấy gì');
   });
 });
