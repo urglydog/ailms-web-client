@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendshapeMap, computeGazeSample, isGazeAway, MIN_LANDMARKS_WITH_IRIS, type GazeBaseline, type GazeLimits, type Point2 } from './gaze';
+import { blendshapeMap, computeGazeSample, gazeDeltas, isGazeAway, MIN_LANDMARKS_WITH_IRIS, type GazeBaseline, type GazeLimits, type Point2 } from './gaze';
 
 /** Tạo 478 điểm; đặt mắt phải (33/133/468) và mắt trái (362/263/473) với vị trí mống mắt theo tỉ lệ 0..1. */
 function face(irisRatio: number): Point2[] {
@@ -13,7 +13,7 @@ function face(irisRatio: number): Point2[] {
   return pts;
 }
 
-const limits: GazeLimits = { ratioDelta: 0.18, blendDelta: 0.35, downDelta: 0.4, blinkScore: 0.5 };
+const limits: GazeLimits = { ratioDelta: 0.1, blendDelta: 0.2, strongFactor: 2, downDelta: 0.25, blinkScore: 0.5 };
 const base: GazeBaseline = { ratioH: 0.5, blendH: 0, blendDown: 0.05 };
 
 describe('computeGazeSample', () => {
@@ -63,18 +63,35 @@ describe('isGazeAway', () => {
     expect(isGazeAway(straight, base, limits)).toBe(false);
   });
 
-  it('nhìn ngang cần CẢ hình học và blendshape cùng xác nhận', () => {
-    expect(isGazeAway({ ...straight, ratioH: 0.8, blendH: 0.7 }, base, limits)).toBe(true);
-    expect(isGazeAway({ ...straight, ratioH: 0.8 }, base, limits)).toBe(false); // chỉ hình học
-    expect(isGazeAway({ ...straight, blendH: 0.7 }, base, limits)).toBe(false); // chỉ blendshape
+  it('nhìn ngang: cả hai tín hiệu cùng vượt ngưỡng thì báo', () => {
+    expect(isGazeAway({ ...straight, ratioH: 0.65, blendH: 0.45 }, base, limits)).toBe(true);
+  });
+
+  it('một tín hiệu vượt ngưỡng nhưng yếu (dưới ngưỡng × hệ số) thì KHÔNG báo', () => {
+    expect(isGazeAway({ ...straight, ratioH: 0.65 }, base, limits)).toBe(false); // lệch 0.15: trên 0.1 nhưng dưới 0.2
+    expect(isGazeAway({ ...straight, blendH: 0.3 }, base, limits)).toBe(false); // lệch 0.3: trên 0.2 nhưng dưới 0.4
+  });
+
+  it('một tín hiệu rất mạnh (ngưỡng × hệ số) cũng đủ — liếc mắt khi đầu đứng yên', () => {
+    expect(isGazeAway({ ...straight, ratioH: 0.75 }, base, limits)).toBe(true); // lệch 0.25 > 0.2
+    expect(isGazeAway({ ...straight, blendH: 0.5 }, base, limits)).toBe(true); // lệch 0.5 > 0.4
   });
 
   it('nhìn xuống chỉ cần blendshape tăng vượt ngưỡng so với baseline', () => {
-    expect(isGazeAway({ ...straight, blendDown: 0.6 }, base, limits)).toBe(true);
-    expect(isGazeAway({ ...straight, blendDown: 0.3 }, base, limits)).toBe(false);
+    expect(isGazeAway({ ...straight, blendDown: 0.4 }, base, limits)).toBe(true); // tăng 0.35 > 0.25
+    expect(isGazeAway({ ...straight, blendDown: 0.2 }, base, limits)).toBe(false); // tăng 0.15
   });
 
   it('đang chớp mắt thì bỏ qua khung', () => {
     expect(isGazeAway({ ratioH: 0.9, blendH: 0.9, blendDown: 0.9, blink: 0.8 }, base, limits)).toBe(false);
+  });
+});
+
+describe('gazeDeltas', () => {
+  it('trả độ lệch tuyệt đối ngang và mức tăng nhìn xuống', () => {
+    const d = gazeDeltas({ ratioH: 0.35, blendH: -0.3, blendDown: 0.25, blink: 0 }, base);
+    expect(d.ratio).toBeCloseTo(0.15, 6);
+    expect(d.blend).toBeCloseTo(0.3, 6);
+    expect(d.down).toBeCloseTo(0.2, 6);
   });
 });

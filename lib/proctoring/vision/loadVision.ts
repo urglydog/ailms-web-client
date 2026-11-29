@@ -87,20 +87,15 @@ export async function loadObjectDetector(): Promise<ObjectDetector> {
   if (!detectorPromise) {
     detectorPromise = (async () => {
       const { mod, fileset } = await loadRuntime();
-      const make = (delegate: VisionDelegate) =>
-        mod.ObjectDetector.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: VISION_PATHS.objectDetector, delegate },
-          runningMode: 'VIDEO',
-          scoreThreshold: PROCTORING_THRESHOLDS.objectDetectorFloor,
-          categoryAllowlist: ['cell phone', 'book'],
-          maxResults: 3,
-        });
-      let instance: ObjectDetector;
-      try {
-        instance = await make('GPU');
-      } catch {
-        instance = await make('CPU');
-      }
+      // Model là bản int8 (lượng tử hóa): GPU delegate không chạy đúng loại này (trả kết quả rỗng thay vì báo lỗi — thấy
+      // ở lần thử 29/11/2026: 65 lượt quét, điểm điện thoại/sách luôn 0), nên dùng CPU. Mỗi 3 giây một lượt nên rất nhẹ.
+      // Không đặt allowlist: lọc điện thoại/sách ở `summarizeObjects`, để bảng chẩn đoán thấy cả vật khác (vd person).
+      const instance = await mod.ObjectDetector.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: VISION_PATHS.objectDetector, delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        scoreThreshold: PROCTORING_THRESHOLDS.objectDetectorFloor,
+        maxResults: 8,
+      });
       detector = instance;
       return instance;
     })().catch((err: unknown) => {

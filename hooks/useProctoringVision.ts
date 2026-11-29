@@ -4,11 +4,11 @@ import { useEffect, useRef, type RefObject } from 'react';
 import type { FaceLandmarker, FaceLandmarkerResult } from '@mediapipe/tasks-vision';
 import { PROCTORING_THRESHOLDS as TH } from '@/lib/proctoring/vision/config';
 import { createCalibrator } from '@/lib/proctoring/vision/calibration';
-import { blendshapeMap, computeGazeSample, isGazeAway, type GazeSample } from '@/lib/proctoring/vision/gaze';
+import { blendshapeMap, computeGazeSample, gazeDeltas, isGazeAway, type GazeSample } from '@/lib/proctoring/vision/gaze';
 import { angleDelta, extractHeadPose, isHeadTurned, type HeadPose } from '@/lib/proctoring/vision/headPose';
 import { createLipTracker } from '@/lib/proctoring/vision/mouth';
 import { fuseTalking } from '@/lib/proctoring/vision/fusion';
-import { bestScores, nextStreak, summarizeObjects } from '@/lib/proctoring/vision/objects';
+import { bestScores, nextStreak, summarizeObjects, topCategory } from '@/lib/proctoring/vision/objects';
 import { createSustained, createThrottle } from '@/lib/proctoring/vision/timing';
 import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/proctoring/vision/loadVision';
 
@@ -35,6 +35,10 @@ export interface VisionDebug {
   gazeBlendH: number | null;
   gazeBlendDown: number | null;
   gazeAway: boolean;
+  /** Độ lệch so với baseline: ngang (hình học), blendshape ngang, nhìn xuống. */
+  gazeDRatio: number | null;
+  gazeDBlend: number | null;
+  gazeDDown: number | null;
   jawOpen: number | null;
   lipMoving: boolean;
   voice: boolean;
@@ -43,6 +47,8 @@ export interface VisionDebug {
   objects: 'loading' | 'ready' | 'off';
   /** Số lượt quét vật thể đã chạy (0 mãi = bộ nhận diện chưa chạy). */
   objectScans: number;
+  /** Vật có điểm cao nhất bộ nhận diện thấy (mọi loại). */
+  objectTop: string;
   status: VisionStatus;
 }
 
@@ -108,8 +114,8 @@ export function useProctoringVision(options: Options): void {
     const dbg: VisionDebug = {
       delegate: '-', intervalMs: interval, avgMs: 0, fps: 0, frames: 0, errors: 0, faces: 0, calibrated: false,
       calibratingSec: 0, yaw: null, pitch: null, dYaw: null, dPitch: null, headTurned: false, gazeRatioH: null,
-      gazeBlendH: null, gazeBlendDown: null, gazeAway: false, jawOpen: null, lipMoving: false, voice: false,
-      phone: 0, book: 0, objects: 'loading', objectScans: 0, status: 'DETECTING',
+      gazeBlendH: null, gazeBlendDown: null, gazeAway: false, gazeDRatio: null, gazeDBlend: null, gazeDDown: null, jawOpen: null, lipMoving: false, voice: false,
+      phone: 0, book: 0, objects: 'loading', objectScans: 0, objectTop: '–', status: 'DETECTING',
     };
 
     const calibrator = createCalibrator(TH.calibrationMs, TH.calibrationMinSamples);
@@ -222,9 +228,14 @@ export function useProctoringVision(options: Options): void {
       // Ánh mắt chỉ xét khi đầu KHÔNG quay (tránh đếm trùng với HEAD_TURNED).
       if (baseline?.gaze && gaze && !turned) {
         try {
+          const d = gazeDeltas(gaze, baseline.gaze);
+          dbg.gazeDRatio = d.ratio;
+          dbg.gazeDBlend = d.blend;
+          dbg.gazeDDown = d.down;
           const away = isGazeAway(gaze, baseline.gaze, {
             ratioDelta: TH.gazeRatioDelta,
             blendDelta: TH.gazeBlendDelta,
+            strongFactor: TH.gazeStrongFactor,
             downDelta: TH.gazeDownDelta,
             blinkScore: TH.blinkScore,
           });
@@ -237,6 +248,9 @@ export function useProctoringVision(options: Options): void {
         }
       } else {
         dbg.gazeAway = false;
+        dbg.gazeDRatio = null;
+        dbg.gazeDBlend = null;
+        dbg.gazeDDown = null;
         gazeAway.reset();
       }
 
@@ -349,6 +363,7 @@ export function useProctoringVision(options: Options): void {
           const raw = bestScores(out.detections);
           dbg.objects = 'ready';
           dbg.objectScans += 1;
+          dbg.objectTop = topCategory(out.detections);
           dbg.phone = raw.phone;
           dbg.book = raw.book;
           phoneStreak = nextStreak(phoneStreak, hits.phone > 0);

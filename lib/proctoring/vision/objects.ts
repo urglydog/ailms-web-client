@@ -48,6 +48,21 @@ export function bestScores(detections: readonly RawDetection[]): ObjectHits {
   return { phone, book };
 }
 
+/** Vật có điểm cao nhất trong khung (mọi loại) — để chẩn đoán xem bộ nhận diện có đang "thấy gì đó" không. */
+export function topCategory(detections: readonly RawDetection[]): string {
+  let name = '';
+  let score = 0;
+  for (const d of detections) {
+    for (const c of d.categories) {
+      if (c.score > score) {
+        score = c.score;
+        name = c.categoryName;
+      }
+    }
+  }
+  return name ? `${name} ${score.toFixed(2)}` : 'không thấy gì';
+}
+
 /** Số lần quét liên tiếp thấy vật thể; mất một lần là về 0. */
 export function nextStreak(previous: number, present: boolean): number {
   return present ? previous + 1 : 0;

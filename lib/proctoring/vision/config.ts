@@ -52,12 +52,16 @@ export const PROCTORING_THRESHOLDS = {
   headTurnedMs: 2_000,
 
   // --- Ánh mắt — khởi điểm ---
+  // Hạ ngưỡng sau lần thử 29/11/2026: khi đầu đứng yên và chỉ liếc mắt, các độ lệch nhỏ hơn ngưỡng cũ (0.18 / 0.35 / 0.40)
+  // nên không bắt được; chỉ khi xoay đầu mới đủ. Tín hiệu chỉ ghi nhận cho giảng viên nên ưu tiên bắt được rồi hiệu chỉnh.
   /** Độ lệch tỉ lệ vị trí mống mắt trong mắt (0..1). */
-  gazeRatioDelta: 0.18,
+  gazeRatioDelta: 0.1,
   /** Độ lệch điểm blendshape eyeLook* (0..1). */
-  gazeBlendDelta: 0.35,
+  gazeBlendDelta: 0.2,
+  /** Một tín hiệu đơn lẻ vượt ngưỡng nhân hệ số này cũng đủ để báo (không cần cả hai cùng vượt). */
+  gazeStrongFactor: 2,
   /** Mức tăng của điểm nhìn xuống so với baseline (thường là điện thoại/tài liệu trên bàn). */
-  gazeDownDelta: 0.4,
+  gazeDownDelta: 0.25,
   gazeAwayMs: 3_000,
   /** Điểm chớp mắt trung bình trên mức này thì bỏ qua khung. */
   blinkScore: 0.5,
