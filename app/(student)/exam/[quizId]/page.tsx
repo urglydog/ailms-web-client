@@ -17,7 +17,7 @@ import type { FaceLandmarks68 } from '@vladmandic/face-api';
 import { useProctoringVision, type VisionDebug, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
 import { PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
 import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
-import { nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/proctoring/vision/voice';
+import { ambientNoise, nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/proctoring/vision/voice';
 
 /** Tín hiệu thị giác mới: hiển thị thông báo nhẹ (không nói "vi phạm n/max") vì BE có thể chỉ ghi nhận cho giảng viên. */
 const VISION_SIGNAL_TYPES: ReadonlySet<ViolationType> = new Set<ViolationType>([
@@ -147,6 +147,9 @@ export default function AntiCheatExamPage() {
   const noiseFloorRef = useRef(20);
   // ~5 giây gần nhất (mỗi 500ms một mẫu): có tiếng hay không — để bắt âm thanh kéo dài khi không thấy môi mấp máy.
   const voiceHistoryRef = useRef<boolean[]>([]);
+  // Tiếng ồn nền đo trong ~20 giây đầu: nền đã ồn thì tắt tín hiệu "có tiếng mà không thấy môi mấp máy" cho cả phiên.
+  const ambientSamplesRef = useRef<number[]>([]);
+  const ambientRef = useRef<number | null>(null);
   const [micDebug, setMicDebug] = useState('');
   // Lùi nhịp gửi khung hình lên Gemini khi BE bỏ qua lượt quét (hết chỗ/AI-worker bận) hoặc trả 429/503.
   const frameBackoffMsRef = useRef(0);
@@ -770,6 +773,10 @@ export default function AntiCheatExamPage() {
         const threshold = voiceThreshold(noiseFloorRef.current, VOICE_LIMITS);
         const hasVoice = rms > threshold;
         if (hasVoice) lastVoiceAtRef.current = Date.now();
+        if (ambientRef.current === null) {
+          ambientSamplesRef.current.push(rms);
+          ambientRef.current = ambientNoise(ambientSamplesRef.current, PROCTORING_THRESHOLDS.ambientSamples);
+        }
         voiceHistoryRef.current.push(hasVoice);
         if (voiceHistoryRef.current.length > PROCTORING_THRESHOLDS.voiceHistorySamples) voiceHistoryRef.current.shift();
         if (pvDebug && Date.now() - lastMicDebugAt >= 1000) {
@@ -961,6 +968,7 @@ export default function AntiCheatExamPage() {
     videoRef,
     isVoiceActive: () => Date.now() - lastVoiceAtRef.current < PROCTORING_THRESHOLDS.voiceWindowMs,
     voiceRatio: () => voiceRatio(voiceHistoryRef.current, PROCTORING_THRESHOLDS.voiceHistoryMinSamples),
+    soundOnlyAllowed: () => ambientRef.current !== null && ambientRef.current <= PROCTORING_THRESHOLDS.ambientNoisyRms,
     onStatus: setFaceStatus,
     onEscalate: () => { sendProctorFrameRef.current(15_000); },
     onViolation: handleViolation,
@@ -1732,7 +1740,7 @@ export default function AntiCheatExamPage() {
                         <div>{`mắt lệch: ngang ${fmtDebug(visionDebug.gazeDRatio, 2)}/${PROCTORING_THRESHOLDS.gazeRatioDelta} blend ${fmtDebug(visionDebug.gazeDBlend, 2)}/${PROCTORING_THRESHOLDS.gazeBlendDelta} xuống ${fmtDebug(visionDebug.gazeDDown, 2)}/${PROCTORING_THRESHOLDS.gazeDownDelta}`}</div>
                         <div>{`miệng jawOpen ${fmtDebug(visionDebug.jawOpen, 2)} | mấp máy ${visionDebug.lipMoving ? 'CÓ' : 'không'} | mic ${visionDebug.voice ? 'có tiếng' : 'im'}`}</div>
                         <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (ngưỡng ${PROCTORING_THRESHOLDS.phoneScore}) | thấy: ${visionDebug.objectTop}`}</div>
-                        <div>{`mic ${micDebug || '–'} | tỉ lệ có tiếng 5s ${visionDebug.soundRatio.toFixed(2)}/${PROCTORING_THRESHOLDS.soundRatio}`}</div>
+                        <div>{`mic ${micDebug || '–'} | tỉ lệ có tiếng 5s ${visionDebug.soundRatio.toFixed(2)}/${PROCTORING_THRESHOLDS.soundRatio} | nền ${ambientRef.current === null ? 'đang đo' : ambientRef.current.toFixed(1)} → tiếng riêng ${ambientRef.current !== null && ambientRef.current <= PROCTORING_THRESHOLDS.ambientNoisyRms ? 'BẬT' : 'tắt'}`}</div>
                       </>
                     ) : (
                       <div>Chưa có số liệu v2 (đang ở chế độ cũ hoặc chưa khởi động)</div>

@@ -2,7 +2,7 @@
  * Lọc kết quả Object Detector (EfficientDet-Lite0, COCO): chỉ quan tâm `cell phone` và `book`. HÀM THUẦN.
  *
  * Model nhỏ, nhìn qua webcam dễ bỏ sót vật để dưới bàn / ngoài khung và dễ nhận nhầm — vì vậy kết quả chỉ là GỢI Ý
- * cho giảng viên, và phải xuất hiện ở nhiều lần quét liên tiếp mới được ghi nhận (xem `nextStreak`).
+ * cho giảng viên, và phải thấy ở nhiều lần quét gần nhất mới được ghi nhận (xem `createHitWindow`).
  */
 
 export interface RawDetection {
@@ -63,7 +63,20 @@ export function topCategory(detections: readonly RawDetection[]): string {
   return name ? `${name} ${score.toFixed(2)}` : 'không thấy gì';
 }
 
-/** Số lần quét liên tiếp thấy vật thể; mất một lần là về 0. */
-export function nextStreak(previous: number, present: boolean): number {
-  return present ? previous + 1 : 0;
+/**
+ * Cửa sổ trượt các lần quét gần nhất: số lần "có thấy vật thể" trong `size` lần quét cuối. Dùng thay cho "liên tiếp"
+ * vì điểm nhận diện chập chờn (vd sách 0.3 rồi về 0): đòi liên tiếp thì gần như không bao giờ đủ.
+ */
+export function createHitWindow(size: number) {
+  let history: boolean[] = [];
+  return {
+    push(present: boolean): number {
+      history.push(present);
+      if (history.length > size) history = history.slice(history.length - size);
+      return history.filter(Boolean).length;
+    },
+    reset(): void {
+      history = [];
+    },
+  };
 }
