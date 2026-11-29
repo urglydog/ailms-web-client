@@ -2875,6 +2875,8 @@
         "COPY_PASTE_BLOCKED": "Copy/paste/chuột phải",
         "IDLE_TOO_LONG": "Không tương tác quá lâu"
       },
+      "earlierSession": "Trước khi học viên vào làm tiếp bài (video không bao gồm giai đoạn này)",
+      "videoSession": "Sau khi vào làm tiếp bài (khớp với video)",
       "loading": "Đang tải...",
       "back": "Quay lại",
       "aiVerdict": "Nhận định của AI",

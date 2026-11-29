@@ -41,6 +41,8 @@ export interface StartRes {
   maxViolations?: number;
   durationMinutes?: number | null;
   startedAt?: string;
+  /** Số vi phạm đã ghi nhận của lượt thi (vào làm tiếp một lượt dở dang thì khác 0). */
+  violationCount?: number;
 }
 
 export interface SubmitReq {

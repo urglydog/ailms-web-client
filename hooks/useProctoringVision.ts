@@ -5,7 +5,7 @@ import type { FaceLandmarker, FaceLandmarkerResult } from '@mediapipe/tasks-visi
 import { PROCTORING_THRESHOLDS as TH } from '@/lib/proctoring/vision/config';
 import { createCalibrator } from '@/lib/proctoring/vision/calibration';
 import { blendshapeMap, computeGazeSample, isGazeAway, type GazeSample } from '@/lib/proctoring/vision/gaze';
-import { extractHeadPose, isHeadTurned, type HeadPose } from '@/lib/proctoring/vision/headPose';
+import { angleDelta, extractHeadPose, isHeadTurned, type HeadPose } from '@/lib/proctoring/vision/headPose';
 import { createLipTracker } from '@/lib/proctoring/vision/mouth';
 import { fuseTalking } from '@/lib/proctoring/vision/fusion';
 import { nextStreak, summarizeObjects } from '@/lib/proctoring/vision/objects';
@@ -14,6 +14,35 @@ import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/pro
 
 export type VisionStatus = 'DETECTING' | 'FACE_FOUND' | 'NO_FACE' | 'MULTIPLE_FACES' | 'HEAD_TURNED' | 'EYE_AWAY' | 'TALKING' | 'OBJECT';
 export type VisionViolationType = 'EYE_GAZE_AWAY' | 'TALKING_DETECTED' | 'LIP_MOVEMENT' | 'PHONE_DETECTED' | 'BOOK_DETECTED';
+
+/** Số liệu thời gian thực để chẩn đoán (hiện bằng `?pvdebug=1` trên trang thi — không cần mở DevTools, vốn bị coi là vi phạm). */
+export interface VisionDebug {
+  delegate: 'GPU' | 'CPU' | '-';
+  intervalMs: number;
+  avgMs: number;
+  fps: number;
+  frames: number;
+  errors: number;
+  faces: number;
+  calibrated: boolean;
+  calibratingSec: number;
+  yaw: number | null;
+  pitch: number | null;
+  dYaw: number | null;
+  dPitch: number | null;
+  headTurned: boolean;
+  gazeRatioH: number | null;
+  gazeBlendH: number | null;
+  gazeBlendDown: number | null;
+  gazeAway: boolean;
+  jawOpen: number | null;
+  lipMoving: boolean;
+  voice: boolean;
+  phone: number;
+  book: number;
+  objects: 'loading' | 'ready' | 'off';
+  status: VisionStatus;
+}
 
 interface Options {
   enabled: boolean;
@@ -25,6 +54,8 @@ interface Options {
   onEscalate: () => void;
   /** Tín hiệu thị giác mới: ghi nhận vi phạm (BE xếp các loại này ở chế độ "chỉ ghi nhận" cho tới khi hiệu chỉnh). */
   onViolation: (type: VisionViolationType, detail: string) => void;
+  /** Tùy chọn: nhận số liệu chẩn đoán khoảng 1 lần/giây. */
+  onDebug?: (debug: VisionDebug) => void;
   /** Không chạy được nữa (không tải được model, hỏng liên tục): trang thi quay về face-api cũ. */
   onFatal: (reason: string) => void;
 }
@@ -66,6 +97,18 @@ export function useProctoringVision(options: Options): void {
     let consecutiveErrors = 0;
     const costs: { at: number; ms: number }[] = [];
     let loggedNames = false;
+    let totalErrors = 0;
+    let framesTotal = 0;
+    let framesInWindow = 0;
+    let windowStartedAt = Date.now();
+    let lastDebugAt = 0;
+    let calibStartedAt: number | null = null;
+    const dbg: VisionDebug = {
+      delegate: '-', intervalMs: interval, avgMs: 0, fps: 0, frames: 0, errors: 0, faces: 0, calibrated: false,
+      calibratingSec: 0, yaw: null, pitch: null, dYaw: null, dPitch: null, headTurned: false, gazeRatioH: null,
+      gazeBlendH: null, gazeBlendDown: null, gazeAway: false, jawOpen: null, lipMoving: false, voice: false,
+      phone: 0, book: 0, objects: 'loading', status: 'DETECTING',
+    };
 
     const calibrator = createCalibrator(TH.calibrationMs, TH.calibrationMinSamples);
     const lip = createLipTracker({
@@ -98,6 +141,7 @@ export function useProctoringVision(options: Options): void {
 
     const processFrame = (res: FaceLandmarkerResult, now: number): void => {
       const faces = res.faceLandmarks.length;
+      dbg.faces = faces;
 
       if (faces === 0) {
         multiFace.reset();
@@ -149,7 +193,18 @@ export function useProctoringVision(options: Options): void {
         console.error('[Proctoring] mouth (bỏ qua, fail-open):', err);
       }
 
+      if (calibStartedAt === null && pose) calibStartedAt = now;
       const baseline = calibrator.get() ?? (pose ? calibrator.add(now, { yaw: pose.yaw, pitch: pose.pitch, gaze }) : null);
+      dbg.calibrated = baseline !== null;
+      dbg.calibratingSec = baseline || calibStartedAt === null ? 0 : Math.round((now - calibStartedAt) / 1000);
+      dbg.yaw = pose ? pose.yaw : null;
+      dbg.pitch = pose ? pose.pitch : null;
+      dbg.dYaw = pose && baseline ? angleDelta(pose.yaw, baseline.yaw) : null;
+      dbg.dPitch = pose && baseline ? angleDelta(pose.pitch, baseline.pitch) : null;
+      dbg.gazeRatioH = gaze ? gaze.ratioH : null;
+      dbg.gazeBlendH = gaze ? gaze.blendH : null;
+      dbg.gazeBlendDown = gaze ? gaze.blendDown : null;
+      dbg.jawOpen = bs['jawOpen'] ?? null;
 
       let turned = false;
       if (baseline && pose) {
@@ -159,6 +214,7 @@ export function useProctoringVision(options: Options): void {
           console.error('[Proctoring] head-turn (bỏ qua, fail-open):', err);
         }
       }
+      dbg.headTurned = turned;
       if (headTurn.update(turned, now)) cbRef.current.onEscalate();
 
       // Ánh mắt chỉ xét khi đầu KHÔNG quay (tránh đếm trùng với HEAD_TURNED).
@@ -170,6 +226,7 @@ export function useProctoringVision(options: Options): void {
             downDelta: TH.gazeDownDelta,
             blinkScore: TH.blinkScore,
           });
+          dbg.gazeAway = away;
           if (gazeAway.update(away, now)) {
             emit('EYE_GAZE_AWAY', 'Ánh mắt rời khỏi màn hình liên tục trên 3 giây (đo bằng vị trí mống mắt, so với tư thế ngồi lúc bắt đầu bài thi).', 'EYE_AWAY', now);
           }
@@ -177,11 +234,16 @@ export function useProctoringVision(options: Options): void {
           console.error('[Proctoring] gaze-away (bỏ qua, fail-open):', err);
         }
       } else {
+        dbg.gazeAway = false;
         gazeAway.reset();
       }
 
       try {
-        const signal = fuseTalking(lip.moving(now), cbRef.current.isVoiceActive());
+        const lipMoving = lip.moving(now);
+        const voice = cbRef.current.isVoiceActive();
+        dbg.lipMoving = lipMoving;
+        dbg.voice = voice;
+        const signal = fuseTalking(lipMoving, voice);
         if (signal === 'TALKING_DETECTED') {
           emit('TALKING_DETECTED', 'Môi mấp máy liên tục kèm có giọng nói từ micro.', 'TALKING', now);
         } else if (signal === 'LIP_MOVEMENT') {
@@ -218,9 +280,12 @@ export function useProctoringVision(options: Options): void {
           consecutiveErrors = 0;
           processFrame(res, Date.now());
           adaptRate(Date.now(), performance.now() - startedAt);
+          framesTotal += 1;
+          framesInWindow += 1;
         }
       } catch (err) {
         consecutiveErrors += 1;
+        totalErrors += 1;
         console.error('[Proctoring] lỗi quét khung hình:', err);
         if (consecutiveErrors >= TH.fatalConsecutiveErrors) {
           if (delegate === 'GPU') {
@@ -243,8 +308,30 @@ export function useProctoringVision(options: Options): void {
           return;
         }
       }
+      emitDebug();
       timer = setTimeout(tick, interval);
     };
+
+    function emitDebug(): void {
+      const cb = cbRef.current.onDebug;
+      if (!cb) return;
+      const now = Date.now();
+      if (now - lastDebugAt < 1000) return;
+      const elapsed = (now - windowStartedAt) / 1000;
+      if (elapsed >= 1) {
+        dbg.fps = Math.round((framesInWindow / elapsed) * 10) / 10;
+        framesInWindow = 0;
+        windowStartedAt = now;
+      }
+      lastDebugAt = now;
+      dbg.delegate = delegate;
+      dbg.intervalMs = interval;
+      dbg.avgMs = costs.length > 0 ? Math.round(costs.reduce((sum, c) => sum + c.ms, 0) / costs.length) : 0;
+      dbg.frames = framesTotal;
+      dbg.errors = totalErrors;
+      dbg.status = lastStatus;
+      cb({ ...dbg });
+    }
 
     // --- Điện thoại / sách: chạy riêng, thưa hơn, lỗi ở đây không bao giờ làm hỏng phần còn lại ---
     let objectErrors = 0;
@@ -256,6 +343,9 @@ export function useProctoringVision(options: Options): void {
         if (!document.hidden && video.readyState >= 2 && !video.paused && video.videoWidth > 0) {
           const out = detector.detectForVideo(video, performance.now());
           const hits = summarizeObjects(out.detections, { phoneScore: TH.phoneScore, bookScore: TH.bookScore });
+          dbg.objects = 'ready';
+          dbg.phone = hits.phone;
+          dbg.book = hits.book;
           phoneStreak = nextStreak(phoneStreak, hits.phone > 0);
           bookStreak = nextStreak(bookStreak, hits.book > 0);
           const now = Date.now();
@@ -272,6 +362,7 @@ export function useProctoringVision(options: Options): void {
         console.error('[Proctoring] lỗi nhận diện vật thể:', err);
         if (objectErrors >= 3) {
           console.info('[Proctoring] tắt nhận diện điện thoại/sách do lỗi liên tục (các tín hiệu khác vẫn chạy).');
+          dbg.objects = 'off';
           return;
         }
       }
@@ -296,6 +387,7 @@ export function useProctoringVision(options: Options): void {
         if (!cancelled) objectTimer = setTimeout(() => objectTick(detector), TH.objectIntervalMs);
       } catch (err) {
         console.info('[Proctoring] không tải được model vật thể (bỏ qua điện thoại/sách, các tín hiệu khác vẫn chạy):', err);
+        dbg.objects = 'off';
       }
     })();
 

@@ -2875,6 +2875,8 @@
         "COPY_PASTE_BLOCKED": "Copy/paste/right-click",
         "IDLE_TOO_LONG": "Idle for too long"
       },
+      "earlierSession": "Before the student re-entered the exam (not covered by the video)",
+      "videoSession": "After re-entering the exam (matches the video)",
       "loading": "Loading...",
       "back": "Back",
       "aiVerdict": "AI assessment",
