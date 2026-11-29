@@ -13,7 +13,7 @@ import { createSustained, createThrottle } from '@/lib/proctoring/vision/timing'
 import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/proctoring/vision/loadVision';
 
 export type VisionStatus = 'DETECTING' | 'FACE_FOUND' | 'NO_FACE' | 'MULTIPLE_FACES' | 'HEAD_TURNED' | 'EYE_AWAY' | 'TALKING' | 'OBJECT';
-export type VisionViolationType = 'EYE_GAZE_AWAY' | 'TALKING_DETECTED' | 'LIP_MOVEMENT' | 'PHONE_DETECTED' | 'BOOK_DETECTED';
+export type VisionViolationType = 'EYE_GAZE_AWAY' | 'TALKING_DETECTED' | 'LIP_MOVEMENT' | 'PHONE_DETECTED' | 'BOOK_DETECTED' | 'SOUND_DETECTED';
 
 /** Số liệu thời gian thực để chẩn đoán (hiện bằng `?pvdebug=1` trên trang thi — không cần mở DevTools, vốn bị coi là vi phạm). */
 export interface VisionDebug {
@@ -42,6 +42,8 @@ export interface VisionDebug {
   jawOpen: number | null;
   lipMoving: boolean;
   voice: boolean;
+  /** Tỉ lệ các lần đo mic gần đây có tiếng (0..1). */
+  soundRatio: number;
   phone: number;
   book: number;
   objects: 'loading' | 'ready' | 'off';
@@ -57,6 +59,8 @@ interface Options {
   videoRef: RefObject<HTMLVideoElement | null>;
   /** Micro có giọng nói trong khoảng gần đây không (trang thi đo âm lượng, xem `voiceWindowMs`). */
   isVoiceActive: () => boolean;
+  /** Tỉ lệ các lần đo mic gần đây (~5 giây) có tiếng, 0..1 — để bắt âm thanh kéo dài khi KHÔNG thấy môi mấp máy. */
+  voiceRatio: () => number;
   onStatus: (status: VisionStatus) => void;
   /** Mất mặt / nhiều người / quay đầu kéo dài: trang thi gửi 1 khung hình lên Gemini để SERVER xác minh. */
   onEscalate: () => void;
@@ -114,7 +118,7 @@ export function useProctoringVision(options: Options): void {
     const dbg: VisionDebug = {
       delegate: '-', intervalMs: interval, avgMs: 0, fps: 0, frames: 0, errors: 0, faces: 0, calibrated: false,
       calibratingSec: 0, yaw: null, pitch: null, dYaw: null, dPitch: null, headTurned: false, gazeRatioH: null,
-      gazeBlendH: null, gazeBlendDown: null, gazeAway: false, gazeDRatio: null, gazeDBlend: null, gazeDDown: null, jawOpen: null, lipMoving: false, voice: false,
+      gazeBlendH: null, gazeBlendDown: null, gazeAway: false, gazeDRatio: null, gazeDBlend: null, gazeDDown: null, jawOpen: null, lipMoving: false, voice: false, soundRatio: 0,
       phone: 0, book: 0, objects: 'loading', objectScans: 0, objectTop: '–', status: 'DETECTING',
     };
 
@@ -129,6 +133,7 @@ export function useProctoringVision(options: Options): void {
     const multiFace = createSustained(TH.multiFaceMs);
     const headTurn = createSustained(TH.headTurnedMs);
     const gazeAway = createSustained(TH.gazeAwayMs);
+    const soundOnly = createSustained(TH.soundSustainedMs);
     const emitGate: Record<string, ReturnType<typeof createThrottle>> = {};
     let soft: { status: VisionStatus; until: number } | null = null;
     let lastStatus: VisionStatus = 'DETECTING';
@@ -259,6 +264,12 @@ export function useProctoringVision(options: Options): void {
         const voice = cbRef.current.isVoiceActive();
         dbg.lipMoving = lipMoving;
         dbg.voice = voice;
+        const ratio = cbRef.current.voiceRatio();
+        dbg.soundRatio = ratio;
+        // Có tiếng kéo dài mà KHÔNG thấy môi mấp máy: có thể người khác nói hoặc phát âm thanh gần máy (loa điện thoại).
+        if (soundOnly.update(!lipMoving && ratio >= TH.soundRatio, now)) {
+          emit('SOUND_DETECTED', 'Micro ghi nhận âm thanh kéo dài nhưng không thấy môi học viên mấp máy (có thể có người khác nói hoặc âm thanh được phát gần máy).', 'TALKING', now);
+        }
         const signal = fuseTalking(lipMoving, voice);
         if (signal === 'TALKING_DETECTED') {
           emit('TALKING_DETECTED', 'Môi mấp máy liên tục kèm có giọng nói từ micro.', 'TALKING', now);
