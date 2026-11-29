@@ -7,6 +7,7 @@ import { ShieldAlert, ChevronDown } from 'lucide-react';
 import { useProctoredAttemptDetail } from '@/hooks/useProctoring';
 import { ArrowLeftIcon } from '@/components/instructor/SidebarIcons';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { splitSessions } from '@/lib/proctoring/violationSessions';
 
 const parseDate = (d: string | number[]) => {
   if (Array.isArray(d)) {
@@ -89,12 +90,13 @@ export default function ProctoringAttemptDetailPage() {
     return () => video.removeEventListener('loadedmetadata', onLoadedMetadata);
   }, [attempt?.videoUrl]);
 
-  const handleViolationClick = (idx: number, offsetSec: number) => {
+  const handleViolationClick = (idx: number, offsetSec: number, inVideo: boolean) => {
     // Tua trước, đợi 1 nhịp ngắn rồi mới xổ chi tiết — trước đây 2 việc chạy cùng lúc trong 1
     // tick, cảm giác đột ngột; tách ra để đọc phân tích AI sau khi video đã tua tới đúng chỗ.
     // Lùi 1s so với mốc ghi nhận (27/09/2026) — hành vi vi phạm có thể diễn ra rất nhanh, lùi lại
     // để bấm play là thấy trọn khoảnh khắc thay vì nó đã trôi qua.
-    seekTo(Math.max(0, offsetSec - 1));
+    // Vi phạm ở phiên trước (video đã được ghi lại từ đầu) không còn trong video nên không tua.
+    if (inVideo) seekTo(Math.max(0, offsetSec - 1));
     if (expandedIdx === idx) {
       setExpandedIdx(null);
       return;
@@ -163,15 +165,28 @@ export default function ProctoringAttemptDetailPage() {
               attempt.violations.map((v, idx) => {
               const isExpanded = expandedIdx === idx;
               const hasAiDetail = AI_ANALYZED_TYPES.has(v.type) && v.detail;
+              // Thoát ra rồi vào làm tiếp thì video ghi lại từ đầu: chỉ phiên cuối khớp với video.
+              const sessions = splitSessions(attempt.violations.map((x) => x.offsetSec));
+              const lastSession = sessions[sessions.length - 1] ?? 0;
+              const session = sessions[idx] ?? 0;
+              const inVideo = session === lastSession;
+              const startsSession = lastSession > 0 && (idx === 0 || sessions[idx - 1] !== session);
               return (
-                <div key={idx} className="rounded-lg border border-line overflow-hidden">
+                <div key={idx} className="flex flex-col gap-2 shrink-0">
+                  {startsSession && (
+                    <div className="text-[11px] font-semibold text-ink-muted pt-1">
+                      {inVideo ? t('videoSession') : t('earlierSession')}
+                    </div>
+                  )}
+                {/* shrink-0: dòng có overflow-hidden trong khung cuộn flex sẽ bị ép co và cắt chữ khi danh sách dài. */}
+                <div className="rounded-lg border border-line overflow-hidden shrink-0">
                   <button
-                    onClick={() => handleViolationClick(idx, v.offsetSec)}
+                    onClick={() => handleViolationClick(idx, v.offsetSec, inVideo)}
                     className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-surface-raised transition-colors"
                   >
                     <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
                     <span className="flex items-center gap-1.5 shrink-0">
-                      {attempt.videoUrl && <span className="text-accent font-mono">{formatOffset(v.offsetSec)}</span>}
+                      {attempt.videoUrl && inVideo && <span className="text-accent font-mono">{formatOffset(v.offsetSec)}</span>}
                       {hasAiDetail && <ChevronDown className={`w-3.5 h-3.5 text-ink-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`} />}
                     </span>
                   </button>
@@ -180,6 +195,7 @@ export default function ProctoringAttemptDetailPage() {
                       {v.detail}
                     </div>
                   )}
+                </div>
                 </div>
               );
             })

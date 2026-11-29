@@ -2875,6 +2875,8 @@
         "COPY_PASTE_BLOCKED": "复制/粘贴/右键",
         "IDLE_TOO_LONG": "长时间无操作"
       },
+      "earlierSession": "学生重新进入考试之前（视频未包含此阶段）",
+      "videoSession": "重新进入考试之后（与视频对应）",
       "loading": "加载中...",
       "back": "返回",
       "aiVerdict": "AI 评估",
