@@ -8,6 +8,7 @@ import { useProctoredAttemptDetail } from '@/hooks/useProctoring';
 import { ArrowLeftIcon } from '@/components/instructor/SidebarIcons';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { splitSessions } from '@/lib/proctoring/violationSessions';
+import { buildRows, HINT_TYPES } from '@/lib/proctoring/hintRows';
 
 const parseDate = (d: string | number[]) => {
   if (Array.isArray(d)) {
@@ -109,6 +110,13 @@ export default function ProctoringAttemptDetailPage() {
     return <div className="card p-8 text-center text-sm text-ink-muted">{t('loading')}</div>;
   }
 
+  // Thoát ra rồi vào làm tiếp thì video ghi lại từ đầu: chỉ phiên cuối khớp với video.
+  const sessions = splitSessions(attempt.violations.map((x) => x.offsetSec));
+  const lastSession = sessions[sessions.length - 1] ?? 0;
+  // Tín hiệu gợi ý (camera/mic) không tính vào số vi phạm: tách khỏi vi phạm tính điểm và gộp các dòng cùng loại ở gần nhau.
+  const rows = buildRows(attempt.violations, sessions);
+  const hintTotal = attempt.violations.filter((x) => HINT_TYPES.has(x.type)).length;
+
   return (
     <>
       <button
@@ -159,18 +167,20 @@ export default function ProctoringAttemptDetailPage() {
           <div className="text-xs font-semibold uppercase text-ink-muted mb-1">
             {t('violations', { count: attempt.violationCount })}
           </div>
+          {hintTotal > 0 && <p className="text-[11px] leading-snug text-ink-faint mb-1">{t('hintsSummary', { count: hintTotal })}</p>}
           {attempt.violations.length === 0 ? (
             <p className="text-sm text-ink-faint">{t('noViolations')}</p>
           ) : (
-              attempt.violations.map((v, idx) => {
+              rows.map((row, rowIdx) => {
+              const v = row.item;
+              const idx = row.index;
               const isExpanded = expandedIdx === idx;
               const hasAiDetail = AI_ANALYZED_TYPES.has(v.type) && v.detail;
-              // Thoát ra rồi vào làm tiếp thì video ghi lại từ đầu: chỉ phiên cuối khớp với video.
-              const sessions = splitSessions(attempt.violations.map((x) => x.offsetSec));
-              const lastSession = sessions[sessions.length - 1] ?? 0;
               const session = sessions[idx] ?? 0;
               const inVideo = session === lastSession;
-              const startsSession = lastSession > 0 && (idx === 0 || sessions[idx - 1] !== session);
+              const previousRow = rows[rowIdx - 1];
+              const startsSession = lastSession > 0 && (!previousRow || (sessions[previousRow.index] ?? 0) !== session);
+              const timeLabel = row.count > 1 ? `${formatOffset(v.offsetSec)}–${formatOffset(row.lastOffsetSec)}` : formatOffset(v.offsetSec);
               return (
                 <div key={idx} className="flex flex-col gap-2 shrink-0">
                   {startsSession && (
@@ -184,9 +194,13 @@ export default function ProctoringAttemptDetailPage() {
                     onClick={() => handleViolationClick(idx, v.offsetSec, inVideo)}
                     className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-surface-raised transition-colors"
                   >
-                    <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
+                      {row.count > 1 && <span className="font-mono text-ink-muted">{`×${row.count}`}</span>}
+                      {row.isHint && <span className="shrink-0 rounded border border-line bg-surface-raised px-1.5 py-0.5 text-[10px] text-ink-muted">{t('hintBadge')}</span>}
+                    </span>
                     <span className="flex items-center gap-1.5 shrink-0">
-                      {attempt.videoUrl && inVideo && <span className="text-accent font-mono">{formatOffset(v.offsetSec)}</span>}
+                      {attempt.videoUrl && inVideo && <span className="text-accent font-mono">{timeLabel}</span>}
                       {hasAiDetail && <ChevronDown className={`w-3.5 h-3.5 text-ink-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`} />}
                     </span>
                   </button>
