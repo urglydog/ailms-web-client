@@ -15,9 +15,12 @@ describe('cấu hình giám sát thị giác', () => {
     }
   });
 
-  it('ngưỡng hợp lý: nhịp quét nhanh hơn nhịp hạ cấp, cần ≥ 2 lần quét vật thể liên tiếp', () => {
+  it('ngưỡng hợp lý: nhịp quét nhanh hơn nhịp hạ cấp, cửa sổ vật thể đòi ≥ 2 lần thấy và không vượt kích thước', () => {
     expect(PROCTORING_THRESHOLDS.landmarkerIntervalMs).toBeLessThan(PROCTORING_THRESHOLDS.slowIntervalMs);
-    expect(PROCTORING_THRESHOLDS.objectConsecutive).toBeGreaterThanOrEqual(2);
+    expect(PROCTORING_THRESHOLDS.phoneWindowRequired).toBeGreaterThanOrEqual(2);
+    expect(PROCTORING_THRESHOLDS.bookWindowRequired).toBeGreaterThanOrEqual(2);
+    expect(PROCTORING_THRESHOLDS.phoneWindowRequired).toBeLessThan(PROCTORING_THRESHOLDS.phoneWindowSize + 1);
+    expect(PROCTORING_THRESHOLDS.bookWindowRequired).toBeLessThan(PROCTORING_THRESHOLDS.bookWindowSize + 1);
     expect(PROCTORING_THRESHOLDS.calibrationMs).toBeGreaterThan(0);
   });
 });

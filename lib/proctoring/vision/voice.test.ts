@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextNoiseFloor, voiceRatio, voiceThreshold, type VoiceLimits } from './voice';
+import { ambientNoise, nextNoiseFloor, voiceRatio, voiceThreshold, type VoiceLimits } from './voice';
 
 const limits: VoiceLimits = { minRms: 3.5, maxThreshold: 10, floorRise: 0.002 };
 
@@ -48,5 +48,21 @@ describe('voiceRatio', () => {
 
   it('toàn yên lặng → 0', () => {
     expect(voiceRatio(new Array(10).fill(false), 6)).toBe(0);
+  });
+});
+
+describe('ambientNoise', () => {
+  it('chưa đủ mẫu → null (chưa kết luận)', () => {
+    expect(ambientNoise([1, 2, 3], 40)).toBeNull();
+  });
+
+  it('phòng yên tĩnh (có vài tiếng động nhất thời) → trung vị thấp', () => {
+    const samples = [...new Array(36).fill(0.8), 15, 20, 12, 9];
+    expect(ambientNoise(samples, 40)).toBeCloseTo(0.8, 6);
+  });
+
+  it('nền ồn liên tục (quán cà phê) → trung vị cao', () => {
+    const samples = new Array(40).fill(11);
+    expect(ambientNoise(samples, 40)).toBe(11);
   });
 });

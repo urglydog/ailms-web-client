@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestScores, nextStreak, summarizeObjects, topCategory } from './objects';
+import { bestScores, createHitWindow, summarizeObjects, topCategory } from './objects';
 
 const limits = { phoneScore: 0.5, bookScore: 0.5 };
 
@@ -27,14 +27,27 @@ describe('summarizeObjects', () => {
   });
 });
 
-describe('nextStreak', () => {
-  it('cộng dồn khi thấy liên tiếp, mất một lần là về 0', () => {
-    let n = 0;
-    n = nextStreak(n, true);
-    n = nextStreak(n, true);
-    expect(n).toBe(2);
-    n = nextStreak(n, false);
-    expect(n).toBe(0);
+describe('createHitWindow', () => {
+  it('đếm số lần thấy trong các lần quét gần nhất, kể cả khi bị ngắt quãng', () => {
+    const w = createHitWindow(5);
+    expect(w.push(true)).toBe(1);
+    expect(w.push(false)).toBe(1);
+    expect(w.push(true)).toBe(2); // 2 lần trong 3 lần quét dù không liên tiếp
+  });
+
+  it('lần quét cũ trượt ra khỏi cửa sổ', () => {
+    const w = createHitWindow(3);
+    w.push(true);
+    w.push(false);
+    w.push(false);
+    expect(w.push(false)).toBe(0); // lần "true" đầu đã trượt ra
+  });
+
+  it('reset xóa lịch sử', () => {
+    const w = createHitWindow(3);
+    w.push(true);
+    w.reset();
+    expect(w.push(false)).toBe(0);
   });
 });
 

@@ -30,3 +30,14 @@ export function voiceRatio(history: readonly boolean[], minSamples: number): num
   if (history.length < minSamples) return 0;
   return history.filter(Boolean).length / history.length;
 }
+
+/**
+ * Môi trường ồn từ đầu phiên? Dùng TRUNG VỊ các lần đo trong giai đoạn đầu (không phải giá trị nhỏ nhất) để biết nền
+ * thật sự ồn liên tục như quán cà phê/công trường, chứ không chỉ một tiếng động nhất thời. Chưa đủ mẫu thì trả null.
+ */
+export function ambientNoise(samples: readonly number[], minSamples: number): number | null {
+  if (samples.length < minSamples) return null;
+  const sorted = [...samples].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+}

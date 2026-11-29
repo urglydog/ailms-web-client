@@ -8,7 +8,7 @@ import { blendshapeMap, computeGazeSample, gazeDeltas, isGazeAway, type GazeSamp
 import { angleDelta, extractHeadPose, isHeadTurned, type HeadPose } from '@/lib/proctoring/vision/headPose';
 import { createLipTracker } from '@/lib/proctoring/vision/mouth';
 import { fuseTalking } from '@/lib/proctoring/vision/fusion';
-import { bestScores, nextStreak, summarizeObjects, topCategory } from '@/lib/proctoring/vision/objects';
+import { bestScores, createHitWindow, summarizeObjects, topCategory } from '@/lib/proctoring/vision/objects';
 import { createSustained, createThrottle } from '@/lib/proctoring/vision/timing';
 import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/proctoring/vision/loadVision';
 
@@ -61,6 +61,8 @@ interface Options {
   isVoiceActive: () => boolean;
   /** Tỉ lệ các lần đo mic gần đây (~5 giây) có tiếng, 0..1 — để bắt âm thanh kéo dài khi KHÔNG thấy môi mấp máy. */
   voiceRatio: () => number;
+  /** Cho phép tín hiệu "có tiếng mà không thấy môi mấp máy" không? (false khi nền ồn từ đầu, hoặc chưa đo xong nền). */
+  soundOnlyAllowed: () => boolean;
   onStatus: (status: VisionStatus) => void;
   /** Mất mặt / nhiều người / quay đầu kéo dài: trang thi gửi 1 khung hình lên Gemini để SERVER xác minh. */
   onEscalate: () => void;
@@ -267,7 +269,8 @@ export function useProctoringVision(options: Options): void {
         const ratio = cbRef.current.voiceRatio();
         dbg.soundRatio = ratio;
         // Có tiếng kéo dài mà KHÔNG thấy môi mấp máy: có thể người khác nói hoặc phát âm thanh gần máy (loa điện thoại).
-        if (soundOnly.update(!lipMoving && ratio >= TH.soundRatio, now)) {
+        const soundAllowed = cbRef.current.soundOnlyAllowed();
+        if (soundOnly.update(soundAllowed && !lipMoving && ratio >= TH.soundRatio, now)) {
           emit('SOUND_DETECTED', 'Micro ghi nhận âm thanh kéo dài nhưng không thấy môi học viên mấp máy (có thể có người khác nói hoặc âm thanh được phát gần máy).', 'TALKING', now);
         }
         const signal = fuseTalking(lipMoving, voice);
@@ -362,8 +365,8 @@ export function useProctoringVision(options: Options): void {
 
     // --- Điện thoại / sách: chạy riêng, thưa hơn, lỗi ở đây không bao giờ làm hỏng phần còn lại ---
     let objectErrors = 0;
-    let phoneStreak = 0;
-    let bookStreak = 0;
+    const phoneWindow = createHitWindow(TH.phoneWindowSize);
+    const bookWindow = createHitWindow(TH.bookWindowSize);
     const objectTick = (detector: Awaited<ReturnType<typeof loadObjectDetector>>): void => {
       if (cancelled) return;
       try {
@@ -377,14 +380,14 @@ export function useProctoringVision(options: Options): void {
           dbg.objectTop = topCategory(out.detections);
           dbg.phone = raw.phone;
           dbg.book = raw.book;
-          phoneStreak = nextStreak(phoneStreak, hits.phone > 0);
-          bookStreak = nextStreak(bookStreak, hits.book > 0);
+          const phoneCount = phoneWindow.push(hits.phone > 0);
+          const bookCount = bookWindow.push(hits.book > 0);
           const now = Date.now();
-          if (phoneStreak >= TH.objectConsecutive) {
-            emit('PHONE_DETECTED', `Phát hiện vật giống điện thoại trong khung hình ở ${phoneStreak} lần quét liên tiếp (độ tin cậy cao nhất ${pct(hits.phone)}%).`, 'OBJECT', now);
+          if (phoneCount >= TH.phoneWindowRequired) {
+            emit('PHONE_DETECTED', `Phát hiện vật giống điện thoại trong khung hình ở ${phoneCount}/${TH.phoneWindowSize} lần quét gần nhất (độ tin cậy cao nhất ${pct(hits.phone)}%).`, 'OBJECT', now);
           }
-          if (bookStreak >= TH.objectConsecutive) {
-            emit('BOOK_DETECTED', `Phát hiện vật giống sách hoặc tài liệu trong khung hình ở ${bookStreak} lần quét liên tiếp (độ tin cậy cao nhất ${pct(hits.book)}%).`, 'OBJECT', now);
+          if (bookCount >= TH.bookWindowRequired) {
+            emit('BOOK_DETECTED', `Phát hiện vật giống sách hoặc tài liệu trong khung hình ở ${bookCount}/${TH.bookWindowSize} lần quét gần nhất (độ tin cậy cao nhất ${pct(hits.book)}%).`, 'OBJECT', now);
           }
           objectErrors = 0;
         }

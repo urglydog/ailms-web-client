@@ -32,9 +32,7 @@ export const PROCTORING_THRESHOLDS = {
   slowAvgMs: 120,
   slowWindowMs: 10_000,
   /** Object Detector mỗi 3 giây. */
-  objectIntervalMs: 3_000,
-  /** Số lần phát hiện liên tiếp (~6 giây) mới coi là có vật thể. */
-  objectConsecutive: 2,
+  objectIntervalMs: 2_000,
   /** Số lần quét lỗi liên tiếp thì coi là hỏng nặng và rơi về face-api. */
   fatalConsecutiveErrors: 5,
 
@@ -68,7 +66,8 @@ export const PROCTORING_THRESHOLDS = {
 
   // --- Mấp máy môi — khởi điểm ---
   mouthWindowMs: 3_000,
-  mouthMinCrossings: 4,
+  // Hạ 4 -> 3 để bắt cả câu nói ngắn (ở ~5 khung/giây, một câu vài chữ chỉ tạo ra 3 lần đổi trạng thái).
+  mouthMinCrossings: 3,
   mouthMinAmplitude: 0.12,
   /** Dải trễ quanh mức giữa, tính theo tỉ lệ biên độ, để nhiễu nhỏ không bị đếm là dao động. */
   mouthHysteresis: 0.15,
@@ -84,13 +83,24 @@ export const PROCTORING_THRESHOLDS = {
   // "Có âm thanh nhưng không thấy môi mấp máy" (loa điện thoại, người khác nói): cần có tiếng ở ≥ 60% lịch sử, kéo dài ≥ 2 giây.
   soundRatio: 0.6,
   soundSustainedMs: 2_000,
+  // Đo tiếng ồn nền trong ~20 giây đầu (40 mẫu × 500ms). Nền đã ồn (quán cà phê, công trường...) thì TẮT riêng tín hiệu
+  // "có tiếng mà không thấy môi mấp máy" cho cả phiên, vì nó sẽ báo liên tục; tín hiệu môi + tiếng vẫn hoạt động.
+  ambientSamples: 40,
+  ambientNoisyRms: 6,
 
   // --- Vật thể (COCO) ---
   /** Bộ nhận diện trả về mọi kết quả từ mức này (thấp) để bảng chẩn đoán thấy điểm thật; ngưỡng GHI NHẬN là 2 giá trị dưới. */
   objectDetectorFloor: 0.2,
   /** Hạ từ 0.5 vì lần thử thực tế (29/11/2026) chưa bắt được điện thoại/sách; tín hiệu chỉ ghi nhận cho giảng viên và cần 2 lần quét liên tiếp. */
   phoneScore: 0.4,
-  bookScore: 0.4,
+  /** Sách: điểm hay chập chờn (0.3 rồi về 0) và chỉ nhận ra khi lộ phần lớn bìa, nên ngưỡng thấp hơn điện thoại. */
+  bookScore: 0.25,
+  // Ghi nhận khi có ít nhất `required` lần thấy trong `size` lần quét gần nhất (thay cho "liên tiếp": điểm chập chờn nên
+  // đòi liên tiếp thì gần như không bao giờ đủ).
+  phoneWindowSize: 3,
+  phoneWindowRequired: 2,
+  bookWindowSize: 5,
+  bookWindowRequired: 2,
 
   /** Mỗi loại tối đa 1 lần ghi vi phạm / khoảng này. */
   emitThrottleMs: 20_000,
