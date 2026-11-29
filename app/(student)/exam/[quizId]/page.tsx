@@ -142,6 +142,9 @@ export default function AntiCheatExamPage() {
   const voiceStartTime = useRef<number | null>(null);
   // Mốc lần cuối mic có tiếng (cho giám sát v2 kết hợp khẩu hình miệng + giọng nói).
   const lastVoiceAtRef = useRef(0);
+  // Sàn tiếng ồn nền của mic (tụt nhanh khi yên lặng, nhích lên chậm) — để nhận ra giọng nói nhạy hơn ngưỡng cố định.
+  const noiseFloorRef = useRef(20);
+  const [micDebug, setMicDebug] = useState('');
   // Lùi nhịp gửi khung hình lên Gemini khi BE bỏ qua lượt quét (hết chỗ/AI-worker bận) hoặc trả 429/503.
   const frameBackoffMsRef = useRef(0);
 
@@ -743,7 +746,11 @@ export default function AntiCheatExamPage() {
       audioAnalyserRef.current = analyser;
 
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      const VOICE_RMS_THRESHOLD = 25; // 0-255, ngưỡng thực nghiệm cho "có giọng nói"
+      const VOICE_RMS_THRESHOLD = 25; // 0-255, ngưỡng thực nghiệm cho "có giọng nói" (vi phạm AUDIO_VOICE_DETECTED cũ, giữ nguyên)
+      // Nhận biết tiếng nói để GHÉP với khẩu hình miệng: nhạy hơn nhiều (giọng thường ở mức ~5–15 trên thang ±128,
+      // trong khi ngưỡng cũ 25 đòi hỏi nói rất to) và tự thích nghi với tiếng ồn nền.
+      const VOICE_MIN_RMS = 6;
+      let lastMicDebugAt = 0;
       const VOICE_DURATION_MS = 5000;
 
       audioCheckInterval.current = setInterval(() => {
@@ -755,8 +762,15 @@ export default function AntiCheatExamPage() {
         }
         const rms = Math.sqrt(sumSquares / dataArray.length);
 
+        noiseFloorRef.current = rms < noiseFloorRef.current ? rms : noiseFloorRef.current + (rms - noiseFloorRef.current) * 0.01;
+        const voiceThreshold = Math.max(VOICE_MIN_RMS, noiseFloorRef.current * 3 + 3);
+        if (rms > voiceThreshold) lastVoiceAtRef.current = Date.now();
+        if (pvDebug && Date.now() - lastMicDebugAt >= 1000) {
+          lastMicDebugAt = Date.now();
+          setMicDebug(`rms ${rms.toFixed(1)} sàn ${noiseFloorRef.current.toFixed(1)} ngưỡng ${voiceThreshold.toFixed(1)} (cũ ${VOICE_RMS_THRESHOLD}) ctx ${audioCtx.state}`);
+        }
+
         if (rms > VOICE_RMS_THRESHOLD) {
-          lastVoiceAtRef.current = Date.now();
           if (voiceStartTime.current === null) voiceStartTime.current = Date.now();
           else if (Date.now() - voiceStartTime.current > VOICE_DURATION_MS) {
             handleViolation('AUDIO_VOICE_DETECTED', 'Phát hiện giọng nói kéo dài bất thường');
@@ -776,7 +790,7 @@ export default function AntiCheatExamPage() {
       audioContextRef.current = null;
       audioAnalyserRef.current = null;
     };
-  }, [isStarted, result, isProctored, mediaStream, handleViolation]);
+  }, [isStarted, result, isProctored, mediaStream, handleViolation, pvDebug]);
 
   // 2b. Gemini Vision thật — chụp 1 khung hình, gửi BE xác minh (đếm người + hướng nhìn). Đây là
   // nguồn vi phạm hình ảnh được SERVER xác minh, khác hẳn face-api.js ở mục 2 (chỉ để hiển thị
@@ -1708,7 +1722,8 @@ export default function AntiCheatExamPage() {
                         <div>{`đầu yaw ${fmtDebug(visionDebug.yaw, 0)} pitch ${fmtDebug(visionDebug.pitch, 0)} | lệch ${fmtDebug(visionDebug.dYaw, 0)}/${fmtDebug(visionDebug.dPitch, 0)} | quay ${visionDebug.headTurned ? 'CÓ' : 'không'}`}</div>
                         <div>{`mắt ngang ${fmtDebug(visionDebug.gazeRatioH, 2)} blend ${fmtDebug(visionDebug.gazeBlendH, 2)} xuống ${fmtDebug(visionDebug.gazeBlendDown, 2)} | rời ${visionDebug.gazeAway ? 'CÓ' : 'không'}`}</div>
                         <div>{`miệng jawOpen ${fmtDebug(visionDebug.jawOpen, 2)} | mấp máy ${visionDebug.lipMoving ? 'CÓ' : 'không'} | mic ${visionDebug.voice ? 'có tiếng' : 'im'}`}</div>
-                        <div>{`vật thể ${visionDebug.objects} | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)}`}</div>
+                        <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (điểm cao nhất, ngưỡng ${PROCTORING_THRESHOLDS.phoneScore})`}</div>
+                        <div>{`mic ${micDebug || '–'}`}</div>
                       </>
                     ) : (
                       <div>Chưa có số liệu v2 (đang ở chế độ cũ hoặc chưa khởi động)</div>
