@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextStreak, summarizeObjects } from './objects';
+import { bestScores, nextStreak, summarizeObjects } from './objects';
 
 const limits = { phoneScore: 0.5, bookScore: 0.5 };
 
@@ -35,5 +35,21 @@ describe('nextStreak', () => {
     expect(n).toBe(2);
     n = nextStreak(n, false);
     expect(n).toBe(0);
+  });
+});
+
+describe('bestScores', () => {
+  it('lấy điểm cao nhất kể cả dưới ngưỡng (để chẩn đoán)', () => {
+    const hits = bestScores([
+      { categories: [{ categoryName: 'cell phone', score: 0.21 }] },
+      { categories: [{ categoryName: 'cell phone', score: 0.33 }, { categoryName: 'book', score: 0.28 }] },
+      { categories: [{ categoryName: 'person', score: 0.9 }] },
+    ]);
+    expect(hits.phone).toBeCloseTo(0.33, 6);
+    expect(hits.book).toBeCloseTo(0.28, 6);
+  });
+
+  it('không có gì → 0', () => {
+    expect(bestScores([])).toEqual({ phone: 0, book: 0 });
   });
 });

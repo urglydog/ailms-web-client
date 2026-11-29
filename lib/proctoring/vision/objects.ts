@@ -34,6 +34,20 @@ export function summarizeObjects(detections: readonly RawDetection[], limits: Ob
   return { phone, book };
 }
 
+/** Điểm cao nhất của điện thoại/sách trong khung, KHÔNG áp ngưỡng — chỉ để chẩn đoán và hiệu chỉnh ngưỡng. */
+export function bestScores(detections: readonly RawDetection[]): ObjectHits {
+  let phone = 0;
+  let book = 0;
+  for (const d of detections) {
+    for (const c of d.categories) {
+      const name = c.categoryName.trim().toLowerCase();
+      if (name === 'cell phone') phone = Math.max(phone, c.score);
+      if (name === 'book') book = Math.max(book, c.score);
+    }
+  }
+  return { phone, book };
+}
+
 /** Số lần quét liên tiếp thấy vật thể; mất một lần là về 0. */
 export function nextStreak(previous: number, present: boolean): number {
   return present ? previous + 1 : 0;

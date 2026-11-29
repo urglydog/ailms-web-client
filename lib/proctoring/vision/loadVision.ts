@@ -91,7 +91,7 @@ export async function loadObjectDetector(): Promise<ObjectDetector> {
         mod.ObjectDetector.createFromOptions(fileset, {
           baseOptions: { modelAssetPath: VISION_PATHS.objectDetector, delegate },
           runningMode: 'VIDEO',
-          scoreThreshold: Math.min(PROCTORING_THRESHOLDS.phoneScore, PROCTORING_THRESHOLDS.bookScore),
+          scoreThreshold: PROCTORING_THRESHOLDS.objectDetectorFloor,
           categoryAllowlist: ['cell phone', 'book'],
           maxResults: 3,
         });

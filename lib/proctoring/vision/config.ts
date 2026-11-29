@@ -72,8 +72,11 @@ export const PROCTORING_THRESHOLDS = {
   voiceWindowMs: 3_000,
 
   // --- Vật thể (COCO) ---
-  phoneScore: 0.5,
-  bookScore: 0.5,
+  /** Bộ nhận diện trả về mọi kết quả từ mức này (thấp) để bảng chẩn đoán thấy điểm thật; ngưỡng GHI NHẬN là 2 giá trị dưới. */
+  objectDetectorFloor: 0.2,
+  /** Hạ từ 0.5 vì lần thử thực tế (29/11/2026) chưa bắt được điện thoại/sách; tín hiệu chỉ ghi nhận cho giảng viên và cần 2 lần quét liên tiếp. */
+  phoneScore: 0.4,
+  bookScore: 0.4,
 
   /** Mỗi loại tối đa 1 lần ghi vi phạm / khoảng này. */
   emitThrottleMs: 20_000,

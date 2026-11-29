@@ -8,7 +8,7 @@ import { blendshapeMap, computeGazeSample, isGazeAway, type GazeSample } from '@
 import { angleDelta, extractHeadPose, isHeadTurned, type HeadPose } from '@/lib/proctoring/vision/headPose';
 import { createLipTracker } from '@/lib/proctoring/vision/mouth';
 import { fuseTalking } from '@/lib/proctoring/vision/fusion';
-import { nextStreak, summarizeObjects } from '@/lib/proctoring/vision/objects';
+import { bestScores, nextStreak, summarizeObjects } from '@/lib/proctoring/vision/objects';
 import { createSustained, createThrottle } from '@/lib/proctoring/vision/timing';
 import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/proctoring/vision/loadVision';
 
@@ -41,6 +41,8 @@ export interface VisionDebug {
   phone: number;
   book: number;
   objects: 'loading' | 'ready' | 'off';
+  /** Số lượt quét vật thể đã chạy (0 mãi = bộ nhận diện chưa chạy). */
+  objectScans: number;
   status: VisionStatus;
 }
 
@@ -107,7 +109,7 @@ export function useProctoringVision(options: Options): void {
       delegate: '-', intervalMs: interval, avgMs: 0, fps: 0, frames: 0, errors: 0, faces: 0, calibrated: false,
       calibratingSec: 0, yaw: null, pitch: null, dYaw: null, dPitch: null, headTurned: false, gazeRatioH: null,
       gazeBlendH: null, gazeBlendDown: null, gazeAway: false, jawOpen: null, lipMoving: false, voice: false,
-      phone: 0, book: 0, objects: 'loading', status: 'DETECTING',
+      phone: 0, book: 0, objects: 'loading', objectScans: 0, status: 'DETECTING',
     };
 
     const calibrator = createCalibrator(TH.calibrationMs, TH.calibrationMinSamples);
@@ -343,9 +345,12 @@ export function useProctoringVision(options: Options): void {
         if (!document.hidden && video.readyState >= 2 && !video.paused && video.videoWidth > 0) {
           const out = detector.detectForVideo(video, performance.now());
           const hits = summarizeObjects(out.detections, { phoneScore: TH.phoneScore, bookScore: TH.bookScore });
+          // Hiện điểm cao nhất BẤT KỂ có vượt ngưỡng hay không, để biết model có "thấy gì đó" và chỉnh ngưỡng.
+          const raw = bestScores(out.detections);
           dbg.objects = 'ready';
-          dbg.phone = hits.phone;
-          dbg.book = hits.book;
+          dbg.objectScans += 1;
+          dbg.phone = raw.phone;
+          dbg.book = raw.book;
           phoneStreak = nextStreak(phoneStreak, hits.phone > 0);
           bookStreak = nextStreak(bookStreak, hits.book > 0);
           const now = Date.now();
