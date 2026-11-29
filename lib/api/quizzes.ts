@@ -92,6 +92,7 @@ export type ViolationType =
   | 'LIP_MOVEMENT'
   | 'PHONE_DETECTED'
   | 'BOOK_DETECTED'
+  | 'SOUND_DETECTED'
   | 'IDENTITY_MISMATCH'
   | 'SPOOF_DETECTED';
 

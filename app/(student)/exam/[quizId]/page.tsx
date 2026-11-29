@@ -17,10 +17,11 @@ import type { FaceLandmarks68 } from '@vladmandic/face-api';
 import { useProctoringVision, type VisionDebug, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
 import { PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
 import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
+import { nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/proctoring/vision/voice';
 
 /** Tín hiệu thị giác mới: hiển thị thông báo nhẹ (không nói "vi phạm n/max") vì BE có thể chỉ ghi nhận cho giảng viên. */
 const VISION_SIGNAL_TYPES: ReadonlySet<ViolationType> = new Set<ViolationType>([
-  'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED',
+  'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED',
 ] satisfies VisionViolationType[]);
 
 /**
@@ -144,6 +145,8 @@ export default function AntiCheatExamPage() {
   const lastVoiceAtRef = useRef(0);
   // Sàn tiếng ồn nền của mic (tụt nhanh khi yên lặng, nhích lên chậm) — để nhận ra giọng nói nhạy hơn ngưỡng cố định.
   const noiseFloorRef = useRef(20);
+  // ~5 giây gần nhất (mỗi 500ms một mẫu): có tiếng hay không — để bắt âm thanh kéo dài khi không thấy môi mấp máy.
+  const voiceHistoryRef = useRef<boolean[]>([]);
   const [micDebug, setMicDebug] = useState('');
   // Lùi nhịp gửi khung hình lên Gemini khi BE bỏ qua lượt quét (hết chỗ/AI-worker bận) hoặc trả 429/503.
   const frameBackoffMsRef = useRef(0);
@@ -607,6 +610,7 @@ export default function AntiCheatExamPage() {
       case 'LIP_MOVEMENT': return t('vLipMovement');
       case 'PHONE_DETECTED': return t('vPhone');
       case 'BOOK_DETECTED': return t('vBook');
+      case 'SOUND_DETECTED': return t('vSound');
       default: return String(type);
     }
   }, [t]);
@@ -747,9 +751,9 @@ export default function AntiCheatExamPage() {
 
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
       const VOICE_RMS_THRESHOLD = 25; // 0-255, ngưỡng thực nghiệm cho "có giọng nói" (vi phạm AUDIO_VOICE_DETECTED cũ, giữ nguyên)
-      // Nhận biết tiếng nói để GHÉP với khẩu hình miệng: nhạy hơn nhiều (giọng thường ở mức ~5–15 trên thang ±128,
-      // trong khi ngưỡng cũ 25 đòi hỏi nói rất to) và tự thích nghi với tiếng ồn nền.
-      const VOICE_MIN_RMS = 6;
+      // Nhận biết tiếng nói (ghép với khẩu hình miệng, và bắt âm thanh khi không thấy môi mấp máy): nhạy hơn nhiều so với
+      // ngưỡng cũ 25, tự thích nghi tiếng ồn nền nhưng có trần để âm thanh phát liên tục không bị coi là "nền" (xem voice.ts).
+      const VOICE_LIMITS = { minRms: PROCTORING_THRESHOLDS.voiceMinRms, maxThreshold: PROCTORING_THRESHOLDS.voiceMaxThreshold, floorRise: PROCTORING_THRESHOLDS.voiceFloorRise };
       let lastMicDebugAt = 0;
       const VOICE_DURATION_MS = 5000;
 
@@ -762,12 +766,15 @@ export default function AntiCheatExamPage() {
         }
         const rms = Math.sqrt(sumSquares / dataArray.length);
 
-        noiseFloorRef.current = rms < noiseFloorRef.current ? rms : noiseFloorRef.current + (rms - noiseFloorRef.current) * 0.01;
-        const voiceThreshold = Math.max(VOICE_MIN_RMS, noiseFloorRef.current * 3 + 3);
-        if (rms > voiceThreshold) lastVoiceAtRef.current = Date.now();
+        noiseFloorRef.current = nextNoiseFloor(noiseFloorRef.current, rms, VOICE_LIMITS.floorRise);
+        const threshold = voiceThreshold(noiseFloorRef.current, VOICE_LIMITS);
+        const hasVoice = rms > threshold;
+        if (hasVoice) lastVoiceAtRef.current = Date.now();
+        voiceHistoryRef.current.push(hasVoice);
+        if (voiceHistoryRef.current.length > PROCTORING_THRESHOLDS.voiceHistorySamples) voiceHistoryRef.current.shift();
         if (pvDebug && Date.now() - lastMicDebugAt >= 1000) {
           lastMicDebugAt = Date.now();
-          setMicDebug(`rms ${rms.toFixed(1)} sàn ${noiseFloorRef.current.toFixed(1)} ngưỡng ${voiceThreshold.toFixed(1)} (cũ ${VOICE_RMS_THRESHOLD}) ctx ${audioCtx.state}`);
+          setMicDebug(`rms ${rms.toFixed(1)} sàn ${noiseFloorRef.current.toFixed(1)} ngưỡng ${threshold.toFixed(1)} (cũ ${VOICE_RMS_THRESHOLD}) ctx ${audioCtx.state}`);
         }
 
         if (rms > VOICE_RMS_THRESHOLD) {
@@ -953,6 +960,7 @@ export default function AntiCheatExamPage() {
     enabled: isProctored && isStarted && !result && isModelLoaded && visionMode === 'v2',
     videoRef,
     isVoiceActive: () => Date.now() - lastVoiceAtRef.current < PROCTORING_THRESHOLDS.voiceWindowMs,
+    voiceRatio: () => voiceRatio(voiceHistoryRef.current, PROCTORING_THRESHOLDS.voiceHistoryMinSamples),
     onStatus: setFaceStatus,
     onEscalate: () => { sendProctorFrameRef.current(15_000); },
     onViolation: handleViolation,
@@ -1724,7 +1732,7 @@ export default function AntiCheatExamPage() {
                         <div>{`mắt lệch: ngang ${fmtDebug(visionDebug.gazeDRatio, 2)}/${PROCTORING_THRESHOLDS.gazeRatioDelta} blend ${fmtDebug(visionDebug.gazeDBlend, 2)}/${PROCTORING_THRESHOLDS.gazeBlendDelta} xuống ${fmtDebug(visionDebug.gazeDDown, 2)}/${PROCTORING_THRESHOLDS.gazeDownDelta}`}</div>
                         <div>{`miệng jawOpen ${fmtDebug(visionDebug.jawOpen, 2)} | mấp máy ${visionDebug.lipMoving ? 'CÓ' : 'không'} | mic ${visionDebug.voice ? 'có tiếng' : 'im'}`}</div>
                         <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (ngưỡng ${PROCTORING_THRESHOLDS.phoneScore}) | thấy: ${visionDebug.objectTop}`}</div>
-                        <div>{`mic ${micDebug || '–'}`}</div>
+                        <div>{`mic ${micDebug || '–'} | tỉ lệ có tiếng 5s ${visionDebug.soundRatio.toFixed(2)}/${PROCTORING_THRESHOLDS.soundRatio}`}</div>
                       </>
                     ) : (
                       <div>Chưa có số liệu v2 (đang ở chế độ cũ hoặc chưa khởi động)</div>

@@ -74,6 +74,16 @@ export const PROCTORING_THRESHOLDS = {
   mouthHysteresis: 0.15,
   /** Mic có tiếng trong khoảng này thì coi là "đang có giọng nói". */
   voiceWindowMs: 3_000,
+  // Nhận biết tiếng nói (xem voice.ts): ngưỡng tối thiểu/tối đa trên thang ±128, tốc độ nhích sàn nhiễu mỗi lần đo (500ms).
+  voiceMinRms: 3.5,
+  voiceMaxThreshold: 10,
+  voiceFloorRise: 0.002,
+  /** Lịch sử 10 lần đo (~5 giây), cần ít nhất 6 mẫu mới kết luận. */
+  voiceHistorySamples: 10,
+  voiceHistoryMinSamples: 6,
+  // "Có âm thanh nhưng không thấy môi mấp máy" (loa điện thoại, người khác nói): cần có tiếng ở ≥ 60% lịch sử, kéo dài ≥ 2 giây.
+  soundRatio: 0.6,
+  soundSustainedMs: 2_000,
 
   // --- Vật thể (COCO) ---
   /** Bộ nhận diện trả về mọi kết quả từ mức này (thấp) để bảng chẩn đoán thấy điểm thật; ngưỡng GHI NHẬN là 2 giá trị dưới. */
