@@ -2876,6 +2876,8 @@
         "COPY_PASTE_BLOCKED": "Copy/paste/chuột phải",
         "IDLE_TOO_LONG": "Không tương tác quá lâu"
       },
+      "hintBadge": "Gợi ý",
+      "hintsSummary": "Kèm {count} tín hiệu gợi ý từ camera/mic. Các tín hiệu này chỉ để tham khảo, không tính vào số vi phạm và không gây tự nộp bài.",
       "earlierSession": "Trước khi học viên vào làm tiếp bài (video không bao gồm giai đoạn này)",
       "videoSession": "Sau khi vào làm tiếp bài (khớp với video)",
       "loading": "Đang tải...",

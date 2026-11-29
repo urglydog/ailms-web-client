@@ -2876,6 +2876,8 @@
         "COPY_PASTE_BLOCKED": "コピー/貼り付け/右クリック",
         "IDLE_TOO_LONG": "長時間操作なし"
       },
+      "hintBadge": "参考",
+      "hintsSummary": "カメラ/マイクの参考情報が {count} 件あります。参考用であり、違反数には含まれず、自動提出も行われません。",
       "earlierSession": "受験者が再入室する前（動画には含まれません）",
       "videoSession": "再入室後（動画と一致）",
       "loading": "読み込み中...",

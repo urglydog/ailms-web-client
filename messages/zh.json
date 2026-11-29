@@ -2876,6 +2876,8 @@
         "COPY_PASTE_BLOCKED": "复制/粘贴/右键",
         "IDLE_TOO_LONG": "长时间无操作"
       },
+      "hintBadge": "提示",
+      "hintsSummary": "另有 {count} 条摄像头/麦克风提示，仅供参考，不计入违规次数，也不会触发自动交卷。",
       "earlierSession": "学生重新进入考试之前（视频未包含此阶段）",
       "videoSession": "重新进入考试之后（与视频对应）",
       "loading": "加载中...",
