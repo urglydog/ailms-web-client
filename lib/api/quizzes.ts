@@ -83,7 +83,15 @@ export type ViolationType =
   | 'DEVTOOLS_OPEN'
   | 'COPY_PASTE_BLOCKED'
   | 'SCREENSHOT'
-  | 'IDLE_TOO_LONG';
+  | 'IDLE_TOO_LONG'
+  // Giám sát thi v2 (thị giác chạy trên trình duyệt) — BE đã chấp nhận sẵn các loại này.
+  | 'EYE_GAZE_AWAY'
+  | 'TALKING_DETECTED'
+  | 'LIP_MOVEMENT'
+  | 'PHONE_DETECTED'
+  | 'BOOK_DETECTED'
+  | 'IDENTITY_MISMATCH'
+  | 'SPOOF_DETECTED';
 
 export interface ViolationReq {
   type: ViolationType;
