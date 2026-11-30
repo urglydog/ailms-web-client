@@ -6747,6 +6747,23 @@
       "faceNone": "CẢNH BÁO: KHÔNG THẤY KHUÔN MẶT",
       "faceMultiple": "CẢNH BÁO: PHÁT HIỆN NHIỀU KHUÔN MẶT",
       "faceTurned": "CẢNH BÁO: QUAY ĐẦU/NHÌN RA NGOÀI MÀN HÌNH",
+      "overlay": {
+        "headTurn": "Bạn đang quay đầu",
+        "headTilt": "Bạn đang cúi hoặc ngẩng đầu",
+        "gazeSide": "Mắt bạn đang nhìn sang bên",
+        "gazeDown": "Mắt bạn đang nhìn xuống",
+        "gazeUp": "Mắt bạn đang nhìn lên",
+        "talking": "Bạn đang nói chuyện",
+        "noFace": "Không thấy khuôn mặt bạn",
+        "multiFace": "Phát hiện thêm một người",
+        "recHead": "Đã ghi nhận: quay đầu",
+        "recEyes": "Đã ghi nhận: nhìn ra ngoài màn hình",
+        "recMouth": "Đã ghi nhận: nói chuyện",
+        "recPresence": "Đã ghi nhận: khuôn mặt bất thường",
+        "legendSafe": "Bình thường",
+        "legendSuspicious": "Cần chú ý",
+        "legendViolation": "Vi phạm"
+      },
       "submitExam": "Nộp bài thi",
       "unavailableTitle": "Bài thi không còn khả dụng",
       "scoreShort": "{score} điểm"

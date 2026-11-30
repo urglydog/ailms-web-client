@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Model + wasm MediaPipe (~18MB, lớp phủ giám sát thi): đổi rất hiếm nên cache dài hạn,
+        // học viên chỉ tải 1 lần. Nếu thay file, đổi tên file hoặc nâng version đường dẫn.
+        source: '/mediapipe/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/manifest.json',
         headers: [{ key: 'Content-Type', value: 'application/manifest+json' }],
       },

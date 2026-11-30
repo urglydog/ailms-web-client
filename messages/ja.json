@@ -6747,6 +6747,23 @@
       "faceNone": "警告：顔が検出されません",
       "faceMultiple": "警告：複数の顔を検出",
       "faceTurned": "警告：顔の向き／画面の外を見ています",
+      "overlay": {
+        "headTurn": "顔が横を向いています",
+        "headTilt": "顔が上または下を向いています",
+        "gazeSide": "視線が横にそれています",
+        "gazeDown": "視線が下を向いています",
+        "gazeUp": "視線が上を向いています",
+        "talking": "話している様子です",
+        "noFace": "顔が検出されません",
+        "multiFace": "もう1人が検出されました",
+        "recHead": "記録済み：顔の向き",
+        "recEyes": "記録済み：画面外を見ています",
+        "recMouth": "記録済み：会話",
+        "recPresence": "記録済み：顔の異常",
+        "legendSafe": "正常",
+        "legendSuspicious": "要注意",
+        "legendViolation": "違反"
+      },
       "submitExam": "試験を提出",
       "unavailableTitle": "試験は利用できなくなりました",
       "scoreShort": "{score} 点"

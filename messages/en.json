@@ -6747,6 +6747,23 @@
       "faceNone": "WARNING: NO FACE DETECTED",
       "faceMultiple": "WARNING: MULTIPLE FACES DETECTED",
       "faceTurned": "WARNING: HEAD TURNED / LOOKING AWAY FROM SCREEN",
+      "overlay": {
+        "headTurn": "You are turning your head",
+        "headTilt": "You are tilting your head up or down",
+        "gazeSide": "Your eyes are looking sideways",
+        "gazeDown": "Your eyes are looking down",
+        "gazeUp": "Your eyes are looking up",
+        "talking": "You are talking",
+        "noFace": "Your face is not visible",
+        "multiFace": "Another person detected",
+        "recHead": "Recorded: head turned",
+        "recEyes": "Recorded: looking off-screen",
+        "recMouth": "Recorded: talking",
+        "recPresence": "Recorded: unusual face activity",
+        "legendSafe": "Normal",
+        "legendSuspicious": "Needs attention",
+        "legendViolation": "Violation"
+      },
       "submitExam": "Submit exam",
       "unavailableTitle": "The exam is no longer available",
       "scoreShort": "{score} points"

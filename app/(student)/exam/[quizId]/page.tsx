@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
@@ -13,6 +13,8 @@ import { ApiError } from '@/lib/api/client';
 import Link from 'next/link';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useFaceLandmarker } from '@/hooks/useFaceLandmarker';
+import { ProctorOverlay, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
 import type { FaceLandmarks68 } from '@vladmandic/face-api';
 
 /**
@@ -67,6 +69,7 @@ export default function AntiCheatExamPage() {
   const { data: history } = useQuizHistory(Number(quizId));
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const overlayRef = useRef<ProctorOverlayHandle>(null);
 
   const [violationCount, setViolationCount] = useState(0);
   // Bài có giám sát: học viên phải xác nhận đã đọc quy định trước khi bắt đầu.
@@ -87,6 +90,23 @@ export default function AntiCheatExamPage() {
   // Trạng thái AI
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [faceStatus, setFaceStatus] = useState<'DETECTING' | 'FACE_FOUND' | 'NO_FACE' | 'MULTIPLE_FACES' | 'HEAD_TURNED'>('DETECTING');
+  // Lớp phủ giám sát (MediaPipe: khung mặt/mắt/môi đổi màu xanh-vàng-đỏ). Chỉ tải khi bài có giám sát
+  // VÀ học viên đã tick đồng ý quy định (hoặc đã vào bài); chỉ chạy trên luồng camera sau khi được cấp quyền.
+  const vision = useFaceLandmarker(isProctored && (rulesAccepted || isTakingMode));
+  const overlayLabels = useMemo<ProctorOverlayLabels>(() => ({
+    headTurn: t('overlay.headTurn'),
+    headTilt: t('overlay.headTilt'),
+    gazeSide: t('overlay.gazeSide'),
+    gazeDown: t('overlay.gazeDown'),
+    gazeUp: t('overlay.gazeUp'),
+    talking: t('overlay.talking'),
+    noFace: t('overlay.noFace'),
+    multiFace: t('overlay.multiFace'),
+    recHead: t('overlay.recHead'),
+    recEyes: t('overlay.recEyes'),
+    recMouth: t('overlay.recMouth'),
+    recPresence: t('overlay.recPresence'),
+  }), [t]);
 
   // Đồng hồ đếm ngược (giây)
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
@@ -559,6 +579,8 @@ export default function AntiCheatExamPage() {
     recordViolationMutation({ attemptId: attemptData.attemptId, data: { type, detail: reason, clientOffsetSec: getVideoOffsetSec() } }, {
       onSuccess: (res) => {
         setViolationCount(res.violationCount);
+        // Giọng nói kéo dài đã được ghi nhận → tô đỏ viền môi trên lớp phủ camera.
+        if (type === 'AUDIO_VOICE_DETECTED') overlayRef.current?.markRecordedParts(['mouth']);
         const max = res.maxViolations || 3;
         if (res.shouldAutoSubmit) {
           toast.error(t('violationExceeded', { max }));
@@ -743,6 +765,8 @@ export default function AntiCheatExamPage() {
         {
           onSuccess: (res) => {
             if (res.flagged) {
+              // Server xác nhận vi phạm → hiện nhãn "Đã ghi nhận" ngay trên bộ phận gây ra khung hình này.
+              overlayRef.current?.markRecorded();
               setViolationCount(res.violationCount);
               const max = res.maxViolations || 3;
               if (res.shouldAutoSubmit) {
@@ -769,6 +793,14 @@ export default function AntiCheatExamPage() {
   const sendProctorFrameRef = useRef(sendProctorFrame);
   useEffect(() => { sendProctorFrameRef.current = sendProctorFrame; }, [sendProctorFrame]);
 
+  // Lớp phủ báo có bộ phận lên ĐỎ (bất thường kéo dài) → gửi khung hình cho server xác minh ngay để
+  // giảm độ trễ. Throttle 8s (thấp hơn 15s của nhánh face-api cũ) vẫn chặn spam Gemini nếu đỏ kéo dài.
+  const OVERLAY_TRIGGER_THROTTLE_MS = 8_000;
+  const handleOverlayTrigger = useCallback(
+    () => sendProctorFrameRef.current(OVERLAY_TRIGGER_THROTTLE_MS),
+    [],
+  );
+
   // 2. Face API Detection Loop — quét mỗi 2s (client-side, có thể bị bypass, chỉ để hiện badge
   // UX). Đồng thời làm "cò súng" sự kiện: nếu NO_FACE/MULTIPLE_FACES liên tục 3 chu kỳ (6s), lập
   // tức chụp 1 khung hình gửi khẩn lên Gemini xác minh (bypass chu kỳ random chờ ở mục 2b), thay
@@ -776,6 +808,8 @@ export default function AntiCheatExamPage() {
   // chống spam nếu model FE bị nhiễu liên tục.
   useEffect(() => {
     if (!isProctored || !isStarted || !videoRef.current || !isModelLoaded || result) return;
+    // MediaPipe đã sẵn sàng → lớp phủ đảm nhận việc dò mặt + kích hoạt gửi khung hình; face-api chỉ là dự phòng.
+    if (vision.status === 'ready') return;
 
     const video = videoRef.current;
 
@@ -858,7 +892,7 @@ export default function AntiCheatExamPage() {
       video.removeEventListener('play', startDetection);
       if (detectInterval.current) clearInterval(detectInterval.current);
     };
-  }, [isStarted, isProctored, isModelLoaded, result]);
+  }, [isStarted, isProctored, isModelLoaded, result, vision.status]);
 
   // 2b. Random polling (gaze/head-turn) — face-api không bắt được hướng nhìn, nên vẫn cần 1 chu kỳ
   // gửi ảnh ngẫu nhiên (30-60s, không cố định) để học viên không thể căn giờ gian lận.
@@ -1604,13 +1638,33 @@ export default function AntiCheatExamPage() {
                   {faceStatus === 'MULTIPLE_FACES' && t('faceMultiple')}
                   {faceStatus === 'HEAD_TURNED' && t('faceTurned')}
                 </div>
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full aspect-video object-cover bg-black"
-                />
+                <div className="relative">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full aspect-video object-cover bg-black"
+                  />
+                  {vision.status === 'ready' && vision.assets && isStarted && mediaStream && !result && (
+                    <ProctorOverlay
+                      ref={overlayRef}
+                      videoRef={videoRef}
+                      vision={vision.assets}
+                      labels={overlayLabels}
+                      onFaceStatus={setFaceStatus}
+                      onViolationTrigger={handleOverlayTrigger}
+                      onFailure={vision.markFailed}
+                    />
+                  )}
+                </div>
+                {vision.status === 'ready' && (
+                  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2 py-1.5 text-[11px] text-ink-muted">
+                    <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" />{t('overlay.legendSafe')}</span>
+                    <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" />{t('overlay.legendSuspicious')}</span>
+                    <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-danger" />{t('overlay.legendViolation')}</span>
+                  </div>
+                )}
               </div>
             )}
 

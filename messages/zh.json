@@ -6747,6 +6747,23 @@
       "faceNone": "警告：未检测到人脸",
       "faceMultiple": "警告：检测到多张人脸",
       "faceTurned": "警告：转头/看向屏幕之外",
+      "overlay": {
+        "headTurn": "您正在转头",
+        "headTilt": "您正在低头或抬头",
+        "gazeSide": "您的视线偏向一侧",
+        "gazeDown": "您的视线向下",
+        "gazeUp": "您的视线向上",
+        "talking": "您正在说话",
+        "noFace": "未检测到您的面部",
+        "multiFace": "检测到另一个人",
+        "recHead": "已记录：转头",
+        "recEyes": "已记录：视线离开屏幕",
+        "recMouth": "已记录：说话",
+        "recPresence": "已记录：面部异常",
+        "legendSafe": "正常",
+        "legendSuspicious": "需注意",
+        "legendViolation": "违规"
+      },
       "submitExam": "提交考试",
       "unavailableTitle": "考试已不可用",
       "scoreShort": "{score} 分"
