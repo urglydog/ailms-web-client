@@ -13,9 +13,28 @@ import { ApiError } from '@/lib/api/client';
 import Link from 'next/link';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useFaceLandmarker } from '@/hooks/useFaceLandmarker';
-import { ProctorOverlay, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
 import type { FaceLandmarks68 } from '@vladmandic/face-api';
+import { useProctoringVision, type VisionDebug, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
+import { ProctorOverlay, type OverlayPart, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
+import { PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
+import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
+import { ambientNoise, nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/proctoring/vision/voice';
+
+/** Tín hiệu thị giác mới: hiển thị thông báo nhẹ (không nói "vi phạm n/max") vì BE có thể chỉ ghi nhận cho giảng viên. */
+const VISION_SIGNAL_TYPES: ReadonlySet<ViolationType> = new Set<ViolationType>([
+  'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED',
+] satisfies VisionViolationType[]);
+
+/** Loại vi phạm → bộ phận trên lớp phủ camera sẽ tô đỏ khi vi phạm đó được ghi nhận. */
+const OVERLAY_PART_BY_VIOLATION: Partial<Record<ViolationType, OverlayPart>> = {
+  EYE_GAZE_AWAY: 'eyes',
+  TALKING_DETECTED: 'mouth',
+  LIP_MOVEMENT: 'mouth',
+  SOUND_DETECTED: 'mouth',
+  AUDIO_VOICE_DETECTED: 'mouth',
+  PHONE_DETECTED: 'objects',
+  BOOK_DETECTED: 'objects',
+};
 
 /**
  * Ước lượng head-pose (yaw/pitch) từ 68 điểm mốc khuôn mặt (face-api.js) — kỹ thuật hình học kinh
@@ -46,6 +65,8 @@ function estimateHeadPose(landmarks: FaceLandmarks68): { yaw: number; pitch: num
     pitch: (noseTip.y - eyeMidY) / faceHeight,
   };
 }
+
+const fmtDebug = (n: number | null, digits: number): string => (n === null ? '–' : n.toFixed(digits));
 
 export default function AntiCheatExamPage() {
   const t = useTranslations('exam.page');
@@ -89,23 +110,41 @@ export default function AntiCheatExamPage() {
 
   // Trạng thái AI
   const [isModelLoaded, setIsModelLoaded] = useState(false);
-  const [faceStatus, setFaceStatus] = useState<'DETECTING' | 'FACE_FOUND' | 'NO_FACE' | 'MULTIPLE_FACES' | 'HEAD_TURNED'>('DETECTING');
-  // Lớp phủ giám sát (MediaPipe: khung mặt/mắt/môi đổi màu xanh-vàng-đỏ). Chỉ tải khi bài có giám sát
-  // VÀ học viên đã tick đồng ý quy định (hoặc đã vào bài); chỉ chạy trên luồng camera sau khi được cấp quyền.
-  const vision = useFaceLandmarker(isProctored && (rulesAccepted || isTakingMode));
+  const [faceStatus, setFaceStatus] = useState<VisionStatus>('DETECTING');
+  // 'v2' = giám sát bằng MediaPipe (bật bằng NEXT_PUBLIC_PROCTORING_VISION=on và trình duyệt chạy được);
+  // 'legacy' = face-api như cũ. Tự quay về 'legacy' nếu MediaPipe không khởi tạo được hoặc hỏng giữa chừng.
+  const [visionMode, setVisionMode] = useState<'legacy' | 'v2'>('legacy');
+  // Chẩn đoán trên màn hình (`?pvdebug=1`): mở DevTools trong lúc thi bị tính là vi phạm nên cần cách khác để biết v2 đang chạy thật hay đã rơi về cũ.
+  // Địa chỉ trang bị đổi khi bấm "bắt đầu" (router.push bỏ tham số) nên nhớ cờ trong sessionStorage; `?pvdebug=0` để tắt.
+  const [pvDebug, setPvDebug] = useState(false);
+  useEffect(() => {
+    try {
+      const q = searchParams.get('pvdebug');
+      if (q === '1') sessionStorage.setItem('pvdebug', '1');
+      if (q === '0') sessionStorage.removeItem('pvdebug');
+      setPvDebug(sessionStorage.getItem('pvdebug') === '1');
+    } catch {
+      // sessionStorage bị chặn (chế độ riêng tư): bỏ qua, chỉ mất bảng chẩn đoán.
+    }
+  }, [searchParams]);
+  const [visionDebug, setVisionDebug] = useState<VisionDebug | null>(null);
+  const [visionNote, setVisionNote] = useState('');
+  // Chữ trên lớp phủ giám sát (khung mặt/mắt/môi/vật thể đổi màu xanh-vàng-đỏ). Lớp phủ chỉ hiển thị, dữ liệu do `useProctoringVision` cấp.
   const overlayLabels = useMemo<ProctorOverlayLabels>(() => ({
     headTurn: t('overlay.headTurn'),
     headTilt: t('overlay.headTilt'),
     gazeSide: t('overlay.gazeSide'),
     gazeDown: t('overlay.gazeDown'),
-    gazeUp: t('overlay.gazeUp'),
     talking: t('overlay.talking'),
     noFace: t('overlay.noFace'),
     multiFace: t('overlay.multiFace'),
+    objPhone: t('overlay.objPhone'),
+    objBook: t('overlay.objBook'),
     recHead: t('overlay.recHead'),
     recEyes: t('overlay.recEyes'),
     recMouth: t('overlay.recMouth'),
     recPresence: t('overlay.recPresence'),
+    recObject: t('overlay.recObject'),
   }), [t]);
 
   // Đồng hồ đếm ngược (giây)
@@ -132,6 +171,18 @@ export default function AntiCheatExamPage() {
   const audioAnalyserRef = useRef<AnalyserNode | null>(null);
   const audioCheckInterval = useRef<NodeJS.Timeout | null>(null);
   const voiceStartTime = useRef<number | null>(null);
+  // Mốc lần cuối mic có tiếng (cho giám sát v2 kết hợp khẩu hình miệng + giọng nói).
+  const lastVoiceAtRef = useRef(0);
+  // Sàn tiếng ồn nền của mic (tụt nhanh khi yên lặng, nhích lên chậm) — để nhận ra giọng nói nhạy hơn ngưỡng cố định.
+  const noiseFloorRef = useRef(20);
+  // ~5 giây gần nhất (mỗi 500ms một mẫu): có tiếng hay không — để bắt âm thanh kéo dài khi không thấy môi mấp máy.
+  const voiceHistoryRef = useRef<boolean[]>([]);
+  // Tiếng ồn nền đo trong ~20 giây đầu: nền đã ồn thì tắt tín hiệu "có tiếng mà không thấy môi mấp máy" cho cả phiên.
+  const ambientSamplesRef = useRef<number[]>([]);
+  const ambientRef = useRef<number | null>(null);
+  const [micDebug, setMicDebug] = useState('');
+  // Lùi nhịp gửi khung hình lên Gemini khi BE bỏ qua lượt quét (hết chỗ/AI-worker bận) hoặc trả 429/503.
+  const frameBackoffMsRef = useRef(0);
 
   // UC-ANTICHEAT (1.7) — video bằng chứng: ghép màn hình (trái) + webcam (phải) qua canvas mỗi
   // frame, MediaRecorder ghi lại stream ghép thành 1 file .webm duy nhất, upload lúc nộp bài.
@@ -237,27 +288,48 @@ export default function AntiCheatExamPage() {
     });
   };
 
-  // Khởi tạo model
+  // Model face-api (đường cũ). Lỗi tải không chặn thi (giữ hành vi cũ): vẫn cho vào thi, chỉ mất badge client-side.
+  const loadLegacyFaceModels = useCallback(async () => {
+    try {
+      const faceapi = await import('@vladmandic/face-api');
+      const MODEL_URL = '/models';
+      await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+      await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+    } catch (err) {
+      console.error("Failed to load face-api models", err);
+    }
+  }, []);
+
+  // Khởi tạo model: thử MediaPipe trước nếu bật cờ và trình duyệt hỗ trợ; bất kỳ lỗi nào cũng rơi về face-api.
   useEffect(() => {
     if (!isProctored) {
       setIsModelLoaded(true);
       return;
     }
-    const loadModels = async () => {
-      try {
-        const faceapi = await import('@vladmandic/face-api');
-        const MODEL_URL = '/models';
-        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-        setIsModelLoaded(true);
-      } catch (err) {
-        console.error("Failed to load face-api models", err);
-        // Fallback for demo
-        setIsModelLoaded(true);
+    let cancelled = false;
+    const run = async () => {
+      if (PROCTORING_VISION_ENABLED && isVisionSupported()) {
+        try {
+          await loadFaceLandmarker();
+          if (cancelled) return;
+          setVisionMode('v2');
+          setIsModelLoaded(true);
+          return;
+        } catch (err) {
+          console.warn('[Proctoring] MediaPipe không khởi tạo được, dùng face-api:', err);
+          setVisionNote(`MediaPipe lỗi lúc tải: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      } else if (PROCTORING_VISION_ENABLED) {
+        setVisionNote('Trình duyệt thiếu WebAssembly hoặc camera API');
+      } else {
+        setVisionNote('Cờ NEXT_PUBLIC_PROCTORING_VISION đang tắt ở bản build này');
       }
+      await loadLegacyFaceModels();
+      if (!cancelled) setIsModelLoaded(true);
     };
-    loadModels();
-  }, [isProctored]);
+    void run();
+    return () => { cancelled = true; };
+  }, [isProctored, loadLegacyFaceModels]);
 
   // Tự động dọn dẹp LocalStorage rác khi load màn hình này nếu bài thi đã hoàn thành hoặc bị thu hồi
   useEffect(() => {
@@ -566,6 +638,12 @@ export default function AntiCheatExamPage() {
       case 'DEVTOOLS_OPEN': return t('vDevtools');
       case 'IDLE_TOO_LONG': return t('vIdle');
       case 'AUDIO_VOICE_DETECTED': return t('vAudio');
+      case 'EYE_GAZE_AWAY': return t('vEyeGazeAway');
+      case 'TALKING_DETECTED': return t('vTalking');
+      case 'LIP_MOVEMENT': return t('vLipMovement');
+      case 'PHONE_DETECTED': return t('vPhone');
+      case 'BOOK_DETECTED': return t('vBook');
+      case 'SOUND_DETECTED': return t('vSound');
       default: return String(type);
     }
   }, [t]);
@@ -579,12 +657,15 @@ export default function AntiCheatExamPage() {
     recordViolationMutation({ attemptId: attemptData.attemptId, data: { type, detail: reason, clientOffsetSec: getVideoOffsetSec() } }, {
       onSuccess: (res) => {
         setViolationCount(res.violationCount);
-        // Giọng nói kéo dài đã được ghi nhận → tô đỏ viền môi trên lớp phủ camera.
-        if (type === 'AUDIO_VOICE_DETECTED') overlayRef.current?.markRecordedParts(['mouth']);
+        // Vi phạm đã được ghi nhận → tô đỏ đúng bộ phận gây ra trên lớp phủ camera.
+        const part = OVERLAY_PART_BY_VIOLATION[type];
+        if (part) overlayRef.current?.markRecordedParts([part]);
         const max = res.maxViolations || 3;
         if (res.shouldAutoSubmit) {
           toast.error(t('violationExceeded', { max }));
           submitExam(true);
+        } else if (VISION_SIGNAL_TYPES.has(type)) {
+          toast.info(t('visionNotice', { reason: violationLabel(type) }));
         } else {
           toast.warning(t('violationWarn', { count: res.violationCount, max, reason: violationLabel(type) }));
         }
@@ -705,7 +786,11 @@ export default function AntiCheatExamPage() {
       audioAnalyserRef.current = analyser;
 
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      const VOICE_RMS_THRESHOLD = 25; // 0-255, ngưỡng thực nghiệm cho "có giọng nói"
+      const VOICE_RMS_THRESHOLD = 25; // 0-255, ngưỡng thực nghiệm cho "có giọng nói" (vi phạm AUDIO_VOICE_DETECTED cũ, giữ nguyên)
+      // Nhận biết tiếng nói (ghép với khẩu hình miệng, và bắt âm thanh khi không thấy môi mấp máy): nhạy hơn nhiều so với
+      // ngưỡng cũ 25, tự thích nghi tiếng ồn nền nhưng có trần để âm thanh phát liên tục không bị coi là "nền" (xem voice.ts).
+      const VOICE_LIMITS = { minRms: PROCTORING_THRESHOLDS.voiceMinRms, maxThreshold: PROCTORING_THRESHOLDS.voiceMaxThreshold, floorRise: PROCTORING_THRESHOLDS.voiceFloorRise };
+      let lastMicDebugAt = 0;
       const VOICE_DURATION_MS = 5000;
 
       audioCheckInterval.current = setInterval(() => {
@@ -716,6 +801,21 @@ export default function AntiCheatExamPage() {
           sumSquares += v * v;
         }
         const rms = Math.sqrt(sumSquares / dataArray.length);
+
+        noiseFloorRef.current = nextNoiseFloor(noiseFloorRef.current, rms, VOICE_LIMITS.floorRise);
+        const threshold = voiceThreshold(noiseFloorRef.current, VOICE_LIMITS);
+        const hasVoice = rms > threshold;
+        if (hasVoice) lastVoiceAtRef.current = Date.now();
+        if (ambientRef.current === null) {
+          ambientSamplesRef.current.push(rms);
+          ambientRef.current = ambientNoise(ambientSamplesRef.current, PROCTORING_THRESHOLDS.ambientSamples);
+        }
+        voiceHistoryRef.current.push(hasVoice);
+        if (voiceHistoryRef.current.length > PROCTORING_THRESHOLDS.voiceHistorySamples) voiceHistoryRef.current.shift();
+        if (pvDebug && Date.now() - lastMicDebugAt >= 1000) {
+          lastMicDebugAt = Date.now();
+          setMicDebug(`rms ${rms.toFixed(1)} sàn ${noiseFloorRef.current.toFixed(1)} ngưỡng ${threshold.toFixed(1)} (cũ ${VOICE_RMS_THRESHOLD}) ctx ${audioCtx.state}`);
+        }
 
         if (rms > VOICE_RMS_THRESHOLD) {
           if (voiceStartTime.current === null) voiceStartTime.current = Date.now();
@@ -737,7 +837,7 @@ export default function AntiCheatExamPage() {
       audioContextRef.current = null;
       audioAnalyserRef.current = null;
     };
-  }, [isStarted, result, isProctored, mediaStream, handleViolation]);
+  }, [isStarted, result, isProctored, mediaStream, handleViolation, pvDebug]);
 
   // 2b. Gemini Vision thật — chụp 1 khung hình, gửi BE xác minh (đếm người + hướng nhìn). Đây là
   // nguồn vi phạm hình ảnh được SERVER xác minh, khác hẳn face-api.js ở mục 2 (chỉ để hiển thị
@@ -746,7 +846,7 @@ export default function AntiCheatExamPage() {
   const sendProctorFrame = useCallback((minThrottleMs: number) => {
     const video = videoRef.current;
     if (!video || video.paused || video.ended || !video.videoWidth || !attemptData) return false;
-    if (Date.now() - lastFrameSentAtRef.current < minThrottleMs) return false;
+    if (Date.now() - lastFrameSentAtRef.current < Math.max(minThrottleMs, frameBackoffMsRef.current)) return false;
 
     try {
       const canvas = document.createElement('canvas');
@@ -764,8 +864,11 @@ export default function AntiCheatExamPage() {
         { attemptId: attemptData.attemptId, data: { imageBase64: base64, mimeType: 'image/jpeg', clientOffsetSec: getVideoOffsetSec() } },
         {
           onSuccess: (res) => {
+            // BE bỏ qua lượt quét (hết chỗ/AI-worker bận): lùi nhịp gấp đôi (20s → tối đa 5 phút); có kết quả thì về bình thường.
+            const skipped = !res.flagged && res.personCount == null && res.gazeDirection == null;
+            frameBackoffMsRef.current = skipped ? Math.min(frameBackoffMsRef.current > 0 ? frameBackoffMsRef.current * 2 : 20_000, 300_000) : 0;
             if (res.flagged) {
-              // Server xác nhận vi phạm → hiện nhãn "Đã ghi nhận" ngay trên bộ phận gây ra khung hình này.
+              // Server xác nhận khung hình này có vi phạm → nhãn "Đã ghi nhận" trên đúng bộ phận đã gây ra nó.
               overlayRef.current?.markRecorded();
               setViolationCount(res.violationCount);
               const max = res.maxViolations || 3;
@@ -776,6 +879,10 @@ export default function AntiCheatExamPage() {
                 toast.warning(t('violationAiWarn', { count: res.violationCount, max }));
               }
             }
+          },
+          // 429/503/lỗi mạng: lùi nhịp như trên, không báo gì cho học viên.
+          onError: () => {
+            frameBackoffMsRef.current = Math.min(frameBackoffMsRef.current > 0 ? frameBackoffMsRef.current * 2 : 20_000, 300_000);
           },
         }
       );
@@ -793,23 +900,13 @@ export default function AntiCheatExamPage() {
   const sendProctorFrameRef = useRef(sendProctorFrame);
   useEffect(() => { sendProctorFrameRef.current = sendProctorFrame; }, [sendProctorFrame]);
 
-  // Lớp phủ báo có bộ phận lên ĐỎ (bất thường kéo dài) → gửi khung hình cho server xác minh ngay để
-  // giảm độ trễ. Throttle 8s (thấp hơn 15s của nhánh face-api cũ) vẫn chặn spam Gemini nếu đỏ kéo dài.
-  const OVERLAY_TRIGGER_THROTTLE_MS = 8_000;
-  const handleOverlayTrigger = useCallback(
-    () => sendProctorFrameRef.current(OVERLAY_TRIGGER_THROTTLE_MS),
-    [],
-  );
-
   // 2. Face API Detection Loop — quét mỗi 2s (client-side, có thể bị bypass, chỉ để hiện badge
   // UX). Đồng thời làm "cò súng" sự kiện: nếu NO_FACE/MULTIPLE_FACES liên tục 3 chu kỳ (6s), lập
   // tức chụp 1 khung hình gửi khẩn lên Gemini xác minh (bypass chu kỳ random chờ ở mục 2b), thay
   // vì chờ tới lượt polling định kỳ như trước — vẫn giữ throttle tối thiểu 15s giữa 2 lần gửi để
   // chống spam nếu model FE bị nhiễu liên tục.
   useEffect(() => {
-    if (!isProctored || !isStarted || !videoRef.current || !isModelLoaded || result) return;
-    // MediaPipe đã sẵn sàng → lớp phủ đảm nhận việc dò mặt + kích hoạt gửi khung hình; face-api chỉ là dự phòng.
-    if (vision.status === 'ready') return;
+    if (!isProctored || !isStarted || !videoRef.current || !isModelLoaded || result || visionMode !== 'legacy') return;
 
     const video = videoRef.current;
 
@@ -892,7 +989,32 @@ export default function AntiCheatExamPage() {
       video.removeEventListener('play', startDetection);
       if (detectInterval.current) clearInterval(detectInterval.current);
     };
-  }, [isStarted, isProctored, isModelLoaded, result, vision.status]);
+  }, [isStarted, isProctored, isModelLoaded, result, visionMode]);
+
+  // 2a'. Giám sát bằng MediaPipe (chỉ chạy khi visionMode === 'v2'); thay cho vòng quét face-api ở trên.
+  const handleVisionFatal = useCallback((reason: string) => {
+    console.warn('[Proctoring] MediaPipe không chạy được, quay về face-api:', reason);
+    setVisionNote(`Đã quay về face-api giữa bài: ${reason}`);
+    setFaceStatus('DETECTING');
+    void loadLegacyFaceModels().then(() => setVisionMode('legacy'));
+  }, [loadLegacyFaceModels]);
+  useProctoringVision({
+    enabled: isProctored && isStarted && !result && isModelLoaded && visionMode === 'v2',
+    videoRef,
+    isVoiceActive: () => Date.now() - lastVoiceAtRef.current < PROCTORING_THRESHOLDS.voiceWindowMs,
+    voiceRatio: () => voiceRatio(voiceHistoryRef.current, PROCTORING_THRESHOLDS.voiceHistoryMinSamples),
+    soundOnlyAllowed: () => ambientRef.current !== null && ambientRef.current <= PROCTORING_THRESHOLDS.ambientNoisyRms,
+    onStatus: setFaceStatus,
+    onEscalate: () => {
+      // Gửi được khung hình thì lớp phủ nhớ các bộ phận đang đỏ lúc này để gán kết quả xác minh về sau.
+      if (sendProctorFrameRef.current(15_000)) overlayRef.current?.noteFrameSent();
+    },
+    onFrame: (frame) => overlayRef.current?.pushFrame(frame),
+    onObjects: (scan) => overlayRef.current?.pushObjects(scan),
+    onViolation: handleViolation,
+    onDebug: pvDebug ? setVisionDebug : undefined,
+    onFatal: handleVisionFatal,
+  });
 
   // 2b. Random polling (gaze/head-turn) — face-api không bắt được hướng nhìn, nên vẫn cần 1 chu kỳ
   // gửi ảnh ngẫu nhiên (30-60s, không cố định) để học viên không thể căn giờ gian lận.
@@ -900,7 +1022,9 @@ export default function AntiCheatExamPage() {
     if (!isProctored || !isStarted || !videoRef.current || result || !attemptData) return;
 
     const scheduleNext = () => {
-      const delay = 30_000 + Math.random() * 30_000; // random 30s-60s
+      // Có MediaPipe đo ánh mắt/đầu tại chỗ thì giãn Gemini ra 60–120s (giảm số lần gọi); đường cũ giữ 30–60s.
+      const base = visionMode === 'v2' ? 60_000 : 30_000;
+      const delay = base + Math.random() * base; // ngẫu nhiên để học viên không căn giờ
       proctorFrameInterval.current = setTimeout(() => {
         sendProctorFrameRef.current(0); // chu kỳ random tự thân đã cách nhau 30-60s, không cần throttle thêm
         scheduleNext();
@@ -909,7 +1033,7 @@ export default function AntiCheatExamPage() {
     scheduleNext();
 
     return () => { if (proctorFrameInterval.current) clearTimeout(proctorFrameInterval.current); };
-  }, [isStarted, isProctored, result, attemptData]);
+  }, [isStarted, isProctored, result, attemptData, visionMode]);
 
   // Yêu cầu bật Camera + Micro (nếu proctored)
   const startExam = useCallback(async () => {
@@ -938,6 +1062,8 @@ export default function AntiCheatExamPage() {
       onSuccess: (data) => {
         startExamLockRef.current = false;
         setAttemptData(data);
+        // Vào làm tiếp lượt thi dở dang: lấy số vi phạm thật từ server thay vì hiện 0 cho tới vi phạm kế tiếp.
+        setViolationCount(data.violationCount ?? 0);
         if (!isTakingMode) {
           if (isProctored) {
             toast.success(t('startedProctored'));
@@ -1637,7 +1763,30 @@ export default function AntiCheatExamPage() {
                   {faceStatus === 'NO_FACE' && t('faceNone')}
                   {faceStatus === 'MULTIPLE_FACES' && t('faceMultiple')}
                   {faceStatus === 'HEAD_TURNED' && t('faceTurned')}
+                  {faceStatus === 'EYE_AWAY' && t('faceEyeAway')}
+                  {faceStatus === 'TALKING' && t('faceTalking')}
+                  {faceStatus === 'OBJECT' && t('faceObject')}
                 </div>
+                {pvDebug && (
+                  <div className="fixed bottom-2 left-2 z-[70] max-w-[92vw] pointer-events-none rounded bg-black/85 p-2 font-mono text-[11px] leading-snug text-white">
+                    <div>{`PV mode=${visionMode} | cờ=${PROCTORING_VISION_ENABLED ? 'on' : 'off'}`}</div>
+                    {visionNote && <div className="text-warning">{visionNote}</div>}
+                    {visionDebug ? (
+                      <>
+                        <div>{`${visionDebug.delegate} | ${visionDebug.fps} fps | ${visionDebug.avgMs}ms/khung | nhịp ${visionDebug.intervalMs}ms | khung ${visionDebug.frames} | lỗi ${visionDebug.errors}`}</div>
+                        <div>{`mặt ${visionDebug.faces} | hiệu chỉnh ${visionDebug.calibrated ? 'xong' : `${visionDebug.calibratingSec}s/${Math.round(PROCTORING_THRESHOLDS.calibrationMs / 1000)}s`} | trạng thái ${visionDebug.status}`}</div>
+                        <div>{`đầu yaw ${fmtDebug(visionDebug.yaw, 0)} pitch ${fmtDebug(visionDebug.pitch, 0)} | lệch ${fmtDebug(visionDebug.dYaw, 0)}/${fmtDebug(visionDebug.dPitch, 0)} | quay ${visionDebug.headTurned ? 'CÓ' : 'không'}`}</div>
+                        <div>{`mắt ngang ${fmtDebug(visionDebug.gazeRatioH, 2)} blend ${fmtDebug(visionDebug.gazeBlendH, 2)} xuống ${fmtDebug(visionDebug.gazeBlendDown, 2)} | rời ${visionDebug.gazeAway ? 'CÓ' : 'không'}`}</div>
+                        <div>{`mắt lệch: ngang ${fmtDebug(visionDebug.gazeDRatio, 2)}/${PROCTORING_THRESHOLDS.gazeRatioDelta} blend ${fmtDebug(visionDebug.gazeDBlend, 2)}/${PROCTORING_THRESHOLDS.gazeBlendDelta} xuống ${fmtDebug(visionDebug.gazeDDown, 2)}/${PROCTORING_THRESHOLDS.gazeDownDelta}`}</div>
+                        <div>{`miệng jawOpen ${fmtDebug(visionDebug.jawOpen, 2)} | mấp máy ${visionDebug.lipMoving ? 'CÓ' : 'không'} | mic ${visionDebug.voice ? 'có tiếng' : 'im'}`}</div>
+                        <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (ngưỡng ${PROCTORING_THRESHOLDS.phoneScore}) | thấy: ${visionDebug.objectTop}`}</div>
+                        <div>{`mic ${micDebug || '–'} | tỉ lệ có tiếng 5s ${visionDebug.soundRatio.toFixed(2)}/${PROCTORING_THRESHOLDS.soundRatio} | nền ${ambientRef.current === null ? 'đang đo' : ambientRef.current.toFixed(1)} → tiếng riêng ${ambientRef.current !== null && ambientRef.current <= PROCTORING_THRESHOLDS.ambientNoisyRms ? 'BẬT' : 'tắt'}`}</div>
+                      </>
+                    ) : (
+                      <div>Chưa có số liệu v2 (đang ở chế độ cũ hoặc chưa khởi động)</div>
+                    )}
+                  </div>
+                )}
                 <div className="relative">
                   <video
                     ref={videoRef}
@@ -1646,19 +1795,11 @@ export default function AntiCheatExamPage() {
                     muted
                     className="w-full aspect-video object-cover bg-black"
                   />
-                  {vision.status === 'ready' && vision.assets && isStarted && mediaStream && !result && (
-                    <ProctorOverlay
-                      ref={overlayRef}
-                      videoRef={videoRef}
-                      vision={vision.assets}
-                      labels={overlayLabels}
-                      onFaceStatus={setFaceStatus}
-                      onViolationTrigger={handleOverlayTrigger}
-                      onFailure={vision.markFailed}
-                    />
+                  {visionMode === 'v2' && isStarted && mediaStream && !result && (
+                    <ProctorOverlay ref={overlayRef} labels={overlayLabels} />
                   )}
                 </div>
-                {vision.status === 'ready' && (
+                {visionMode === 'v2' && (
                   <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2 py-1.5 text-[11px] text-ink-muted">
                     <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" />{t('overlay.legendSafe')}</span>
                     <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" />{t('overlay.legendSuspicious')}</span>

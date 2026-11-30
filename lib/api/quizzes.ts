@@ -41,6 +41,8 @@ export interface StartRes {
   maxViolations?: number;
   durationMinutes?: number | null;
   startedAt?: string;
+  /** Số vi phạm đã ghi nhận của lượt thi (vào làm tiếp một lượt dở dang thì khác 0). */
+  violationCount?: number;
 }
 
 export interface SubmitReq {
@@ -83,7 +85,16 @@ export type ViolationType =
   | 'DEVTOOLS_OPEN'
   | 'COPY_PASTE_BLOCKED'
   | 'SCREENSHOT'
-  | 'IDLE_TOO_LONG';
+  | 'IDLE_TOO_LONG'
+  // Giám sát thi v2 (thị giác chạy trên trình duyệt) — BE đã chấp nhận sẵn các loại này.
+  | 'EYE_GAZE_AWAY'
+  | 'TALKING_DETECTED'
+  | 'LIP_MOVEMENT'
+  | 'PHONE_DETECTED'
+  | 'BOOK_DETECTED'
+  | 'SOUND_DETECTED'
+  | 'IDENTITY_MISMATCH'
+  | 'SPOOF_DETECTED';
 
 export interface ViolationReq {
   type: ViolationType;

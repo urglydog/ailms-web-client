@@ -7,6 +7,8 @@ import { ShieldAlert, ChevronDown } from 'lucide-react';
 import { useProctoredAttemptDetail } from '@/hooks/useProctoring';
 import { ArrowLeftIcon } from '@/components/instructor/SidebarIcons';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { splitSessions } from '@/lib/proctoring/violationSessions';
+import { buildRows, HINT_TYPES } from '@/lib/proctoring/hintRows';
 
 const parseDate = (d: string | number[]) => {
   if (Array.isArray(d)) {
@@ -16,9 +18,9 @@ const parseDate = (d: string | number[]) => {
 };
 
 
-const VIOLATION_TYPES = new Set(['TAB_SWITCH', 'WINDOW_BLUR', 'FULLSCREEN_EXIT', 'NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY', 'AUDIO_VOICE_DETECTED', 'DEVTOOLS_OPEN', 'COPY_PASTE_BLOCKED', 'SCREENSHOT', 'IDLE_TOO_LONG']);
+const VIOLATION_TYPES = new Set(['TAB_SWITCH', 'WINDOW_BLUR', 'FULLSCREEN_EXIT', 'NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY', 'AUDIO_VOICE_DETECTED', 'DEVTOOLS_OPEN', 'COPY_PASTE_BLOCKED', 'SCREENSHOT', 'IDLE_TOO_LONG', 'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED', 'IDENTITY_MISMATCH', 'SPOOF_DETECTED']);
 
-const AI_ANALYZED_TYPES = new Set(['NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY']);
+const AI_ANALYZED_TYPES = new Set(['NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY', 'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED', 'IDENTITY_MISMATCH', 'SPOOF_DETECTED']);
 
 const RISK_STYLE: Record<string, string> = {
   LOW: 'text-success border-success/30 bg-success/5',
@@ -89,12 +91,13 @@ export default function ProctoringAttemptDetailPage() {
     return () => video.removeEventListener('loadedmetadata', onLoadedMetadata);
   }, [attempt?.videoUrl]);
 
-  const handleViolationClick = (idx: number, offsetSec: number) => {
+  const handleViolationClick = (idx: number, offsetSec: number, inVideo: boolean) => {
     // Tua trước, đợi 1 nhịp ngắn rồi mới xổ chi tiết — trước đây 2 việc chạy cùng lúc trong 1
     // tick, cảm giác đột ngột; tách ra để đọc phân tích AI sau khi video đã tua tới đúng chỗ.
     // Lùi 1s so với mốc ghi nhận (27/09/2026) — hành vi vi phạm có thể diễn ra rất nhanh, lùi lại
     // để bấm play là thấy trọn khoảnh khắc thay vì nó đã trôi qua.
-    seekTo(Math.max(0, offsetSec - 1));
+    // Vi phạm ở phiên trước (video đã được ghi lại từ đầu) không còn trong video nên không tua.
+    if (inVideo) seekTo(Math.max(0, offsetSec - 1));
     if (expandedIdx === idx) {
       setExpandedIdx(null);
       return;
@@ -106,6 +109,13 @@ export default function ProctoringAttemptDetailPage() {
   if (isLoading || !attempt) {
     return <div className="card p-8 text-center text-sm text-ink-muted">{t('loading')}</div>;
   }
+
+  // Thoát ra rồi vào làm tiếp thì video ghi lại từ đầu: chỉ phiên cuối khớp với video.
+  const sessions = splitSessions(attempt.violations.map((x) => x.offsetSec));
+  const lastSession = sessions[sessions.length - 1] ?? 0;
+  // Tín hiệu gợi ý (camera/mic) không tính vào số vi phạm: tách khỏi vi phạm tính điểm và gộp các dòng cùng loại ở gần nhau.
+  const rows = buildRows(attempt.violations, sessions);
+  const hintTotal = attempt.violations.filter((x) => HINT_TYPES.has(x.type)).length;
 
   return (
     <>
@@ -157,21 +167,40 @@ export default function ProctoringAttemptDetailPage() {
           <div className="text-xs font-semibold uppercase text-ink-muted mb-1">
             {t('violations', { count: attempt.violationCount })}
           </div>
+          {hintTotal > 0 && <p className="text-[11px] leading-snug text-ink-faint mb-1">{t('hintsSummary', { count: hintTotal })}</p>}
           {attempt.violations.length === 0 ? (
             <p className="text-sm text-ink-faint">{t('noViolations')}</p>
           ) : (
-              attempt.violations.map((v, idx) => {
+              rows.map((row, rowIdx) => {
+              const v = row.item;
+              const idx = row.index;
               const isExpanded = expandedIdx === idx;
               const hasAiDetail = AI_ANALYZED_TYPES.has(v.type) && v.detail;
+              const session = sessions[idx] ?? 0;
+              const inVideo = session === lastSession;
+              const previousRow = rows[rowIdx - 1];
+              const startsSession = lastSession > 0 && (!previousRow || (sessions[previousRow.index] ?? 0) !== session);
+              const timeLabel = row.count > 1 ? `${formatOffset(v.offsetSec)}–${formatOffset(row.lastOffsetSec)}` : formatOffset(v.offsetSec);
               return (
-                <div key={idx} className="rounded-lg border border-line overflow-hidden">
+                <div key={idx} className="flex flex-col gap-2 shrink-0">
+                  {startsSession && (
+                    <div className="text-[11px] font-semibold text-ink-muted pt-1">
+                      {inVideo ? t('videoSession') : t('earlierSession')}
+                    </div>
+                  )}
+                {/* shrink-0: dòng có overflow-hidden trong khung cuộn flex sẽ bị ép co và cắt chữ khi danh sách dài. */}
+                <div className="rounded-lg border border-line overflow-hidden shrink-0">
                   <button
-                    onClick={() => handleViolationClick(idx, v.offsetSec)}
+                    onClick={() => handleViolationClick(idx, v.offsetSec, inVideo)}
                     className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-surface-raised transition-colors"
                   >
-                    <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
+                      {row.count > 1 && <span className="font-mono text-ink-muted">{`×${row.count}`}</span>}
+                      {row.isHint && <span className="shrink-0 rounded border border-line bg-surface-raised px-1.5 py-0.5 text-[10px] text-ink-muted">{t('hintBadge')}</span>}
+                    </span>
                     <span className="flex items-center gap-1.5 shrink-0">
-                      {attempt.videoUrl && <span className="text-accent font-mono">{formatOffset(v.offsetSec)}</span>}
+                      {attempt.videoUrl && inVideo && <span className="text-accent font-mono">{timeLabel}</span>}
                       {hasAiDetail && <ChevronDown className={`w-3.5 h-3.5 text-ink-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`} />}
                     </span>
                   </button>
@@ -180,6 +209,7 @@ export default function ProctoringAttemptDetailPage() {
                       {v.detail}
                     </div>
                   )}
+                </div>
                 </div>
               );
             })
