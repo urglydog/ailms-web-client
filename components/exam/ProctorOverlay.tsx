@@ -10,6 +10,8 @@ export type OverlayPart = PartId | 'objects';
 
 /** Chữ hiển thị trên từng hình — do trang truyền vào (đã dịch) để component không phụ thuộc i18n. */
 export interface ProctorOverlayLabels {
+  /** Thẻ cố định trên khung mặt khi mọi thứ bình thường (vd "Bạn"). */
+  you: string;
   headTurn: string;
   headTilt: string;
   gazeSide: string;
@@ -346,7 +348,9 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
         level(p) === 'safe' ? null : labelText(p, reasonsRef.current[p], recordedActive(p, now), L);
 
       const labelReqs: LabelRequest[] = [];
-      const lw = Math.max(1.5, cw / 160);
+      // Khung (mặt/vật thể) đậm vừa phải; đường nét mắt/môi/mũi MẢNH và mờ khi bình thường để không che mặt thật.
+      const lw = Math.max(2, cw / 110);
+      const thin = Math.max(1, cw / 260);
 
       // Video dùng `object-cover`: phóng to cho phủ kín khung rồi cắt phần thừa — toạ độ phải khớp.
       const mapper = (vw: number, vh: number) => {
@@ -364,12 +368,18 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
         ctx.setLineDash(dashed ? [6, 4] : []);
         ctx.strokeStyle = color;
         ctx.lineWidth = lw;
-        roundedRectPath(ctx, box.x, box.y, box.w, box.h, 8);
+        roundedRectPath(ctx, box.x, box.y, box.w, box.h, 4);
         ctx.stroke();
         ctx.restore();
       };
 
-      const strokeConnections = (pts: readonly Pt[], conns: readonly Connection[], color: string) => {
+      /** Nét đặc trưng (mắt/môi): bình thường rất mảnh và mờ; có cảnh báo thì rõ hơn để học viên thấy đúng chỗ. */
+      const featureStyle = (lv: Level) => ({ width: lv === 'safe' ? thin : thin * 1.6, alpha: lv === 'safe' ? 0.45 : 1 });
+
+      const strokeConnections = (pts: readonly Pt[], conns: readonly Connection[], lv: Level) => {
+        const st = featureStyle(lv);
+        ctx.save();
+        ctx.globalAlpha = st.alpha;
         ctx.beginPath();
         for (const c of conns) {
           const a = pts[c.start];
@@ -378,10 +388,11 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
         }
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
+        ctx.strokeStyle = colorOf(lv);
+        ctx.lineWidth = st.width;
         ctx.lineCap = 'round';
         ctx.stroke();
+        ctx.restore();
       };
 
       /** Trung bình x và cạnh y trên/dưới của một nhóm đường nối (để đặt nhãn). */
@@ -437,9 +448,13 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
             if (p.x > maxX) maxX = p.x;
             if (p.y > maxY) maxY = p.y;
           }
-          const padX = (maxX - minX) * 0.06;
-          const padY = (maxY - minY) * 0.06;
-          const box: Rect = { x: minX - padX, y: minY - padY, w: maxX - minX + padX * 2, h: maxY - minY + padY * 2 };
+          // Khung bao trọn cả khuôn mặt (kể cả trán/tóc) và rộng hơn đường viền điểm mốc một chút, giống khung nhận diện mặt quen thuộc.
+          const fw = maxX - minX;
+          const fh = maxY - minY;
+          const padX = fw * 0.14;
+          const padTop = fh * 0.2;
+          const padBottom = fh * 0.07;
+          const box: Rect = { x: minX - padX, y: minY - padTop, w: fw + padX * 2, h: fh + padTop + padBottom };
 
           if (fi > 0) {
             // Người thứ hai trở đi: chỉ vẽ khung, màu theo mức "có người lạ".
@@ -450,13 +465,14 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
           }
 
           drawBox(box, colorOf(level('head')));
-          const headText = labelFor('head');
-          if (headText) labelReqs.push({ text: headText, level: level('head'), anchor: { x: box.x, y: box.y }, placement: 'above-left' });
+          // Thẻ trên khung: bình thường là "Bạn" (xanh); có cảnh báo thì đổi thành lý do ngay tại khung.
+          const headText = labelFor('head') ?? L.you;
+          labelReqs.push({ text: headText, level: level('head'), anchor: { x: box.x, y: box.y }, placement: 'above-left' });
 
           if (connections) {
-            strokeConnections(pts, connections.leftEye, colorOf(level('eyes')));
-            strokeConnections(pts, connections.rightEye, colorOf(level('eyes')));
-            strokeConnections(pts, connections.lips, colorOf(level('mouth')));
+            strokeConnections(pts, connections.leftEye, level('eyes'));
+            strokeConnections(pts, connections.rightEye, level('eyes'));
+            strokeConnections(pts, connections.lips, level('mouth'));
           }
 
           // Tròng mắt (chỉ có khi mô hình trả đủ 478 điểm).
@@ -465,21 +481,22 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
               const c = pts[center];
               const e = pts[center + 1];
               if (!c || !e) continue;
-              const radius = Math.max(2, Math.hypot(e.x - c.x, e.y - c.y));
+              const st = featureStyle(level('eyes'));
+              const radius = Math.max(1.5, Math.hypot(e.x - c.x, e.y - c.y));
+              ctx.save();
+              ctx.globalAlpha = st.alpha;
               ctx.beginPath();
               ctx.arc(c.x, c.y, radius, 0, Math.PI * 2);
               ctx.strokeStyle = colorOf(level('eyes'));
-              ctx.lineWidth = lw;
+              ctx.lineWidth = st.width;
               ctx.stroke();
-              ctx.beginPath();
-              ctx.arc(c.x, c.y, Math.max(1.2, lw * 0.8), 0, Math.PI * 2);
-              ctx.fillStyle = colorOf(level('eyes'));
-              ctx.fill();
+              ctx.restore();
             }
           }
 
+          // Chấm đầu mũi chỉ hiện khi đầu đang bị cảnh báo (chỉ hướng quay), bình thường ẩn cho đỡ rối.
           const nose = pts[LM_NOSE_TIP];
-          if (nose) {
+          if (nose && level('head') !== 'safe') {
             ctx.beginPath();
             ctx.arc(nose.x, nose.y, Math.max(2, lw * 1.2), 0, Math.PI * 2);
             ctx.fillStyle = colorOf(level('head'));
@@ -514,7 +531,10 @@ export const ProctorOverlay = forwardRef<ProctorOverlayHandle, Props>(function P
         const recorded = recordedActive('objects', now);
         const objLevel: Level = recorded ? 'violation' : 'suspicious';
         for (const o of objs.list) {
-          const r = m.rect(o.box);
+          const base = m.rect(o.box);
+          // Phóng khung vật thể ra ~12% mỗi phía cho dễ thấy.
+          const grow = Math.max(base.w, base.h) * 0.12;
+          const r: Rect = { x: base.x - grow, y: base.y - grow, w: base.w + grow * 2, h: base.h + grow * 2 };
           drawBox(r, colorOf(objLevel));
           const text = recorded ? L.recObject : o.kind === 'phone' ? L.objPhone : L.objBook;
           labelReqs.push({ text, level: objLevel, anchor: { x: r.x, y: r.y }, placement: 'above-left' });

@@ -131,6 +131,7 @@ export default function AntiCheatExamPage() {
   const [visionNote, setVisionNote] = useState('');
   // Chữ trên lớp phủ giám sát (khung mặt/mắt/môi/vật thể đổi màu xanh-vàng-đỏ). Lớp phủ chỉ hiển thị, dữ liệu do `useProctoringVision` cấp.
   const overlayLabels = useMemo<ProctorOverlayLabels>(() => ({
+    you: t('overlay.you'),
     headTurn: t('overlay.headTurn'),
     headTilt: t('overlay.headTilt'),
     gazeSide: t('overlay.gazeSide'),
