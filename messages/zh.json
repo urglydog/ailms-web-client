@@ -6767,6 +6767,7 @@
       "faceMultiple": "警告：检测到多张人脸",
       "faceTurned": "警告：转头/看向屏幕之外",
       "overlay": {
+        "you": "您",
         "headTurn": "您正在转头",
         "headTilt": "您正在低头或抬头",
         "gazeSide": "您的视线偏向一侧",

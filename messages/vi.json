@@ -6767,6 +6767,7 @@
       "faceMultiple": "CẢNH BÁO: PHÁT HIỆN NHIỀU KHUÔN MẶT",
       "faceTurned": "CẢNH BÁO: QUAY ĐẦU/NHÌN RA NGOÀI MÀN HÌNH",
       "overlay": {
+        "you": "Bạn",
         "headTurn": "Bạn đang quay đầu",
         "headTilt": "Bạn đang cúi hoặc ngẩng đầu",
         "gazeSide": "Mắt bạn đang nhìn sang bên",

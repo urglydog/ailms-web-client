@@ -6767,6 +6767,7 @@
       "faceMultiple": "警告：複数の顔を検出",
       "faceTurned": "警告：顔の向き／画面の外を見ています",
       "overlay": {
+        "you": "あなた",
         "headTurn": "顔が横を向いています",
         "headTilt": "顔が上または下を向いています",
         "gazeSide": "視線が横にそれています",
