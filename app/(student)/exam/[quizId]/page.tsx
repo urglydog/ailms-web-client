@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { FaceLandmarks68 } from '@vladmandic/face-api';
 import { useProctoringVision, type VisionDebug, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
+import { ProctorOverlay, type OverlayPart, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
 import { PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
 import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
 import { ambientNoise, nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/proctoring/vision/voice';
@@ -23,6 +24,17 @@ import { ambientNoise, nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/
 const VISION_SIGNAL_TYPES: ReadonlySet<ViolationType> = new Set<ViolationType>([
   'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED',
 ] satisfies VisionViolationType[]);
+
+/** Loại vi phạm → bộ phận trên lớp phủ camera sẽ tô đỏ khi vi phạm đó được ghi nhận. */
+const OVERLAY_PART_BY_VIOLATION: Partial<Record<ViolationType, OverlayPart>> = {
+  EYE_GAZE_AWAY: 'eyes',
+  TALKING_DETECTED: 'mouth',
+  LIP_MOVEMENT: 'mouth',
+  SOUND_DETECTED: 'mouth',
+  AUDIO_VOICE_DETECTED: 'mouth',
+  PHONE_DETECTED: 'objects',
+  BOOK_DETECTED: 'objects',
+};
 
 /**
  * Ước lượng head-pose (yaw/pitch) từ 68 điểm mốc khuôn mặt (face-api.js) — kỹ thuật hình học kinh
@@ -78,6 +90,7 @@ export default function AntiCheatExamPage() {
   const { data: history } = useQuizHistory(Number(quizId));
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const overlayRef = useRef<ProctorOverlayHandle>(null);
 
   const [violationCount, setViolationCount] = useState(0);
   // Bài có giám sát: học viên phải xác nhận đã đọc quy định trước khi bắt đầu.
@@ -116,6 +129,23 @@ export default function AntiCheatExamPage() {
   }, [searchParams]);
   const [visionDebug, setVisionDebug] = useState<VisionDebug | null>(null);
   const [visionNote, setVisionNote] = useState('');
+  // Chữ trên lớp phủ giám sát (khung mặt/mắt/môi/vật thể đổi màu xanh-vàng-đỏ). Lớp phủ chỉ hiển thị, dữ liệu do `useProctoringVision` cấp.
+  const overlayLabels = useMemo<ProctorOverlayLabels>(() => ({
+    headTurn: t('overlay.headTurn'),
+    headTilt: t('overlay.headTilt'),
+    gazeSide: t('overlay.gazeSide'),
+    gazeDown: t('overlay.gazeDown'),
+    talking: t('overlay.talking'),
+    noFace: t('overlay.noFace'),
+    multiFace: t('overlay.multiFace'),
+    objPhone: t('overlay.objPhone'),
+    objBook: t('overlay.objBook'),
+    recHead: t('overlay.recHead'),
+    recEyes: t('overlay.recEyes'),
+    recMouth: t('overlay.recMouth'),
+    recPresence: t('overlay.recPresence'),
+    recObject: t('overlay.recObject'),
+  }), [t]);
 
   // Đồng hồ đếm ngược (giây)
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
@@ -627,6 +657,9 @@ export default function AntiCheatExamPage() {
     recordViolationMutation({ attemptId: attemptData.attemptId, data: { type, detail: reason, clientOffsetSec: getVideoOffsetSec() } }, {
       onSuccess: (res) => {
         setViolationCount(res.violationCount);
+        // Vi phạm đã được ghi nhận → tô đỏ đúng bộ phận gây ra trên lớp phủ camera.
+        const part = OVERLAY_PART_BY_VIOLATION[type];
+        if (part) overlayRef.current?.markRecordedParts([part]);
         const max = res.maxViolations || 3;
         if (res.shouldAutoSubmit) {
           toast.error(t('violationExceeded', { max }));
@@ -835,6 +868,8 @@ export default function AntiCheatExamPage() {
             const skipped = !res.flagged && res.personCount == null && res.gazeDirection == null;
             frameBackoffMsRef.current = skipped ? Math.min(frameBackoffMsRef.current > 0 ? frameBackoffMsRef.current * 2 : 20_000, 300_000) : 0;
             if (res.flagged) {
+              // Server xác nhận khung hình này có vi phạm → nhãn "Đã ghi nhận" trên đúng bộ phận đã gây ra nó.
+              overlayRef.current?.markRecorded();
               setViolationCount(res.violationCount);
               const max = res.maxViolations || 3;
               if (res.shouldAutoSubmit) {
@@ -970,7 +1005,12 @@ export default function AntiCheatExamPage() {
     voiceRatio: () => voiceRatio(voiceHistoryRef.current, PROCTORING_THRESHOLDS.voiceHistoryMinSamples),
     soundOnlyAllowed: () => ambientRef.current !== null && ambientRef.current <= PROCTORING_THRESHOLDS.ambientNoisyRms,
     onStatus: setFaceStatus,
-    onEscalate: () => { sendProctorFrameRef.current(15_000); },
+    onEscalate: () => {
+      // Gửi được khung hình thì lớp phủ nhớ các bộ phận đang đỏ lúc này để gán kết quả xác minh về sau.
+      if (sendProctorFrameRef.current(15_000)) overlayRef.current?.noteFrameSent();
+    },
+    onFrame: (frame) => overlayRef.current?.pushFrame(frame),
+    onObjects: (scan) => overlayRef.current?.pushObjects(scan),
     onViolation: handleViolation,
     onDebug: pvDebug ? setVisionDebug : undefined,
     onFatal: handleVisionFatal,
@@ -1747,13 +1787,25 @@ export default function AntiCheatExamPage() {
                     )}
                   </div>
                 )}
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full aspect-video object-cover bg-black"
-                />
+                <div className="relative">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full aspect-video object-cover bg-black"
+                  />
+                  {visionMode === 'v2' && isStarted && mediaStream && !result && (
+                    <ProctorOverlay ref={overlayRef} labels={overlayLabels} />
+                  )}
+                </div>
+                {visionMode === 'v2' && (
+                  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2 py-1.5 text-[11px] text-ink-muted">
+                    <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" />{t('overlay.legendSafe')}</span>
+                    <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" />{t('overlay.legendSuspicious')}</span>
+                    <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-danger" />{t('overlay.legendViolation')}</span>
+                  </div>
+                )}
               </div>
             )}
 

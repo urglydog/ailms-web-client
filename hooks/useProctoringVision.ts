@@ -15,6 +15,32 @@ import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/pro
 export type VisionStatus = 'DETECTING' | 'FACE_FOUND' | 'NO_FACE' | 'MULTIPLE_FACES' | 'HEAD_TURNED' | 'EYE_AWAY' | 'TALKING' | 'OBJECT';
 export type VisionViolationType = 'EYE_GAZE_AWAY' | 'TALKING_DETECTED' | 'LIP_MOVEMENT' | 'PHONE_DETECTED' | 'BOOK_DETECTED' | 'SOUND_DETECTED';
 
+/** Dữ liệu từng khung hình cho lớp phủ hiển thị (ProctorOverlay) — chỉ để VẼ, không dùng để quyết định vi phạm. */
+export interface VisionFrame {
+  /** Điểm mốc chuẩn hoá (0..1) của từng khuôn mặt thấy được. */
+  faces: readonly (readonly { x: number; y: number }[])[];
+  videoWidth: number;
+  videoHeight: number;
+  /** Chỉ có giá trị khi đúng 1 khuôn mặt và đã hiệu chỉnh xong. `tilt` = cúi hoặc ngẩng. */
+  headReason: 'turn' | 'tilt' | null;
+  gazeReason: 'side' | 'down' | null;
+  lipMoving: boolean;
+  calibrated: boolean;
+}
+
+/** Vật thể (điện thoại/sách) vượt ngưỡng ở lượt quét vừa rồi; toạ độ ô bao tính bằng điểm ảnh của video. */
+export interface VisionObject {
+  kind: 'phone' | 'book';
+  score: number;
+  box: { x: number; y: number; w: number; h: number };
+}
+
+export interface VisionObjectScan {
+  objects: readonly VisionObject[];
+  videoWidth: number;
+  videoHeight: number;
+}
+
 /** Số liệu thời gian thực để chẩn đoán (hiện bằng `?pvdebug=1` trên trang thi — không cần mở DevTools, vốn bị coi là vi phạm). */
 export interface VisionDebug {
   delegate: 'GPU' | 'CPU' | '-';
@@ -68,6 +94,10 @@ interface Options {
   onEscalate: () => void;
   /** Tín hiệu thị giác mới: ghi nhận vi phạm (BE xếp các loại này ở chế độ "chỉ ghi nhận" cho tới khi hiệu chỉnh). */
   onViolation: (type: VisionViolationType, detail: string) => void;
+  /** Tùy chọn: nhận dữ liệu từng khung hình để lớp phủ vẽ khung mặt/mắt/môi (lỗi ở callback không ảnh hưởng giám sát). */
+  onFrame?: (frame: VisionFrame) => void;
+  /** Tùy chọn: nhận kết quả mỗi lượt quét vật thể (kể cả rỗng) để lớp phủ vẽ khung quanh điện thoại/sách. */
+  onObjects?: (scan: VisionObjectScan) => void;
   /** Tùy chọn: nhận số liệu chẩn đoán khoảng 1 lần/giây. */
   onDebug?: (debug: VisionDebug) => void;
   /** Không chạy được nữa (không tải được model, hỏng liên tục): trang thi quay về face-api cũ. */
@@ -288,6 +318,33 @@ export function useProctoringVision(options: Options): void {
       else setStatus('FACE_FOUND');
     };
 
+    const emitFrame = (res: FaceLandmarkerResult): void => {
+      const cb = cbRef.current.onFrame;
+      if (!cb) return;
+      try {
+        const single = dbg.faces === 1;
+        let headReason: VisionFrame['headReason'] = null;
+        if (single && dbg.headTurned) {
+          const yawRatio = Math.abs(dbg.dYaw ?? 0) / TH.headYawDeg;
+          const pitchRatio = Math.abs(dbg.dPitch ?? 0) / TH.headPitchDeg;
+          headReason = yawRatio >= pitchRatio ? 'turn' : 'tilt';
+        }
+        const gazeReason: VisionFrame['gazeReason'] =
+          single && dbg.gazeAway ? ((dbg.gazeDDown ?? 0) >= TH.gazeDownDelta ? 'down' : 'side') : null;
+        cb({
+          faces: res.faceLandmarks,
+          videoWidth: video.videoWidth,
+          videoHeight: video.videoHeight,
+          headReason,
+          gazeReason,
+          lipMoving: single && dbg.lipMoving,
+          calibrated: dbg.calibrated,
+        });
+      } catch (err) {
+        console.error('[Proctoring] onFrame (bỏ qua, fail-open):', err);
+      }
+    };
+
     const adaptRate = (now: number, ms: number): void => {
       costs.push({ at: now, ms });
       while (costs.length > 0 && (costs[0]?.at ?? now) < now - TH.slowWindowMs) costs.shift();
@@ -309,6 +366,7 @@ export function useProctoringVision(options: Options): void {
           const res = landmarker.detectForVideo(video, lastTs);
           consecutiveErrors = 0;
           processFrame(res, Date.now());
+          emitFrame(res);
           adaptRate(Date.now(), performance.now() - startedAt);
           framesTotal += 1;
           framesInWindow += 1;
@@ -380,6 +438,24 @@ export function useProctoringVision(options: Options): void {
           dbg.objectTop = topCategory(out.detections);
           dbg.phone = raw.phone;
           dbg.book = raw.book;
+          try {
+            const onObjects = cbRef.current.onObjects;
+            if (onObjects) {
+              const found: VisionObject[] = [];
+              for (const d of out.detections) {
+                const b = d.boundingBox;
+                if (!b) continue;
+                for (const c of d.categories) {
+                  const name = c.categoryName.trim().toLowerCase();
+                  const kind = name === 'cell phone' && c.score >= TH.phoneScore ? 'phone' : name === 'book' && c.score >= TH.bookScore ? 'book' : null;
+                  if (kind) found.push({ kind, score: c.score, box: { x: b.originX, y: b.originY, w: b.width, h: b.height } });
+                }
+              }
+              onObjects({ objects: found, videoWidth: video.videoWidth, videoHeight: video.videoHeight });
+            }
+          } catch (err) {
+            console.error('[Proctoring] onObjects (bỏ qua, fail-open):', err);
+          }
           const phoneCount = phoneWindow.push(hits.phone > 0);
           const bookCount = bookWindow.push(hits.book > 0);
           const now = Date.now();
