@@ -189,10 +189,11 @@ export default function ProctoringAttemptDetailPage() {
                     </div>
                   )}
                 {/* shrink-0: dòng có overflow-hidden trong khung cuộn flex sẽ bị ép co và cắt chữ khi danh sách dài. */}
-                <div className="rounded-lg border border-line overflow-hidden shrink-0">
+                {/* Vi phạm tính điểm: nền đỏ nhạt + viền đỏ để tách hẳn khỏi tín hiệu gợi ý (nền trung tính). */}
+                <div className={`rounded-lg border overflow-hidden shrink-0 ${row.isHint ? 'border-line' : 'border-danger/40 bg-danger/5'}`}>
                   <button
                     onClick={() => handleViolationClick(idx, v.offsetSec, inVideo)}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-surface-raised transition-colors"
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors ${row.isHint ? 'hover:bg-surface-raised' : 'hover:bg-danger/10'}`}
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
