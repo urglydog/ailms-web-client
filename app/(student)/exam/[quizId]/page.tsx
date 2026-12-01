@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { FaceLandmarks68 } from '@vladmandic/face-api';
-import { useProctoringVision, type VisionDebug, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
+import { useProctoringVision, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
 import { ProctorOverlay, type OverlayPart, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
 import { PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
 import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
@@ -66,8 +66,6 @@ function estimateHeadPose(landmarks: FaceLandmarks68): { yaw: number; pitch: num
   };
 }
 
-const fmtDebug = (n: number | null, digits: number): string => (n === null ? '–' : n.toFixed(digits));
-
 export default function AntiCheatExamPage() {
   const t = useTranslations('exam.page');
   const router = useRouter();
@@ -114,21 +112,6 @@ export default function AntiCheatExamPage() {
   // 'v2' = giám sát bằng MediaPipe (bật bằng NEXT_PUBLIC_PROCTORING_VISION=on và trình duyệt chạy được);
   // 'legacy' = face-api như cũ. Tự quay về 'legacy' nếu MediaPipe không khởi tạo được hoặc hỏng giữa chừng.
   const [visionMode, setVisionMode] = useState<'legacy' | 'v2'>('legacy');
-  // Chẩn đoán trên màn hình (`?pvdebug=1`): mở DevTools trong lúc thi bị tính là vi phạm nên cần cách khác để biết v2 đang chạy thật hay đã rơi về cũ.
-  // Địa chỉ trang bị đổi khi bấm "bắt đầu" (router.push bỏ tham số) nên nhớ cờ trong sessionStorage; `?pvdebug=0` để tắt.
-  const [pvDebug, setPvDebug] = useState(false);
-  useEffect(() => {
-    try {
-      const q = searchParams.get('pvdebug');
-      if (q === '1') sessionStorage.setItem('pvdebug', '1');
-      if (q === '0') sessionStorage.removeItem('pvdebug');
-      setPvDebug(sessionStorage.getItem('pvdebug') === '1');
-    } catch {
-      // sessionStorage bị chặn (chế độ riêng tư): bỏ qua, chỉ mất bảng chẩn đoán.
-    }
-  }, [searchParams]);
-  const [visionDebug, setVisionDebug] = useState<VisionDebug | null>(null);
-  const [visionNote, setVisionNote] = useState('');
   // Chữ trên lớp phủ giám sát (khung mặt/mắt/môi/vật thể đổi màu xanh-vàng-đỏ). Lớp phủ chỉ hiển thị, dữ liệu do `useProctoringVision` cấp.
   const overlayLabels = useMemo<ProctorOverlayLabels>(() => ({
     you: t('overlay.you'),
@@ -181,7 +164,6 @@ export default function AntiCheatExamPage() {
   // Tiếng ồn nền đo trong ~20 giây đầu: nền đã ồn thì tắt tín hiệu "có tiếng mà không thấy môi mấp máy" cho cả phiên.
   const ambientSamplesRef = useRef<number[]>([]);
   const ambientRef = useRef<number | null>(null);
-  const [micDebug, setMicDebug] = useState('');
   // Lùi nhịp gửi khung hình lên Gemini khi BE bỏ qua lượt quét (hết chỗ/AI-worker bận) hoặc trả 429/503.
   const frameBackoffMsRef = useRef(0);
 
@@ -318,12 +300,7 @@ export default function AntiCheatExamPage() {
           return;
         } catch (err) {
           console.warn('[Proctoring] MediaPipe không khởi tạo được, dùng face-api:', err);
-          setVisionNote(`MediaPipe lỗi lúc tải: ${err instanceof Error ? err.message : String(err)}`);
         }
-      } else if (PROCTORING_VISION_ENABLED) {
-        setVisionNote('Trình duyệt thiếu WebAssembly hoặc camera API');
-      } else {
-        setVisionNote('Cờ NEXT_PUBLIC_PROCTORING_VISION đang tắt ở bản build này');
       }
       await loadLegacyFaceModels();
       if (!cancelled) setIsModelLoaded(true);
@@ -791,7 +768,6 @@ export default function AntiCheatExamPage() {
       // Nhận biết tiếng nói (ghép với khẩu hình miệng, và bắt âm thanh khi không thấy môi mấp máy): nhạy hơn nhiều so với
       // ngưỡng cũ 25, tự thích nghi tiếng ồn nền nhưng có trần để âm thanh phát liên tục không bị coi là "nền" (xem voice.ts).
       const VOICE_LIMITS = { minRms: PROCTORING_THRESHOLDS.voiceMinRms, maxThreshold: PROCTORING_THRESHOLDS.voiceMaxThreshold, floorRise: PROCTORING_THRESHOLDS.voiceFloorRise };
-      let lastMicDebugAt = 0;
       const VOICE_DURATION_MS = 5000;
 
       audioCheckInterval.current = setInterval(() => {
@@ -813,10 +789,6 @@ export default function AntiCheatExamPage() {
         }
         voiceHistoryRef.current.push(hasVoice);
         if (voiceHistoryRef.current.length > PROCTORING_THRESHOLDS.voiceHistorySamples) voiceHistoryRef.current.shift();
-        if (pvDebug && Date.now() - lastMicDebugAt >= 1000) {
-          lastMicDebugAt = Date.now();
-          setMicDebug(`rms ${rms.toFixed(1)} sàn ${noiseFloorRef.current.toFixed(1)} ngưỡng ${threshold.toFixed(1)} (cũ ${VOICE_RMS_THRESHOLD}) ctx ${audioCtx.state}`);
-        }
 
         if (rms > VOICE_RMS_THRESHOLD) {
           if (voiceStartTime.current === null) voiceStartTime.current = Date.now();
@@ -838,7 +810,7 @@ export default function AntiCheatExamPage() {
       audioContextRef.current = null;
       audioAnalyserRef.current = null;
     };
-  }, [isStarted, result, isProctored, mediaStream, handleViolation, pvDebug]);
+  }, [isStarted, result, isProctored, mediaStream, handleViolation]);
 
   // 2b. Gemini Vision thật — chụp 1 khung hình, gửi BE xác minh (đếm người + hướng nhìn). Đây là
   // nguồn vi phạm hình ảnh được SERVER xác minh, khác hẳn face-api.js ở mục 2 (chỉ để hiển thị
@@ -995,7 +967,6 @@ export default function AntiCheatExamPage() {
   // 2a'. Giám sát bằng MediaPipe (chỉ chạy khi visionMode === 'v2'); thay cho vòng quét face-api ở trên.
   const handleVisionFatal = useCallback((reason: string) => {
     console.warn('[Proctoring] MediaPipe không chạy được, quay về face-api:', reason);
-    setVisionNote(`Đã quay về face-api giữa bài: ${reason}`);
     setFaceStatus('DETECTING');
     void loadLegacyFaceModels().then(() => setVisionMode('legacy'));
   }, [loadLegacyFaceModels]);
@@ -1013,7 +984,6 @@ export default function AntiCheatExamPage() {
     onFrame: (frame) => overlayRef.current?.pushFrame(frame),
     onObjects: (scan) => overlayRef.current?.pushObjects(scan),
     onViolation: handleViolation,
-    onDebug: pvDebug ? setVisionDebug : undefined,
     onFatal: handleVisionFatal,
   });
 
@@ -1768,26 +1738,6 @@ export default function AntiCheatExamPage() {
                   {faceStatus === 'TALKING' && t('faceTalking')}
                   {faceStatus === 'OBJECT' && t('faceObject')}
                 </div>
-                {pvDebug && (
-                  <div className="fixed bottom-2 left-2 z-[70] max-w-[92vw] pointer-events-none rounded bg-black/85 p-2 font-mono text-[11px] leading-snug text-white">
-                    <div>{`PV mode=${visionMode} | cờ=${PROCTORING_VISION_ENABLED ? 'on' : 'off'}`}</div>
-                    {visionNote && <div className="text-warning">{visionNote}</div>}
-                    {visionDebug ? (
-                      <>
-                        <div>{`${visionDebug.delegate} | ${visionDebug.fps} fps | ${visionDebug.avgMs}ms/khung | nhịp ${visionDebug.intervalMs}ms | khung ${visionDebug.frames} | lỗi ${visionDebug.errors}`}</div>
-                        <div>{`mặt ${visionDebug.faces} | hiệu chỉnh ${visionDebug.calibrated ? 'xong' : `${visionDebug.calibratingSec}s/${Math.round(PROCTORING_THRESHOLDS.calibrationMs / 1000)}s`} | trạng thái ${visionDebug.status}`}</div>
-                        <div>{`đầu yaw ${fmtDebug(visionDebug.yaw, 0)} pitch ${fmtDebug(visionDebug.pitch, 0)} | lệch ${fmtDebug(visionDebug.dYaw, 0)}/${fmtDebug(visionDebug.dPitch, 0)} | quay ${visionDebug.headTurned ? 'CÓ' : 'không'}`}</div>
-                        <div>{`mắt ngang ${fmtDebug(visionDebug.gazeRatioH, 2)} blend ${fmtDebug(visionDebug.gazeBlendH, 2)} xuống ${fmtDebug(visionDebug.gazeBlendDown, 2)} | rời ${visionDebug.gazeAway ? 'CÓ' : 'không'}`}</div>
-                        <div>{`mắt lệch: ngang ${fmtDebug(visionDebug.gazeDRatio, 2)}/${PROCTORING_THRESHOLDS.gazeRatioDelta} blend ${fmtDebug(visionDebug.gazeDBlend, 2)}/${PROCTORING_THRESHOLDS.gazeBlendDelta} xuống ${fmtDebug(visionDebug.gazeDDown, 2)}/${PROCTORING_THRESHOLDS.gazeDownDelta}`}</div>
-                        <div>{`miệng jawOpen ${fmtDebug(visionDebug.jawOpen, 2)} | mấp máy ${visionDebug.lipMoving ? 'CÓ' : 'không'} | mic ${visionDebug.voice ? 'có tiếng' : 'im'}`}</div>
-                        <div>{`vật thể ${visionDebug.objects} (quét ${visionDebug.objectScans} lần) | phone ${fmtDebug(visionDebug.phone, 2)} | book ${fmtDebug(visionDebug.book, 2)} (ngưỡng ${PROCTORING_THRESHOLDS.phoneScore}) | thấy: ${visionDebug.objectTop}`}</div>
-                        <div>{`mic ${micDebug || '–'} | tỉ lệ có tiếng 5s ${visionDebug.soundRatio.toFixed(2)}/${PROCTORING_THRESHOLDS.soundRatio} | nền ${ambientRef.current === null ? 'đang đo' : ambientRef.current.toFixed(1)} → tiếng riêng ${ambientRef.current !== null && ambientRef.current <= PROCTORING_THRESHOLDS.ambientNoisyRms ? 'BẬT' : 'tắt'}`}</div>
-                      </>
-                    ) : (
-                      <div>Chưa có số liệu v2 (đang ở chế độ cũ hoặc chưa khởi động)</div>
-                    )}
-                  </div>
-                )}
                 <div className="relative">
                   <video
                     ref={videoRef}
