@@ -6639,6 +6639,7 @@
       "videoUploadWarn": "Could not save the proctoring video (does not affect your exam score)",
       "aiError": "Error calling AI. Please try again.",
       "aiExplainError": "Error getting the explanation from AI.",
+      "timedOutNotice": "Your exam was submitted after the time limit, so it was not scored. If you had a network or device problem, please contact your instructor for help.",
       "archivedSaved": "Your submission was saved to the Gradebook. This exam has now been archived by the instructor.",
       "revoked": "This exercise was revoked by the instructor.",
       "removedEnded": "This exercise was removed or updated by the instructor. The session has ended.",

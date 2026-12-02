@@ -210,6 +210,8 @@ export default function AntiCheatExamPage() {
   const { mutate: recordViolationMutation } = useRecordViolation();
   const { mutate: analyzeProctorFrameMutation } = useAnalyzeProctorFrame();
   const [attemptData, setAttemptData] = useState<StartRes | null>(null);
+  // Mốc bắt đầu lượt thi quy về đồng hồ máy này, suy từ số giây còn lại do máy chủ trả về.
+  const serverStartMsRef = useRef<number | null>(null);
   const [answers, setAnswers] = useState<Record<number, number[]>>({});
   const [showReviewConfirm, setShowReviewConfirm] = useState(false);
   const [result, setResult] = useState<SubmitRes | null>(null);
@@ -581,6 +583,8 @@ export default function AntiCheatExamPage() {
         // ở nhánh lỗi nên camera/mic thực ra bị rò rỉ (đèn camera sáng treo). Effect đó đã bị bỏ
         // vì gây race với video (xem comment ở effect "Gắn stream"), nên dừng tường minh ở đây.
         stopAllMedia();
+        // Lượt tự nộp bị lỗi (vd mất mạng): mở lại để thí sinh bấm nộp trong khoảng thời gian máy chủ còn nhận.
+        hasAutoSubmittedRef.current = false;
         const apiErr = err instanceof ApiError ? err : null;
         if (apiErr?.status === 410 || apiErr?.code === 'QUIZ_ARCHIVED') {
           setArchivedError({ show: true, message: apiErr.message || t('revoked') });
@@ -1032,6 +1036,9 @@ export default function AntiCheatExamPage() {
     startQuiz(Number(quizId), {
       onSuccess: (data) => {
         startExamLockRef.current = false;
+        serverStartMsRef.current = data.remainingSeconds != null && data.durationMinutes
+          ? Date.now() - (data.durationMinutes * 60 - data.remainingSeconds) * 1000
+          : null;
         setAttemptData(data);
         // Vào làm tiếp lượt thi dở dang: lấy số vi phạm thật từ server thay vì hiện 0 cho tới vi phạm kế tiếp.
         setViolationCount(data.violationCount ?? 0);
@@ -1077,10 +1084,11 @@ export default function AntiCheatExamPage() {
 
   // Đồng hồ đếm ngược tuyệt đối dựa vào startedAt
   useEffect(() => {
-    const examDurationMinutes = duration ? Number(duration) : attemptData?.durationMinutes;
+    // Thời lượng lấy từ máy chủ; tham số trên đường dẫn chỉ là dự phòng (người dùng sửa được).
+    const examDurationMinutes = attemptData?.durationMinutes ?? (duration ? Number(duration) : undefined);
     if (!isStarted || !examDurationMinutes || result || !attemptData?.startedAt) return;
 
-    const startedAtTimestamp = Array.isArray(attemptData.startedAt)
+    const startedAtTimestamp = serverStartMsRef.current ?? (Array.isArray(attemptData.startedAt)
       ? new Date(
           attemptData.startedAt[0],
           (attemptData.startedAt[1] || 1) - 1,
@@ -1089,7 +1097,7 @@ export default function AntiCheatExamPage() {
           attemptData.startedAt[4] || 0,
           attemptData.startedAt[5] || 0
         ).getTime()
-      : new Date(attemptData.startedAt).getTime();
+      : new Date(attemptData.startedAt).getTime());
     
     startTimeRef.current = new Date(startedAtTimestamp);
     const totalDurationSeconds = examDurationMinutes * 60;
@@ -1171,7 +1179,12 @@ export default function AntiCheatExamPage() {
             <div className={`text-3xl font-extrabold my-2 ${isPassed ? 'text-success' : 'text-danger'}`}>
               {Number(result.score).toFixed(2).replace(/\.?0+$/, '')}/10
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+            {result.timedOut && (
+              <p role="alert" className="mt-4 rounded-xl border border-warning bg-streak-bg p-3 text-sm text-ink">
+                {t('timedOutNotice')}
+              </p>
+            )}
+            <div className={`grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs ${result.timedOut ? 'hidden' : ''}`}>
               <div className="bg-surface-hover rounded-xl p-3">
                 <div className="text-ink-muted text-xs font-semibold uppercase mb-1">{t('statCorrect')}</div>
                 <div className="text-2xl font-bold text-success">{result.correctCount}</div>
@@ -1220,7 +1233,7 @@ export default function AntiCheatExamPage() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-lg font-bold mb-2">{t('detailsTitle')}</h3>
+            {!result.timedOut && <h3 className="text-lg font-bold mb-2">{t('detailsTitle')}</h3>}
             {(() => {
               const resPerPage = 5;
               const totalResPages = Math.ceil((result.details?.length || 0) / resPerPage);

@@ -43,6 +43,8 @@ export interface StartRes {
   startedAt?: string;
   /** Số vi phạm đã ghi nhận của lượt thi (vào làm tiếp một lượt dở dang thì khác 0). */
   violationCount?: number;
+  /** Số giây còn lại theo đồng hồ máy chủ (null = không giới hạn giờ). */
+  remainingSeconds?: number | null;
 }
 
 export interface SubmitReq {
@@ -70,6 +72,8 @@ export interface SubmitRes {
   isArchived?: boolean;
   aiRiskLevel?: string | null;
   aiRiskExplanation?: string | null;
+  /** true khi bài nộp sau hạn làm bài nên không được tính điểm. */
+  timedOut?: boolean;
 }
 
 /** UC-ANTICHEAT — loại vi phạm ghi nhận server-side, thay cho localStorage trước đây. */
