@@ -41,7 +41,7 @@ export default function ChangePasswordModal({ onClose, onSuccess }: ChangePasswo
     try {
       await usersApi.changePassword({ currentPassword, newPassword });
       setSuccess(t('success'));
-      setTimeout(() => onSuccess(), 1500);
+      setTimeout(() => onSuccess(), 4000);
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : t('genericError'));
     } finally {

@@ -6184,7 +6184,7 @@
       "title": "Change password",
       "mismatch": "The confirmation password does not match",
       "tooShort": "Password must be at least 8 characters",
-      "success": "Password changed successfully!",
+      "success": "Password changed successfully! To keep your account safe, please sign in again with your new password on your devices.",
       "genericError": "Something went wrong",
       "current": "Current password",
       "new": "New password",
