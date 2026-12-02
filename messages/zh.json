@@ -6639,6 +6639,7 @@
       "videoUploadWarn": "无法保存监考视频（不影响考试成绩）",
       "aiError": "调用 AI 时出错。请重试。",
       "aiExplainError": "获取 AI 解释时出错。",
+      "timedOutNotice": "您的试卷在考试时间结束后提交，因此未计分。如果您遇到网络或设备问题，请联系授课老师寻求帮助。",
       "archivedSaved": "您的提交已保存到成绩册。此考试现已被讲师归档。",
       "revoked": "此练习已被讲师收回。",
       "removedEnded": "此练习已被讲师移除或更新。作答已结束。",

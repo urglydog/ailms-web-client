@@ -6639,6 +6639,7 @@
       "videoUploadWarn": "Không lưu được video giám sát (không ảnh hưởng điểm bài thi)",
       "aiError": "Có lỗi khi gọi AI. Vui lòng thử lại.",
       "aiExplainError": "Có lỗi khi lấy giải thích từ AI.",
+      "timedOutNotice": "Bài thi được nộp sau khi đã hết thời gian làm bài nên không được tính điểm. Nếu bạn gặp sự cố mạng hoặc thiết bị, vui lòng liên hệ giảng viên để được hỗ trợ.",
       "archivedSaved": "Bài nộp đã được lưu vào Bảng điểm. Bài thi này hiện đã được giảng viên lưu trữ.",
       "revoked": "Bài tập này đã được giảng viên thu hồi.",
       "removedEnded": "Bài tập này đã được giảng viên gỡ bỏ hoặc cập nhật. Phiên làm bài kết thúc.",
