@@ -38,7 +38,8 @@ export function MermaidViewer({ chart }: MermaidViewerProps) {
         mermaid.initialize({
           startOnLoad: false,
           theme: 'default',
-          securityLevel: 'loose',
+          // 'strict': nhãn sơ đồ (do AI sinh hoặc người dùng sửa) không được chạy HTML/mã trong trình duyệt.
+          securityLevel: 'strict',
           fontFamily: 'Inter, sans-serif',
           flowchart: { htmlLabels: false }
         });
