@@ -154,7 +154,8 @@ export default function ProctoringAttemptDetailPage() {
         <div className="lg:col-span-2 lg:sticky lg:top-4">
           <div className="card overflow-hidden">
             {attempt.videoUrl ? (
-              <video ref={videoRef} src={attempt.videoUrl} controls preload="metadata" className="w-full aspect-video bg-black" />
+              // Không ép 16:9: video thi trên điện thoại gần vuông, ép tỉ lệ sẽ thu nhỏ làm chữ trong bài thi khó đọc.
+              <video ref={videoRef} src={attempt.videoUrl} controls preload="metadata" className="w-full min-h-[240px] max-h-[calc(100vh-2rem)] bg-black" />
             ) : (
               <div className="aspect-video flex items-center justify-center text-sm text-ink-faint bg-surface-raised">
                 {t('noVideo')}
