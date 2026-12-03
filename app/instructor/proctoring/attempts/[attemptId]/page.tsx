@@ -148,10 +148,12 @@ export default function ProctoringAttemptDetailPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      {/* Màn hình rộng: cột vi phạm cố định 340px để video chiếm phần còn lại. Video thi trên máy tính rất ngang (1280×480) nên
+          chỉ to ra khi khung rộng hơn. */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         {/* Video luôn hiển thị, dính lại khi cuộn danh sách vi phạm dài bên phải — giống Gia sư
             AI luôn giữ player trên màn hình trong lúc đọc/trích dẫn transcript. */}
-        <div className="lg:col-span-2 lg:sticky lg:top-4">
+        <div className="lg:col-span-2 xl:col-span-1 lg:sticky lg:top-4">
           <div className="card overflow-hidden">
             {attempt.videoUrl ? (
               // Không ép 16:9: video thi trên điện thoại gần vuông, ép tỉ lệ sẽ thu nhỏ làm chữ trong bài thi khó đọc.
