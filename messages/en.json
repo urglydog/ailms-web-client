@@ -6358,7 +6358,8 @@
       "noTranslatedSub": "Hide translated subtitles",
       "originalSub": "Original subtitles",
       "noVideo": "The instructor has not turned on the camera or screen sharing",
-      "delayNote": "Audio/video may lag a few seconds behind real time"
+      "delayNote": "Audio/video may lag a few seconds behind real time",
+      "enableAudio": "Turn on sound"
     }
   },
   "legal": {
