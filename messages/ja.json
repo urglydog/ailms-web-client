@@ -6358,7 +6358,8 @@
       "noTranslatedSub": "翻訳字幕を表示しない",
       "originalSub": "元の字幕",
       "noVideo": "講師がカメラまたは画面共有をオンにしていません",
-      "delayNote": "音声・映像は実際より数秒遅れる場合があります"
+      "delayNote": "音声・映像は実際より数秒遅れる場合があります",
+      "enableAudio": "音声をオンにする"
     }
   },
   "legal": {

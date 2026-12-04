@@ -1,6 +1,6 @@
 'use client';
 
-import { LiveKitRoom, RoomAudioRenderer, useDataChannel, useTracks, VideoTrack } from '@livekit/components-react';
+import { LiveKitRoom, RoomAudioRenderer, StartAudio, useDataChannel, useTracks, VideoTrack } from '@livekit/components-react';
 import { RemoteTrackPublication, Track } from 'livekit-client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -131,6 +131,12 @@ export default function LiveViewPage() {
         // BE từ chối ngay ("insufficient permissions to publish", thấy thật trong console lúc test
         // 01/09/2026) vì token viewer không có quyền publish audio/video.
         <LiveKitRoom serverUrl={session.serverUrl} token={session.viewerToken} connect video={false}>
+          {/* iPhone/iPad (và một số trình duyệt di động) chặn tự phát âm thanh cho tới khi người xem chạm vào trang: hình vẫn
+              chạy nhưng không có tiếng. Nút này chỉ hiện khi đang bị chặn (LiveKit tự ẩn khi phát được), chạm một lần là nghe được. */}
+          <StartAudio
+            label={t('enableAudio')}
+            className="mb-3 w-full rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent-dark"
+          />
           <LiveRoomContent sessionId={sessionId} sourceLanguage={session.sourceLanguage} isAuthenticated={isAuthenticated} />
           <RoomAudioRenderer />
         </LiveKitRoom>

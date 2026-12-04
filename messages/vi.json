@@ -6358,7 +6358,8 @@
       "noTranslatedSub": "Không hiện phụ đề dịch",
       "originalSub": "Phụ đề gốc",
       "noVideo": "Giảng viên chưa bật camera hoặc chia sẻ màn hình",
-      "delayNote": "Âm thanh/hình ảnh có thể trễ vài giây so với thực tế"
+      "delayNote": "Âm thanh/hình ảnh có thể trễ vài giây so với thực tế",
+      "enableAudio": "Bật âm thanh"
     }
   },
   "legal": {

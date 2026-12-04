@@ -6358,7 +6358,8 @@
       "noTranslatedSub": "不显示翻译字幕",
       "originalSub": "原字幕",
       "noVideo": "讲师尚未开启摄像头或屏幕共享",
-      "delayNote": "音频/画面可能比实际延迟几秒"
+      "delayNote": "音频/画面可能比实际延迟几秒",
+      "enableAudio": "开启声音"
     }
   },
   "legal": {
