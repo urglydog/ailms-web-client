@@ -142,8 +142,8 @@
       "step1": "Chọn khóa học",
       "step2": "Chọn ngôn ngữ",
       "step3": "Hỏi gia sư AI",
-      "chatQuestion": "Auto layout trong Figma dùng để làm gì?",
-      "chatAnswer": "Auto layout giúp khung tự co giãn theo nội dung bên trong, nên bạn không phải chỉnh tay từng khoảng cách. Giảng viên giải thích ở",
+      "chatQuestion": "Làm sao để nhóm làm việc từ xa ít phải họp?",
+      "chatAnswer": "Hãy ưu tiên trao đổi bằng văn bản và giao tiếp không đồng bộ, chỉ họp khi thật cần. Giảng viên giải thích ở",
       "aiName": "AI Tutor",
       "aiThinking": "AI Tutor đang suy nghĩ…",
       "jumpToast": "Tua tới {time}",
@@ -170,33 +170,16 @@
         "dubLabel": "Giọng lồng tiếng AI",
         "listenOriginal": "Nghe bản gốc",
         "tabLessons": "Bài học",
-        "tabTutor": "AI Tutor",
-        "lessons": [
-          "Giới thiệu khóa học",
-          "Nguyên lý thiết kế",
-          "Làm quen với Figma",
-          "Auto layout & component",
-          "Prototype tương tác"
-        ]
+        "tabTutor": "AI Tutor"
       },
       "card": {
         "aiDub": "AI lồng tiếng",
         "instructor": "GV. {name}",
         "beginner": "Cơ bản",
         "intermediate": "Trung cấp",
-        "free": "Miễn phí"
-      },
-      "courses": [
-        "Nhập môn Trí tuệ nhân tạo",
-        "Lập trình Web với React",
-        "Phân tích dữ liệu với Python",
-        "UI/UX Design Basics",
-        "Tiếng Anh giao tiếp cho IT",
-        "SQL cho phân tích dữ liệu",
-        "Prompt Engineering công việc",
-        "TypeScript thực chiến",
-        "Figma cho người mới"
-      ]
+        "free": "Miễn phí",
+        "advanced": "Nâng cao"
+      }
     },
     "trending": {
       "title": "Đang thịnh hành",
@@ -2637,9 +2620,9 @@
     },
     "share": {
       "range": {
-        "all": "Toàn thời gian",
         "30": "30 ngày",
-        "90": "90 ngày"
+        "90": "90 ngày",
+        "all": "Toàn thời gian"
       },
       "filter": {
         "all": "Tất cả",
