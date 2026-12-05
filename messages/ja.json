@@ -142,8 +142,8 @@
       "step1": "講座を選ぶ",
       "step2": "言語を選ぶ",
       "step3": "AI チューターに質問",
-      "chatQuestion": "Figma のオートレイアウトは何に使いますか？",
-      "chatAnswer": "オートレイアウトはフレームを中身に合わせて自動で伸縮させるので、余白を手作業で直す必要がありません。講師の解説はこちら：",
+      "chatQuestion": "リモートチームの会議を減らすには？",
+      "chatAnswer": "文章による非同期コミュニケーションを優先し、本当に必要なときだけ会議をしましょう。講師の解説は",
       "aiName": "AI チューター",
       "aiThinking": "AI チューターが考え中…",
       "jumpToast": "{time} へジャンプ",
@@ -170,33 +170,16 @@
         "dubLabel": "AI 吹き替え音声",
         "listenOriginal": "原音で聞く",
         "tabLessons": "レッスン",
-        "tabTutor": "AI チューター",
-        "lessons": [
-          "講座の紹介",
-          "デザインの原則",
-          "Figma を始めよう",
-          "オートレイアウトとコンポーネント",
-          "インタラクティブなプロトタイプ"
-        ]
+        "tabTutor": "AI チューター"
       },
       "card": {
         "aiDub": "AI 吹き替え",
         "instructor": "講師 {name}",
         "beginner": "初級",
         "intermediate": "中級",
-        "free": "無料"
-      },
-      "courses": [
-        "AI 入門",
-        "React で学ぶ Web 開発",
-        "Python データ分析",
-        "UI/UX デザイン基礎",
-        "IT 英会話",
-        "データ分析のための SQL",
-        "仕事で使うプロンプト設計",
-        "実践 TypeScript",
-        "初心者向け Figma"
-      ]
+        "free": "無料",
+        "advanced": "上級"
+      }
     },
     "trending": {
       "title": "人気の講座",
@@ -2637,9 +2620,9 @@
     },
     "share": {
       "range": {
-        "all": "全期間",
         "30": "30日",
-        "90": "90日"
+        "90": "90日",
+        "all": "全期間"
       },
       "filter": {
         "all": "すべて",

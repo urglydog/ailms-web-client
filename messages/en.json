@@ -142,8 +142,8 @@
       "step1": "Pick a course",
       "step2": "Choose a language",
       "step3": "Ask the AI tutor",
-      "chatQuestion": "What is auto layout in Figma used for?",
-      "chatAnswer": "Auto layout lets a frame resize with its content, so you do not have to adjust every gap by hand. The instructor explains it at",
+      "chatQuestion": "How can a remote team have fewer meetings?",
+      "chatAnswer": "Favour written, asynchronous communication and only meet when it is truly needed. The instructor explains it at",
       "aiName": "AI Tutor",
       "aiThinking": "AI Tutor is thinking…",
       "jumpToast": "Jump to {time}",
@@ -170,33 +170,16 @@
         "dubLabel": "AI dubbing voice",
         "listenOriginal": "Original audio",
         "tabLessons": "Lessons",
-        "tabTutor": "AI Tutor",
-        "lessons": [
-          "Course introduction",
-          "Design principles",
-          "Getting started with Figma",
-          "Auto layout & components",
-          "Interactive prototypes"
-        ]
+        "tabTutor": "AI Tutor"
       },
       "card": {
         "aiDub": "AI dubbing",
         "instructor": "By {name}",
         "beginner": "Beginner",
         "intermediate": "Intermediate",
-        "free": "Free"
-      },
-      "courses": [
-        "Introduction to AI",
-        "Web Development with React",
-        "Data Analysis with Python",
-        "UI/UX Design Basics",
-        "English for IT Communication",
-        "SQL for Data Analysis",
-        "Prompt Engineering at Work",
-        "Practical TypeScript",
-        "Figma for Beginners"
-      ]
+        "free": "Free",
+        "advanced": "Advanced"
+      }
     },
     "trending": {
       "title": "Trending now",
@@ -2637,9 +2620,9 @@
     },
     "share": {
       "range": {
-        "all": "All time",
         "30": "30 days",
-        "90": "90 days"
+        "90": "90 days",
+        "all": "All time"
       },
       "filter": {
         "all": "All",

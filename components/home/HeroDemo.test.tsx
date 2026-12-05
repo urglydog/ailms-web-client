@@ -30,8 +30,10 @@ describe('HeroDemo', () => {
 
   it('danh sách khóa học có ảnh, tên và không còn thanh Xem trước', () => {
     renderWithIntl(<HeroDemo />);
-    expect(screen.getAllByText('UI/UX Design Basics').length).toBeGreaterThan(0);
-    expect(screen.getByText('Nhập môn Trí tuệ nhân tạo')).toBeInTheDocument();
+    expect(screen.getAllByText('Running Remote Design Sprints').length).toBeGreaterThan(0);
+    expect(screen.getByText('GV. AJ&Smart · Trung cấp')).toBeInTheDocument();
+    expect(screen.getByText('GV. David Bombal · Nâng cao')).toBeInTheDocument();
+    expect(screen.getAllByText('199.000đ').length).toBeGreaterThan(0);
     expect(screen.queryByText('Xem trước')).toBeNull();
   });
 
@@ -50,7 +52,7 @@ describe('HeroDemo', () => {
       await vi.advanceTimersByTimeAsync(20000);
     });
     expect(screen.getByTestId('step-badge')).toHaveTextContent('Hỏi gia sư AI');
-    expect(screen.getAllByText('Auto layout trong Figma dùng để làm gì?').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Làm sao để nhóm làm việc từ xa ít phải họp?').length).toBeGreaterThan(0);
     expect(screen.getByText('02:15')).toBeInTheDocument();
   });
 
