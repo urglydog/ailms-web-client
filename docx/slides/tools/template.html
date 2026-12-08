@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AI-Powered LMS — Slide bảo vệ</title>
+<style>
+  html,body{margin:0;height:100%;background:#1b1f2a;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+  .slide{position:absolute;inset:0;width:1280px;height:720px;background:#fff;overflow:hidden;display:none}
+  .slide.on{display:block}
+  .slide .bg{position:absolute;inset:0;width:1280px;height:720px;z-index:0}
+  .el{position:absolute;box-sizing:border-box}
+  .geo{position:absolute;inset:0;box-sizing:border-box}
+  .tx{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;overflow:visible;color:#000}
+  .tx p{margin:0}
+  .bp{display:flex}.bp .bu{flex:none}.bp .bt{flex:1}
+  .pic{overflow:hidden}.pic img{position:absolute}
+  table.tbl{border-collapse:collapse;table-layout:fixed}
+  table.tbl td{box-sizing:border-box;overflow:hidden}
+  #hud{position:fixed;right:12px;bottom:10px;color:#9aa3b5;font:12px Arial;z-index:9}
+  body.grid{overflow:auto}
+  body.grid #stage{position:static;transform:none!important;width:auto;height:auto;display:grid;grid-template-columns:repeat(3,426px);gap:14px;padding:14px;justify-content:center}
+  body.grid .slide{display:block;position:relative;transform:scale(.3328);transform-origin:0 0;margin-right:-854px;margin-bottom:-480px;cursor:pointer}
+  body.grid .cell{width:426px;height:240px;position:relative;outline:1px solid #333}
+  body.grid .cell b{position:absolute;left:4px;top:2px;z-index:99;color:#fff;background:#0009;padding:0 5px;font:12px Arial}
+</style>
+</head>
+<body>
+<div id="stage">
+<!--SLIDES-->
+</div>
+<div id="hud"></div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const stage=document.getElementById('stage');
+  let cur=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(2))||1)-1));
+  function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s}) translate(-640px,-360px)`;}
+  function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+    history.replaceState(null,'','#s'+(cur+1));document.getElementById('hud').textContent=`${cur+1}/${slides.length} · ←/→ chuyển · G lưới`;}
+  function grid(on){document.body.classList.toggle('grid',on);
+    if(on){slides.forEach((s,k)=>{if(!s.parentElement.classList.contains('cell')){const c=document.createElement('div');c.className='cell';c.innerHTML=`<b>${k+1}</b>`;s.before(c);c.appendChild(s);c.onclick=()=>{grid(false);show(k)};}});}
+    else{document.querySelectorAll('.cell').forEach(c=>{c.before(c.lastElementChild);c.remove();});fit();}}
+  addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(cur+1);if(['ArrowLeft','PageUp'].includes(e.key))show(cur-1);
+    if(e.key==='g'||e.key==='G')grid(!document.body.classList.contains('grid'));if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);});
+  addEventListener('resize',fit);fit();show(cur);
+  if(new URLSearchParams(location.search).has('grid'))grid(true);
+</script>
+</body>
+</html>

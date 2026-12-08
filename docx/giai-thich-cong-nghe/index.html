@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<title>Giải thích kiến trúc — AI-Powered LMS</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div id="tools">
+  <button type="button" id="btnSide" aria-controls="side"></button>
+  <button type="button" id="btnTheme"></button>
+</div>
+<aside id="side"><div class="brand">LinguaLearn<small>Sổ tay bảo vệ khóa luận</small></div><nav id="menu"></nav></aside>
+<main id="main">
+
+<section class="tab" id="t1">
+  <div class="card">
+    <h2>Học viên bấm "Lồng tiếng AI" thì chuyện gì xảy ra?</h2>
+    <p class="lead">Bấm <b>Bước tiếp</b> để đi từng bước, hoặc <b>Tự chạy</b>. Chấm màu chạy trên mũi tên là dữ liệu đang đi. Chọn kịch bản "Worker sập" để xem hệ thống phản ứng thế nào khi có sự cố.</p>
+    <div id="flowA"></div>
+  </div>
+  <div class="card two">
+    <div><h3>Hai lớp hàng đợi</h3><p class="muted">Lớp 1 là Redis List do Spring Boot sở hữu, chỉ chứa một dòng JSON đơn giản nên Java không cần biết Celery. Lớp 2 là Celery (cũng chạy trên Redis) lo chạy song song, thử lại, giới hạn tài nguyên.</p></div>
+    <div><h3>Hai việc khác nhau của Redis</h3><p class="muted"><b>List</b> = hàng đợi việc cần làm (mỗi việc chỉ một người lấy). <b>Pub/Sub</b> = loa phát thanh báo tiến độ (ai đang nghe thì nhận, không lưu lại).</p></div>
+  </div>
+</section>
+
+<section class="tab" id="t2">
+  <div class="card">
+    <h2>Hỏi liên tục (polling) và WebSocket</h2>
+    <p class="lead">Giả sử việc lồng tiếng xong ở giây thứ 9. Bấm bắt đầu và so sánh hai cách báo cho trình duyệt biết.</p>
+    <div class="ctl"><button class="primary" id="pollGo">Bắt đầu</button><button id="pollReset">Làm lại</button><span class="count" id="pollT">t = 0,0 s</span></div>
+    <div class="two">
+      <div class="card" style="margin:0"><h3>Cách 1: trình duyệt hỏi liên tục (HTTP polling)</h3>
+        <div class="row"><span class="big" id="pollN">0</span><span class="muted">request đã gửi</span></div>
+        <ul class="log" id="pollLog"></ul></div>
+      <div class="card" style="margin:0"><h3>Cách 2: WebSocket, server tự đẩy xuống</h3>
+        <div class="row"><span class="big" id="wsN">0</span><span class="muted">kết nối đã mở</span></div>
+        <ul class="log" id="wsLog"></ul></div>
+    </div>
+    <div class="note">Hỏi mỗi 2 giây thì có khi báo trễ gần 2 giây, và với 1.000 học viên cùng chờ sẽ có hàng nghìn request vô ích mỗi lần. WebSocket giữ một kết nối mở, server có tin là báo ngay.</div>
+  </div>
+  <div class="card">
+    <h2>STOMP: đăng ký theo kênh và kiểm quyền</h2>
+    <p class="lead">STOMP là quy ước nhắn tin chạy bên trong WebSocket: client <code>SUBSCRIBE</code> vào một kênh <code>/topic/...</code>, server gửi vào kênh thì mọi người đã đăng ký đều nhận. Trong code, <code>StompAuthInterceptor</code> kiểm tra quyền ngay lúc đăng ký. Thử xem:</p>
+    <div class="row">
+      <label class="f">Người dùng <select id="stUser"><option value="7">An (id 7)</option><option value="8">Bình (id 8)</option><option value="9">Chi (id 9)</option></select></label>
+      <label class="f">Đăng ký kênh <select id="stTopic">
+        <option value="n7">/topic/notifications/7</option><option value="n8">/topic/notifications/8</option>
+        <option value="c3">/topic/conversations/3 (An và Bình)</option><option value="d26">/topic/dubbing/26</option></select></label>
+      <button class="btn primary" id="stGo">SUBSCRIBE</button>
+    </div>
+    <div class="note" id="stOut">Chọn người dùng và kênh rồi bấm SUBSCRIBE.</div>
+    <p class="muted" style="margin:6px 0 0">Minh họa theo quy tắc ghi trong code: kênh thông báo chỉ chính chủ, kênh hội thoại chỉ hai người trong cuộc. Kênh tiến độ lồng tiếng cũng có kiểm quyền theo bài học, chi tiết mình chưa đọc nên ở đây để cho phép.</p>
+  </div>
+</section>
+
+<section class="tab" id="t3">
+  <div class="card">
+    <h2>RAG là gì, nó có trong project không?</h2>
+    <p class="lead"><b>RAG</b> (Retrieval-Augmented Generation) = trước khi bảo AI trả lời, tìm ra những đoạn tài liệu liên quan rồi đưa kèm vào câu hỏi. Như thi "mở sách": AI không phải nhớ hết, chỉ cần lật đúng trang. <b>Có trong project</b>, và đã chạy được: nạp vector ở bước 1, tìm và trả lời ở bước 2. Điểm cần nhớ: bài nào <b>chưa có transcript thì chưa có vector</b>, Gia sư không có gì để lật.</p>
+    <div class="ctl"><b>Bước 1 — Nạp dữ liệu (làm một lần cho mỗi bài)</b></div>
+    <div id="flowB"></div>
+  </div>
+  <div class="card">
+    <h2>Ví dụ: một bài giảng đi qua sơ đồ trên</h2>
+    <p class="lead">Bài "Giới thiệu Unity AI", bài số <b>26</b>, video tiếng Anh. Nội dung và con số dưới đây là <b>ví dụ minh họa</b>, còn tên cột giống code thật.</p>
+
+    <h3>① Bài giảng (đầu vào)</h3>
+    <p class="muted">Chỉ có video, trong đó giảng viên nói. Máy chưa "đọc" được gì.</p>
+    <pre>🎬 lesson 26 · youtube.com/watch?v=...  (81 giây)
+🔊 giảng viên nói: "Unity AI is free to try. You need a Unity account. Open the Package Manager to install it."</pre>
+
+    <h3 style="margin-top:12px">② Groq Whisper nghe và chép lại, kèm thời điểm</h3>
+    <table class="sim"><tr><th>start (giây)</th><th>end (giây)</th><th>text</th></tr>
+      <tr><td>51.0</td><td>54.2</td><td>Unity AI is free to try.</td></tr>
+      <tr><td>54.6</td><td>57.1</td><td>You need a Unity account.</td></tr>
+      <tr><td>58.0</td><td>62.5</td><td>Open the Package Manager to install it.</td></tr></table>
+
+    <h3 style="margin-top:12px">③ Lưu vào MySQL (để làm phụ đề, quiz, lồng tiếng)</h3>
+    <pre>transcript_segments
+  seq=1  51.0–54.2  "Unity AI is free to try."
+  seq=2  54.6–57.1  "You need a Unity account."
+  seq=3  58.0–62.5  "Open the Package Manager to install it."</pre>
+
+    <h3 style="margin-top:12px">④ Gemini đổi mỗi câu thành một dãy 768 con số</h3>
+    <pre>"Unity AI is free to try."                → [ 0.12, -0.03,  0.44,  0.07, … ]   (768 số)
+"You need a Unity account."               → [ 0.10,  0.05,  0.39,  0.11, … ]   (768 số)
+"Open the Package Manager to install it." → [-0.21,  0.33,  0.08, -0.02, … ]   (768 số)</pre>
+    <p class="muted">Từng con số không có nghĩa riêng. Điều quan trọng: hai câu đầu (cùng nói về việc dùng Unity AI) có dãy số <b>gần nhau</b>, câu thứ ba (cài đặt) <b>xa hơn</b>.</p>
+
+    <h3 style="margin-top:12px">⑤ Cất vào Supabase, mỗi câu một dòng</h3>
+    <table class="sim"><tr><th>segment_id</th><th>lesson_id</th><th>language</th><th>start_sec</th><th>end_sec</th><th>content</th><th>embedding</th></tr>
+      <tr><td>1</td><td>26</td><td>en</td><td>51.0</td><td>54.2</td><td>Unity AI is free to try.</td><td>[0.12, -0.03, …]</td></tr>
+      <tr><td>2</td><td>26</td><td>en</td><td>54.6</td><td>57.1</td><td>You need a Unity account.</td><td>[0.10, 0.05, …]</td></tr>
+      <tr><td>3</td><td>26</td><td>en</td><td>58.0</td><td>62.5</td><td>Open the Package Manager…</td><td>[-0.21, 0.33, …]</td></tr></table>
+
+    <h3 style="margin-top:12px">Về sau dùng để làm gì?</h3>
+    <p class="muted">Học viên hỏi bằng tiếng Việt: <b>"Unity AI có tốn tiền không?"</b>. Câu hỏi cũng được đổi thành 768 số, rồi so với từng dòng ở trên:</p>
+    <table class="sim">
+      <tr><th>Câu trong bài</th><th>Độ giống</th><th></th></tr>
+      <tr class="pick"><td>Unity AI is free to try.</td><td>0,81</td><td>✓ lấy (giống nhất)</td></tr>
+      <tr class="pick"><td>You need a Unity account.</td><td>0,72</td><td>✓ lấy (≥ 0,7)</td></tr>
+      <tr class="cut"><td>Open the Package Manager to install it.</td><td>0,58</td><td>✗ dưới ngưỡng</td></tr></table>
+    <div class="note">Câu hỏi không có chữ "free" nào nhưng vẫn tìm đúng câu "free to try", vì máy so theo <b>ý nghĩa</b> chứ không so từng chữ, kể cả khác ngôn ngữ. Hai câu được chọn đưa cho Gemini, Gia sư trả lời kèm mốc <code>[00:51]</code>.</div>
+  </div>
+  <div class="card">
+    <div class="ctl"><b>Bước 2 — Học viên hỏi Gia sư AI</b></div>
+    <div id="flowC"></div>
+  </div>
+  <div class="card">
+    <h2>Thử tự tay: tìm kiếm theo ý nghĩa bằng vector</h2>
+    <p class="lead">Mỗi câu của bài giảng được đổi thành một vector (trong project: 768 số). Câu có nghĩa gần nhau thì vector cùng hướng. Ở đây vẽ rút gọn trong mặt phẳng 2 chiều: <b>độ giống = cosin của góc</b> giữa hai mũi tên. <b>Kéo đầu mũi tên đỏ</b> hoặc chọn câu hỏi mẫu.</p>
+    <div class="row" style="margin-bottom:8px">
+      <label class="f">Câu hỏi mẫu <select id="vqSel"></select></label>
+      <label class="f">Ngưỡng giống tối thiểu <input type="range" id="vqTh" min="0" max="0.99" step="0.01" value="0.7"><b id="vqThV">0,70</b></label>
+      <label class="f">Số đoạn tối đa <input type="range" id="vqK" min="1" max="7" step="1" value="5"><b id="vqKV">5</b></label>
+      <label class="f"><input type="checkbox" id="vqEmpty"> Bài chưa có transcript</label>
+    </div>
+    <div class="two">
+      <div class="stage"><svg id="vqSvg" viewBox="0 0 520 400"></svg></div>
+      <div><table class="sim" id="vqTbl"></table><div class="note" id="vqOut"></div></div>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Mô phỏng đơn giản để hiểu nguyên lý, không phải vector thật. Trong project: <code>rag_top_k = 5</code>, <code>rag_min_similarity = 0.7</code>, <code>embedding_dimensions = 768</code>. Khi không có đoạn nào đạt ngưỡng, Python không rẽ nhánh: Gia sư vẫn được gọi, prompt ghi là không tìm thấy đoạn liên quan, và Gemini tự theo quy tắc trong system prompt.</p>
+  </div>
+</section>
+
+<section class="tab" id="t4">
+  <div class="card">
+    <h2>Vì sao gọi là "agent" mà không phải code thường?</h2>
+    <p class="lead">Agent nào rốt cuộc cũng là code. Điểm khác nằm ở <b>ai quyết định bước tiếp theo</b>: lập trình viên viết sẵn từng bước, hay mô hình AI tự chọn trong lúc chạy.</p>
+    <div class="two">
+      <div class="note"><b>Code / pipeline thường</b><br>Các bước và thứ tự do lập trình viên cố định: A rồi B rồi C. Có thể có <code>if</code>, nhưng mọi nhánh đều viết sẵn từ trước.</div>
+      <div class="note" style="border-left-color:var(--ai)"><b>Agent (nghĩa chặt)</b><br>Mô hình AI nhìn tình huống rồi tự chọn công cụ nào, tham số gì, làm tiếp hay dừng. Số bước không biết trước. Chương trình chỉ đưa cho nó công cụ.</div>
+    </div>
+    <p class="lead" style="margin-top:12px">Bốn "agent" của project nằm ở đâu trên thang này (mình tự đánh giá khi đọc code):</p>
+    <div class="spec" id="spec"></div>
+    <div class="note warn">Nhận xét thẳng: <b>Orchestrator</b> và <b>Creator</b> gần với pipeline có vòng phản hồi hơn là agent chặt. <b>Course Discovery</b> (Gemini tự chọn công cụ và tham số bằng Function Calling) và <b>Gia sư</b> (Gemini tự quyết cách trả lời, có công cụ tìm Google) mới có AI quyết định bước tiếp theo. Nếu hội đồng hỏi, hãy nói đúng như vậy.</div>
+  </div>
+  <div class="card">
+    <h2>Vòng "tính R, đánh giá, rút gọn" của Orchestrator</h2>
+    <p class="lead">Đây là chỗ báo cáo gọi là "tự đánh giá": kết quả đo quyết định có gọi mô hình AI nữa hay không, và lặp lại tối đa 2 lần.</p>
+    <div class="row">
+      <label class="f">Thời lượng câu gốc D<sub>orig</sub> <input type="range" id="rO" min="1" max="10" step="0.1" value="4"><b id="rOV">4,0 s</b></label>
+      <label class="f">Thời gian đọc câu dịch D<sub>exp</sub> <input type="range" id="rE" min="1" max="16" step="0.1" value="6"><b id="rEV">6,0 s</b></label>
+    </div>
+    <div class="row" style="margin-top:8px"><span class="big" id="rR">R = 1,50</span><span class="pill" id="rBranch"></span></div>
+    <div class="ctl" style="margin-top:8px"><button id="rShort" class="primary">Gọi Gemini rút gọn câu</button><button id="rReset">Đặt lại</button><span class="muted" id="rCnt">Đã rút gọn: 0/2 lần</span></div>
+    <ul class="log" id="rLog" style="min-height:60px"></ul>
+    <p class="muted" style="margin:6px 0 0">Mỗi lần rút gọn mô phỏng làm câu ngắn đi 20%. Trong code: <code>R = thời lượng giọng đọc đo được / thời lượng câu gốc</code>. Ngưỡng 1,3 là tham số cấu hình được. Câu gốc ngắn hơn 2 giây thì không gọi rút gọn.</p>
+  </div>
+</section>
+</main>
+<script src="core.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

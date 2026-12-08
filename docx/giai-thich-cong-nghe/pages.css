@@ -1,0 +1,52 @@
+/* Menu bên + các thành phần của trang chủ đề */
+body { display: flex; align-items: flex-start; }
+#side { width: 232px; flex: none; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel); padding: 14px 10px 30px; }
+.brand { font-weight: 800; font-size: 16px; padding: 0 8px 8px; }
+.brand small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+#menu { display: block; margin: 0; padding: 0; }
+#menu h4 { margin: 12px 8px 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+#menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; border: 0; background: none; color: var(--ink); padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+#menu button:hover { background: var(--soft); }
+#menu button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+main { flex: 1; min-width: 0; max-width: 1080px; margin: 0; padding: 18px 22px 60px; }
+@media (max-width: 760px) { body { display: block; } #side { width: auto; height: auto; max-height: 38vh; position: static; border-right: 0; border-bottom: 1px solid var(--line); } }
+
+.tab > h1 { margin: 0 0 4px; }
+.tab > p.lead { margin-bottom: 14px; }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.three .card { margin: 0; }
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 8px 0; }
+.chain .box { border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 11px; background: var(--panel); min-width: 108px; text-align: center; }
+.chain .box b { display: block; font-size: 13px; }
+.chain .box span { font-size: 11.5px; color: var(--muted); }
+.chain .arr { align-self: center; color: var(--muted); }
+.c-http { border-color: var(--http) !important; } .c-ai { border-color: var(--ai) !important; }
+.c-redis { border-color: var(--redis) !important; } .c-ws { border-color: var(--ws) !important; }
+details.qa { border-top: 1px solid var(--line); padding: 7px 0; }
+details.qa summary { cursor: pointer; font-weight: 600; }
+details.qa p { margin: 5px 0 0; }
+.scroll { overflow-x: auto; }
+input[type=text], textarea, select.in { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+textarea { width: 100%; font-family: Consolas, monospace; font-size: 12.5px; }
+.bar-row { display: grid; grid-template-columns: 130px 1fr 64px; gap: 8px; align-items: center; margin: 4px 0; font-size: 12.5px; }
+.track { position: relative; height: 18px; background: var(--soft); border-radius: 5px; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--http); }
+.fill.ai { background: var(--ai); } .fill.ok { background: var(--ws); } .fill.bad { background: var(--bad); }
+.limit { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.verdict { margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: var(--soft); border-left: 4px solid var(--ws); }
+.verdict.warn { border-left-color: var(--warn); } .verdict.bad { border-left-color: var(--bad); }
+.jwt { word-break: break-all; font-family: Consolas, monospace; font-size: 12px; background: var(--soft); border-radius: 8px; padding: 9px; }
+.jwt .h { color: var(--redis); } .jwt .p { color: var(--ai); } .jwt .s { color: var(--ws); }
+.chunk { display: grid; grid-template-columns: 70px 1fr 170px; gap: 8px; align-items: center; margin: 3px 0; font-size: 12.5px; }
+
+/* thang "agent": tránh chữ đè nhau khi khung hẹp */
+.spec { height: 96px; }
+.spec .mk { width: 19%; line-height: 1.3; }
+
+/* nút ẩn menu và đổi sáng/tối */
+#tools { position: fixed; top: 10px; right: 22px; z-index: 5; display: flex; gap: 6px; }
+#tools button { font: inherit; font-size: 12.5px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+#tools button:hover { border-color: var(--http); }
+main { padding-top: 54px; }
+body.noside #side { display: none; }
+body.noside main { margin: 0 auto; }
