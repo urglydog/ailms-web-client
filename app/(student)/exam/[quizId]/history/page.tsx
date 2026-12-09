@@ -47,7 +47,12 @@ function AttemptHistoryContent() {
 
   // Find current attempt info from history
   const currentAttempt = history?.find(h => h.id === selectedAttemptId);
-  const currentAttemptIndex = history ? history.length - (history.findIndex(h => h.id === selectedAttemptId)) : 0;
+  // API trả danh sách xếp theo ĐIỂM giảm dần, nên số thứ tự lượt phải tính theo thời gian làm bài (id tăng dần), không theo vị trí
+  // trong danh sách (trước đây lượt điểm cao nhất luôn bị ghi nhầm là "lần 56").
+  const attemptNoById = new Map<number, number>(
+    (history ?? []).slice().sort((a, b) => a.id - b.id).map((h, i) => [h.id, i + 1]),
+  );
+  const currentAttemptIndex = selectedAttemptId ? (attemptNoById.get(selectedAttemptId) ?? 0) : 0;
 
   return (
     <div className="min-h-dvh bg-surface p-4 md:p-6">
@@ -89,7 +94,7 @@ function AttemptHistoryContent() {
                   >
                     {pagedHistory.map((h, idx) => (
                       <option key={h.id} value={h.id}>
-                        {t('optionLabel', { n: history.length - (start + idx), score: Number(h.score).toFixed(1), correct: h.correctCount, total: h.totalQuestions })}
+                        {t('optionLabel', { n: attemptNoById.get(h.id) ?? start + idx + 1, score: Number(h.score).toFixed(1), correct: h.correctCount, total: h.totalQuestions })}
                       </option>
                     ))}
                   </select>
