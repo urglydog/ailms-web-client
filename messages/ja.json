@@ -539,6 +539,8 @@
       "subtitle": "レッスン内容について質問できます。答えは直接教えません",
       "newChat": "新しい会話",
       "newChatAria": "新しい会話を始める",
+      "close": "AI チューターを閉じる",
+      "closeAria": "AI チューターのパネルを閉じる",
       "history": "会話履歴",
       "historyAria": "会話履歴を見る",
       "searchPlaceholder": "会話を検索…",

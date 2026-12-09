@@ -539,6 +539,8 @@
       "subtitle": "询问课程内容,不直接给出答案",
       "newChat": "新对话",
       "newChatAria": "开始新对话",
+      "close": "关闭 AI 助教",
+      "closeAria": "关闭 AI 助教面板",
       "history": "对话历史",
       "historyAria": "查看对话历史",
       "searchPlaceholder": "搜索对话…",

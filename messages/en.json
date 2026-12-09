@@ -539,6 +539,8 @@
       "subtitle": "Ask about the lesson content — no direct answers",
       "newChat": "New conversation",
       "newChatAria": "Start a new conversation",
+      "close": "Close AI Tutor",
+      "closeAria": "Close the AI Tutor panel",
       "history": "Conversation history",
       "historyAria": "View conversation history",
       "searchPlaceholder": "Search conversations…",

@@ -701,6 +701,10 @@ function LearnPageContent() {
         lessonId={lesson.lessonId}
         onSeek={handleSeekToTimestamp}
         lessonTitleById={lessonTitleById}
+        onClose={() => {
+          if (isDesktop) setSidebarCollapsed(true);
+          else setMainTab('lessons');
+        }}
       />
     ) : (
       <div className="flex-1">

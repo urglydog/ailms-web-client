@@ -1,5 +1,27 @@
 import type { NextConfig } from 'next';
 
+/**
+ * CSP chạy chế độ Report-Only (09/12/2026): trình duyệt chỉ ghi vi phạm vào Console, KHÔNG chặn gì, nên không thể làm
+ * hỏng trang đang chạy. Cần có inline script (theme init ở app/layout.tsx), YouTube iframe, Google Sign-In,
+ * LiveKit (wss), Backblaze B2, MediaPipe wasm. Khi dùng các màn chính trên bản Vercel preview mà Console không còn
+ * báo vi phạm thì đổi key bên dưới thành 'Content-Security-Policy' để bật thật.
+ */
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com https://www.youtube.com https://s.ytimg.com https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self' https: wss: blob: data:",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://accounts.google.com",
+  "frame-ancestors 'self'",
+].join('; ');
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
@@ -33,6 +55,13 @@ const nextConfig: NextConfig = {
             key: 'Cross-Origin-Opener-Policy',
             value: 'unsafe-none',
           },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          // Camera/mic chỉ trang của mình dùng (giám sát thi, LiveKit). KHÔNG khai báo fullscreen/autoplay ở đây:
+          // làm vậy sẽ chặn nút toàn màn hình của khung YouTube nhúng.
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(), usb=(), payment=()' },
+          { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY },
         ],
       },
       {
