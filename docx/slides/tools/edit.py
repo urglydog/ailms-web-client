@@ -1,4 +1,4 @@
-﻿"""Apply the agreed content changes on top of the converted deck.
+"""Apply the agreed content changes on top of the converted deck.
 
 Pipeline: pptx2html.py -> base.html ; edit.py base.html -> index.html
 Every change to the deck lives here so it can be replayed and later ported to the PPTX.
@@ -90,7 +90,7 @@ R = lambda t: f'<b style="color:{RED}">{t}</b>'  # noqa: E731
 
 # ---------------- slide 2: mục lục ----------------
 toc = {
-    "I": "Bối cảnh · Chi phí AI",
+    "I": "Bối cảnh",
     "II": "Chức năng chính · Kiến trúc",
     "III": "Bản đồ AI · Lồng tiếng · Gia sư · Học liệu · Giám sát thi",
     "IV": "Mối đe dọa và biện pháp",
@@ -151,8 +151,8 @@ set_text(el(S[10], "Text Placeholder 4"), "Viền vàng: 4 chức năng AI cốt
 algo = new_slide(11, "III.1 Lồng tiếng AI: pipeline và thuật toán")
 add(algo, image(130, 184, 1020, 346, "assets/diagrams/slide_dubbing.png"))
 for i, (h, b) in enumerate([
-        ("Layered Chunking", "Cắt video thành đoạn 10 phút, xử lý song song; " + R("học ngay đoạn đầu") + ", đoạn sau chạy nền"),
-        ("Tốc độ đọc thích ứng", "Đọc nhanh " + R("tối đa 30%") + " cho vừa câu gốc; quá mức đó thì AI rút gọn câu dịch"),
+        ("Layered Chunking", "Cắt video thành đoạn 10 phút có gối đầu; " + R("học ngay đoạn đầu") + ", đoạn sau chạy nền"),
+        ("Tốc độ đọc thích ứng", "Đọc xong mới đo R; dài hơn " + R("tối đa 30%") + " thì tăng tốc, quá mức đó AI rút gọn câu rồi đọc lại"),
         ("Dual Player", "Video gốc tắt tiếng + file MP3 lồng tiếng; " + R("lệch quá 0,2 giây") + " thì trình phát tự chỉnh lại tiếng")]):
     add(algo, card(88 + i * 372, 538, 360, 98, h, f'<span style="font-size:15px">{b}</span>', bar=[NAVY, ORANGE, GREEN][i]))
 
@@ -162,6 +162,14 @@ p = pic(S[11])
 for c in list(p):
     p.remove(c)
 p.append(frag('<img src="assets/img/trinh_phat_crop.png" style="position:static;width:100%;height:100%;object-fit:contain;background:#f3f5fa">'))
+set_text(el(S[11], "Co so do"), "Kết quả đo trên 4 bài tiếng Việt (≈ 50 phút)")
+for n in ("Xử lý mỗi phút video", "Lệch thời gian mỗi câu", "Lần gọi AI dịch", "Nghe được đoạn đầu sau"):
+    ps = el(S[11], "So " + n).findall(".//p")
+    sp = ps[1].findall("span")
+    for x in sp[:-1]:
+        ps[1].remove(x)
+for e in [e for e in S[11] if (e.get("data-name") or "").startswith("Giam ")]:
+    S[11].remove(e)
 
 # ---------------- III.3 gia sư: thay ảnh bằng sơ đồ RAG ----------------
 title(S[12], "III.3 Gia sư AI và tư vấn khóa học")
@@ -184,7 +192,7 @@ mat = new_slide(13, "III.4 Học liệu AI: Creator Agent tạo từ bản chép
 add(mat, image(140, 188, 1000, 338, "assets/diagrams/slide_materials.png"))
 for i, (h, b, c) in enumerate([
         ("Không chép lời lại", "Dùng bản chép lời đã có khi tải video lên", TEAL),
-        ("Chi phí thấp", R("155 – 370 đ") + " mỗi lần tạo (đo thực tế)", ORANGE),
+        ("Chọn phạm vi", "Tạo học liệu cho " + R("cả khóa, một chương hoặc một bài") + " tùy nhu cầu", ORANGE),
         ("Giảng viên giữ quyền", "Quiz AI phải được giảng viên xem, sửa rồi mới phân phối", GREEN)]):
     add(mat, card(88 + i * 372, 548, 360, 82, h, f'<span style="font-size:15px">{b}</span>', color=c, bar=c))
 title(S[13], "III.5 Học liệu AI: Mindmap, Flashcard, Quiz")
@@ -194,10 +202,12 @@ pro = new_slide(14, "III.6 Giám sát thi AI: luồng xử lý")
 add(pro, image(140, 190, 1000, 289, "assets/diagrams/slide_proctor.png"))
 for i, (h, b, c) in enumerate([
         ("Phần lớn chạy trên trình duyệt", "Chuyển tab, sao chép dán, MediaPipe: " + R("không tốn tiền"), NAVY),
-        ("Chỉ gửi ảnh khi cần", R("≈ 50 đ") + " mỗi khung hình; " + R("≈ 1.000 – 2.000 đ") + " cho bài 30 phút", ORANGE),
+        ("Chỉ gửi ảnh khi cần", "Gemini xem " + R("khung hình ngẫu nhiên") + " hoặc khi trình duyệt thấy bất thường; không lưu ảnh", ORANGE),
         ("Con người quyết định", "Máy chỉ tự nộp khi chạm ngưỡng; " + R("giảng viên xem video rồi kết luận"), GREEN)]):
     add(pro, card(88 + i * 372, 520, 360, 100, h, f'<span style="font-size:15px">{b}</span>', color=c, bar=c))
-title(S[14], "III.7 Giám sát thi AI: giao diện và chi phí")
+title(S[14], "III.7 Giám sát thi AI: giao diện")
+for n in ("Chi phi giam sat", "TextBox 24"):
+    S[14].remove(el(S[14], n))
 
 # ---------------- IV: một slide bảo mật ----------------
 title(S[16], "IV. Bảo mật: mối đe dọa và biện pháp")
@@ -210,9 +220,11 @@ sub = [s for s in ps[-1].iter("span") if not s.get("class")]
 sub[0].text = "Máy chủ riêng + Vercel · test FE 800/800, BE 1.299/1.299"
 for s in sub[1:]:
     s.getparent().remove(s)
+sp = el(S[18], "TextBox 67").findall(".//p")[1].findall("span")
+sp[1].text = "16,2 s"
 
 # ---------------- thứ tự mới ----------------
-order = [S[1], S[2], S[3], cost, S[7], S[8], S[10], algo, S[11], S[12], mat, S[13], pro, S[14],
+order = [S[1], S[2], S[3], S[7], S[8], S[10], algo, S[11], S[12], mat, S[13], pro, S[14],
          S[16], S[17], S[18], S[19], S[20], S[9]]
 for s in list(stage.findall("section")):
     stage.remove(s)

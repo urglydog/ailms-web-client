@@ -1,4 +1,4 @@
-﻿"""Generate the slide diagrams as .drawio files and export PNG with draw.io desktop.
+"""Generate the slide diagrams as .drawio files and export PNG with draw.io desktop.
 
 Usage: py diagrams.py
 Writes diagrams/<name>.drawio and assets/diagrams/<name>.png next to this tools folder.
@@ -21,7 +21,7 @@ KIND = {
     "out": ("#E8F5E9", "#2E7D32", "#1B5E20"),
     "warn": ("#FDECEA", RED, "#8E1B1B"),
 }
-SIDE = {"r": (1, 0.5), "l": (0, 0.5), "t": (0.5, 0), "b": (0.5, 1)}
+SIDE = {"r": (1, 0.5), "l": (0, 0.5), "t": (0.5, 0), "b": (0.5, 1), "b1": (0.25, 1)}
 
 
 def build(name, nodes, edges):
@@ -64,24 +64,25 @@ CYL = "shape=cylinder3;boundedLbl=1;size=10;"
 # 1. Pipeline lồng tiếng (snake layout: row 1 left→right, row 2 right→left)
 build("slide_dubbing", {
     "A": ("Video bài giảng<br>mp4 / YouTube", "user", 0, 0, 170, 76),
-    "B": ("<b>Layered Chunking</b><br>cắt đoạn 10 phút", "step", 220, 0, 190, 76),
-    "Q": ("Redis Queue<br>N đoạn song song", "store", 460, -4, 170, 84, CYL),
+    "B": ("<b>Layered Chunking</b><br>cắt đoạn 10 phút, gối đầu", "step", 220, 0, 200, 76),
+    "Q": ("Celery + Redis<br>mỗi bài 1 job", "store", 470, -4, 160, 84, CYL),
     "C": ("<b>Chép lời</b><br>Whisper · mốc từng từ", "ai", 680, 0, 210, 76),
-    "D": ("<b>Dịch theo ngữ cảnh</b><br>Gemini · giới hạn độ dài", "ai", 940, 0, 220, 76),
-    "R": ("<b>R = D<sub>dịch</sub> / D<sub>gốc</sub></b>", "step", 955, 140, 190, 120, RHOMBUS),
-    "R1": ("R ≤ 1,0: giữ tốc độ,<br>chèn khoảng lặng", "step", 650, 118, 240, 56),
-    "R2": ("1,0 &lt; R ≤ 1,3: đọc nhanh<br>thêm (R − 1) × 100%", "step", 650, 186, 240, 56),
-    "R3": ("R &gt; 1,3: Gemini rút gọn<br>câu, tính lại R", "warn", 650, 254, 240, 56),
-    "T": ("<b>Đọc giọng</b><br>Azure TTS", "ai", 440, 172, 160, 84),
-    "S": ("Tách nhạc nền<br>(GPU thuê)", "ai", 220, 300, 160, 70),
-    "M": ("<b>Ghép</b> tiếng + nhạc<br>chunk_i.mp3", "step", 215, 179, 180, 70),
-    "P": ("<b>Dual Player</b><br>video tắt tiếng + MP3<br>học được từ đoạn đầu", "out", 0, 169, 180, 90),
+    "D": ("<b>Dịch / rút gọn</b><br>Gemini · theo ngữ cảnh", "ai", 940, 0, 220, 76),
+    "T": ("<b>Đọc giọng</b><br>Azure TTS", "ai", 970, 130, 160, 70),
+    "X": ("<b>Đo thời lượng</b><br>R = D<sub>đọc</sub> / D<sub>gốc</sub>", "step", 950, 240, 200, 70),
+    "R": ("<b>So sánh R</b>", "step", 720, 215, 150, 120, RHOMBUS),
+    "R1": ("R ≤ 1,0: giữ tốc độ,<br>chèn khoảng lặng", "step", 440, 186, 240, 56),
+    "R2": ("1,0 &lt; R ≤ 1,3: FFmpeg<br>tăng tốc (atempo)", "step", 440, 264, 240, 56),
+    "S": ("Tách nhạc nền<br>(GPU thuê)", "ai", 220, 340, 160, 70),
+    "M": ("<b>Ghép</b> tiếng + nhạc<br>chunk_i.mp3", "step", 215, 218, 180, 70),
+    "P": ("<b>Dual Player</b><br>video tắt tiếng + MP3<br>học được từ đoạn đầu", "out", 0, 208, 180, 90),
 }, [
     ("A", "B", "", "r", "l"), ("B", "Q", "", "r", "l"), ("Q", "C", "", "r", "l"), ("C", "D", "", "r", "l"),
-    ("D", "R", "", "b", "t"),
-    ("R", "R1", "", "l", "r"), ("R", "R2", "", "l", "r"), ("R", "R3", "", "l", "r"),
-    ("R1", "T", "", "l", "r"), ("R2", "T", "", "l", "r"), ("R3", "T", "", "l", "r"),
-    ("T", "M", "", "l", "r"), ("Q", "S", "", "b", "r", [(545, 100), (415, 100), (415, 335)]), ("S", "M", "", "t", "b"), ("M", "P", "", "l", "r"),
+    ("D", "T", "", "b", "t", [(1050, 100)]), ("T", "X", "", "b", "t"), ("X", "R", "", "l", "r"),
+    ("R", "D", "R > 1,3: rút gọn câu, đọc lại", "t", "b1", [(795, 108), (995, 108)]),
+    ("R", "R1", "", "l", "r"), ("R", "R2", "", "l", "r"),
+    ("R1", "M", "", "l", "r", [(428, 214), (428, 253)]), ("R2", "M", "", "l", "r", [(428, 292), (428, 253)]),
+    ("Q", "S", "", "b", "r", [(550, 120), (408, 120), (408, 375)]), ("S", "M", "", "t", "b"), ("M", "P", "", "l", "r"),
 ])
 
 # 2. Gia sư AI (RAG)
