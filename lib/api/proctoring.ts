@@ -49,8 +49,8 @@ export interface ProctoredAttemptDetail {
   reviewNote: string | null;
   reviewedAt: string | number[] | null;
   score: number | null;
-  /** Điểm máy chấm trước khi giảng viên sửa/hủy; null = chưa bị sửa. */
-  originalScore: number | null;
+  /** Điểm giảng viên ghi nhận (KHÔNG đổi điểm thật của học viên); null = chưa ghi nhận. */
+  reviewScore: number | null;
   videoUrl: string | null;
   durationSec: number | null;
   violations: ViolationMarker[];
@@ -59,7 +59,7 @@ export interface ProctoredAttemptDetail {
 export interface ProctoringReviewResult {
   reviewStatus: ProctoringReviewStatus;
   score: number | null;
-  originalScore: number | null;
+  reviewScore: number | null;
   violationCount: number;
 }
 

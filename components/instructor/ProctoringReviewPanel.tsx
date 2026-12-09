@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { CheckCircle2, Gavel, Pencil, RotateCcw, ShieldCheck, Ban } from 'lucide-react';
+import { CheckCircle2, Gavel, RotateCcw, Ban } from 'lucide-react';
 import { ApiError } from '@/lib/api/client';
 import { useReviewProctoredAttempt } from '@/hooks/useProctoring';
 import type { ProctoringReviewAction, ProctoringReviewStatus } from '@/lib/api/proctoring';
@@ -13,7 +13,7 @@ interface Props {
   reviewStatus: ProctoringReviewStatus;
   reviewNote: string | null;
   score: number | null;
-  originalScore: number | null;
+  reviewScore: number | null;
 }
 
 const STATUS_STYLE: Record<ProctoringReviewStatus, string> = {
@@ -24,10 +24,14 @@ const STATUS_STYLE: Record<ProctoringReviewStatus, string> = {
 };
 
 /** Các thao tác cần lý do (học viên nhận thông báo kèm lý do): khớp quy tắc kiểm ở BE (`ProctoringReviewService`). */
-const NEEDS_NOTE: ReadonlySet<ProctoringReviewAction> = new Set(['INVALIDATE', 'SCORE_OVERRIDE', 'RESTORE']);
+const NEEDS_NOTE: ReadonlySet<ProctoringReviewAction> = new Set(['ACCEPT', 'INVALIDATE', 'RESTORE']);
 
-/** Thanh kết luận của giảng viên cho 1 lượt thi có giám sát: không vi phạm / xác nhận / sửa điểm / hủy kết quả / khôi phục. */
-export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, score, originalScore }: Props) {
+/**
+ * Thanh kết luận của giảng viên cho 1 lượt thi có giám sát: xác nhận vi phạm (kèm ghi chú và điểm ghi nhận tùy chọn) / hủy kết quả / khôi phục.
+ * Mọi kết luận chỉ là ghi nhận + thông báo cho học viên — KHÔNG đổi điểm hay số lượt làm bài của học viên. Không có nút "không vi phạm":
+ * không kết luận gì thì điểm hiện tại giữ nguyên.
+ */
+export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, score, reviewScore }: Props) {
   const t = useTranslations('instructor.proctoringAttempt');
   const review = useReviewProctoredAttempt(attemptId);
   const [pending, setPending] = useState<ProctoringReviewAction | null>(null);
@@ -45,7 +49,7 @@ export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, sco
   const noteValid = note.trim().length >= 5;
   const canSubmit = pending !== null
     && (!NEEDS_NOTE.has(pending) || noteValid)
-    && (pending !== 'SCORE_OVERRIDE' || scoreValid);
+    && (pending !== 'ACCEPT' || scoreText.trim() === '' || scoreValid);
 
   const submit = () => {
     if (!pending || !canSubmit) return;
@@ -53,7 +57,7 @@ export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, sco
       {
         action: pending,
         note: note.trim() || undefined,
-        scoreOverride: pending === 'SCORE_OVERRIDE' ? scoreValue : undefined,
+        scoreOverride: pending === 'ACCEPT' && scoreValid ? scoreValue : undefined,
       },
       {
         onSuccess: () => {
@@ -81,27 +85,21 @@ export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, sco
         </div>
         <div className="text-xs text-ink-muted">
           {score != null && <span className="font-semibold text-ink">{t('scoreInfo', { score: score.toFixed(2) })}</span>}
-          {originalScore != null && <span className="ml-3">{t('originalScoreInfo', { score: originalScore.toFixed(2) })}</span>}
+          {reviewScore != null && <span className="ml-3">{t('reviewScoreInfo', { score: reviewScore.toFixed(2) })}</span>}
         </div>
       </div>
       {reviewNote && <p className="text-xs text-ink-muted mb-3">{t('reviewNote', { note: reviewNote })}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} title={t('actionFalsePositiveTitle')} onClick={() => start('FALSE_POSITIVE')}>
-          <ShieldCheck className="w-3.5 h-3.5" /> {t('actionFalsePositive')}
-        </button>
         <button type="button" className={btn} title={t('actionAcceptTitle')} onClick={() => start('ACCEPT')}>
           <CheckCircle2 className="w-3.5 h-3.5" /> {t('actionAccept')}
-        </button>
-        <button type="button" className={btn} title={t('actionOverrideTitle')} onClick={() => start('SCORE_OVERRIDE')}>
-          <Pencil className="w-3.5 h-3.5" /> {t('actionOverride')}
         </button>
         {reviewStatus !== 'INVALIDATED' && (
           <button type="button" className={btn} title={t('actionInvalidateTitle')} onClick={() => start('INVALIDATE')}>
             <Ban className="w-3.5 h-3.5" /> {t('actionInvalidate')}
           </button>
         )}
-        {originalScore != null && (
+        {reviewStatus !== 'NONE' && (
           <button type="button" className={btn} title={t('actionRestoreTitle')} onClick={() => start('RESTORE')}>
             <RotateCcw className="w-3.5 h-3.5" /> {t('actionRestore')}
           </button>
@@ -110,7 +108,7 @@ export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, sco
 
       {pending && (
         <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
-          {pending === 'SCORE_OVERRIDE' && (
+          {pending === 'ACCEPT' && (
             <label className="flex flex-col gap-1 text-xs text-ink-muted">
               {t('scoreLabel')}
               <input

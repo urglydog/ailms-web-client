@@ -150,7 +150,7 @@ export default function ProctoringAttemptDetailPage() {
         reviewStatus={attempt.reviewStatus}
         reviewNote={attempt.reviewNote}
         score={attempt.score}
-        originalScore={attempt.originalScore}
+        reviewScore={attempt.reviewScore}
       />
 
       {attempt.aiRiskExplanation && (
