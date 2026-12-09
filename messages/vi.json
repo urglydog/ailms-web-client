@@ -7101,5 +7101,42 @@
     "nativeTitle": "Chia sẻ qua ứng dụng trên thiết bị",
     "share": "Chia sẻ",
     "via": "Chia sẻ qua {channel}"
+  },
+  "mfa": {
+    "login": {
+      "title": "Xác thực hai bước",
+      "desc": "Tài khoản của bạn đang bật xác thực hai bước. Vui lòng nhập mã 6 số hiện trong ứng dụng xác thực trên điện thoại (Google Authenticator, Authy…). Nếu không còn dùng được điện thoại, bạn có thể nhập một mã khôi phục.",
+      "codeLabel": "Mã xác thực hoặc mã khôi phục",
+      "submit": "Xác nhận",
+      "submitting": "Đang xác nhận...",
+      "back": "Quay lại đăng nhập",
+      "generic": "Chưa xác nhận được mã. Vui lòng thử lại."
+    },
+    "card": {
+      "title": "Xác thực hai bước",
+      "desc": "Thêm một lớp bảo vệ cho tài khoản của bạn: ngoài mật khẩu, bạn cần nhập mã 6 số từ ứng dụng xác thực trên điện thoại mỗi lần đăng nhập.",
+      "on": "Đang bật",
+      "off": "Chưa bật",
+      "recoveryLeft": "Còn {count} mã khôi phục chưa dùng.",
+      "enable": "Bật xác thực hai bước",
+      "step1": "Quét mã QR bằng ứng dụng xác thực. Nếu không quét được, bạn có thể nhập khóa này theo cách thủ công:",
+      "step2": "Nhập mã 6 số đang hiện trong ứng dụng để hoàn tất:",
+      "codeLabel": "Mã 6 số",
+      "confirm": "Xác nhận và bật",
+      "cancel": "Hủy",
+      "recoveryTitle": "Lưu các mã khôi phục",
+      "recoveryDesc": "Mỗi mã dùng được một lần khi bạn không còn dùng được điện thoại. Các mã này chỉ hiển thị một lần duy nhất, vì vậy bạn hãy lưu ở nơi an toàn.",
+      "recoveryDone": "Tôi đã lưu các mã",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép các mã khôi phục.",
+      "disableTitle": "Tắt xác thực hai bước",
+      "disableDesc": "Để tắt, vui lòng nhập mã 6 số hiện tại hoặc một mã khôi phục.",
+      "disableCodeLabel": "Mã xác thực hoặc mã khôi phục",
+      "disable": "Tắt xác thực hai bước",
+      "enabledToast": "Đã bật xác thực hai bước cho tài khoản của bạn.",
+      "disabledToast": "Đã tắt xác thực hai bước cho tài khoản của bạn.",
+      "error": "Chưa thực hiện được thao tác. Vui lòng thử lại.",
+      "mobileNote": "Lưu ý: ứng dụng di động hiện chưa hỗ trợ đăng nhập khi đã bật xác thực hai bước. Khi cần, bạn hãy đăng nhập trên trình duyệt web."
+    }
   }
 }

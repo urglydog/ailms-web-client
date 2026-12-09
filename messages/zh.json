@@ -7101,5 +7101,42 @@
     "nativeTitle": "通过设备上的应用分享",
     "share": "分享",
     "via": "通过 {channel} 分享"
+  },
+  "mfa": {
+    "login": {
+      "title": "两步验证",
+      "desc": "您的账号已开启两步验证。请输入手机验证器应用（Google Authenticator、Authy 等）中显示的 6 位数字验证码。如果无法使用手机，可以改为输入一个恢复码。",
+      "codeLabel": "验证码或恢复码",
+      "submit": "确认",
+      "submitting": "正在确认...",
+      "back": "返回登录",
+      "generic": "暂时无法确认该验证码，请重试。"
+    },
+    "card": {
+      "title": "两步验证",
+      "desc": "为账号增加一层保护：除密码外，每次登录还需要输入手机验证器应用中的 6 位验证码。",
+      "on": "已开启",
+      "off": "未开启",
+      "recoveryLeft": "还剩 {count} 个恢复码。",
+      "enable": "开启两步验证",
+      "step1": "请用验证器应用扫描二维码。如果无法扫描，可以手动输入以下密钥：",
+      "step2": "请输入应用中显示的 6 位验证码以完成设置：",
+      "codeLabel": "6 位验证码",
+      "confirm": "确认并开启",
+      "cancel": "取消",
+      "recoveryTitle": "请保存恢复码",
+      "recoveryDesc": "当您无法使用手机时，每个恢复码可使用一次。这些恢复码只会显示这一次，请妥善保存。",
+      "recoveryDone": "我已保存恢复码",
+      "copy": "复制",
+      "copied": "已复制恢复码。",
+      "disableTitle": "关闭两步验证",
+      "disableDesc": "如需关闭，请输入当前的 6 位验证码或一个恢复码。",
+      "disableCodeLabel": "验证码或恢复码",
+      "disable": "关闭两步验证",
+      "enabledToast": "已为您的账号开启两步验证。",
+      "disabledToast": "已为您的账号关闭两步验证。",
+      "error": "暂时无法完成操作，请重试。",
+      "mobileNote": "提示：开启两步验证后，移动应用暂不支持登录。需要时请在网页端登录。"
+    }
   }
 }

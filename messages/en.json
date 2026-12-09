@@ -7101,5 +7101,42 @@
     "nativeTitle": "Share via an app on your device",
     "share": "Share",
     "via": "Share via {channel}"
+  },
+  "mfa": {
+    "login": {
+      "title": "Two-step verification",
+      "desc": "Two-step verification is turned on for your account. Please enter the 6-digit code shown in your authenticator app (Google Authenticator, Authy…). If you can no longer use your phone, enter a recovery code instead.",
+      "codeLabel": "Verification code or recovery code",
+      "submit": "Confirm",
+      "submitting": "Confirming...",
+      "back": "Back to sign in",
+      "generic": "We could not confirm the code. Please try again."
+    },
+    "card": {
+      "title": "Two-step verification",
+      "desc": "Add another layer of protection: besides your password, you enter a 6-digit code from an authenticator app on your phone each time you sign in.",
+      "on": "On",
+      "off": "Off",
+      "recoveryLeft": "{count} recovery codes left.",
+      "enable": "Turn on two-step verification",
+      "step1": "Scan the QR code with your authenticator app. If you cannot scan it, enter this key manually:",
+      "step2": "Enter the 6-digit code shown in the app to finish:",
+      "codeLabel": "6-digit code",
+      "confirm": "Confirm and turn on",
+      "cancel": "Cancel",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryDesc": "Each code can be used once if you can no longer use your phone. These codes are shown only this one time, so please keep them somewhere safe.",
+      "recoveryDone": "I have saved the codes",
+      "copy": "Copy",
+      "copied": "Recovery codes copied.",
+      "disableTitle": "Turn off two-step verification",
+      "disableDesc": "To turn it off, enter your current 6-digit code or a recovery code.",
+      "disableCodeLabel": "Verification code or recovery code",
+      "disable": "Turn off two-step verification",
+      "enabledToast": "Two-step verification is now on for your account.",
+      "disabledToast": "Two-step verification is now off for your account.",
+      "error": "We could not complete that action. Please try again.",
+      "mobileNote": "Note: the mobile app does not yet support signing in when two-step verification is on. When needed, please sign in on the web."
+    }
   }
 }

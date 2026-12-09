@@ -36,6 +36,10 @@ export const authApi = {
   login: async (data: Record<string, unknown>) => {
     return fetchApi('/api/v1/auth/login', data);
   },
+  /** Bước đăng nhập thứ hai cho tài khoản bật xác thực hai bước: mã tạm (`mfaToken`) + mã 6 số hoặc mã khôi phục. */
+  verifyMfa: async (data: { mfaToken: string; code: string }) => {
+    return fetchApi('/api/v1/auth/mfa/verify', data);
+  },
   register: async (data: Record<string, unknown>) => {
     return fetchApi('/api/v1/auth/register', data);
   },

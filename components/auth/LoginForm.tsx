@@ -7,10 +7,18 @@ import { ApiError } from '@/lib/api/client';
 import { useSearchParams } from 'next/navigation';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { PasswordField } from './PasswordField';
+import { MfaStep } from './MfaStep';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
+interface LoginResult {
+  accessToken?: string;
+  refreshToken?: string;
+  mfaRequired?: boolean;
+  mfaToken?: string;
+}
 
 export function LoginForm() {
   const t = useTranslations('auth');
@@ -20,10 +28,35 @@ export function LoginForm() {
   const [registered, setRegistered] = useState(false);
   const { mutate: login, isPending, error } = useLogin();
   const [kickReason, setKickReason] = useState<string | null>(null);
+  // Có giá trị = mật khẩu/Google đã đúng nhưng tài khoản bật xác thực hai bước, đang chờ nhập mã 6 số.
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
 
   useEffect(() => {
     if (searchParams.get('registered') === 'true') setRegistered(true);
   }, [searchParams]);
+
+  // Đăng nhập Google xong mà tài khoản bật xác thực hai bước: `lib/google-auth.ts` phát sự kiện này (hoặc lưu tạm
+  // vào sessionStorage rồi chuyển về /login nếu người dùng đang ở trang khác không có form này).
+  useEffect(() => {
+    const onMfa = (e: Event) => {
+      const token = (e as CustomEvent<{ mfaToken?: string }>).detail?.mfaToken;
+      if (token) {
+        e.preventDefault();
+        setMfaToken(token);
+      }
+    };
+    window.addEventListener('lms:mfa-required', onMfa);
+    try {
+      const pending = sessionStorage.getItem('mfaPendingToken');
+      if (pending) {
+        sessionStorage.removeItem('mfaPendingToken');
+        setMfaToken(pending);
+      }
+    } catch {
+      /* Safari riêng tư chặn sessionStorage — bỏ qua */
+    }
+    return () => window.removeEventListener('lms:mfa-required', onMfa);
+  }, []);
 
   // (23/10/2026, sửa bug thật) — trước đây bị văng về /login giữa phiên (vd tài khoản vừa bị
   // Admin khóa) hoàn toàn im lặng, không một lời giải thích — xem lib/api/client.ts#fetchWithRefresh.
@@ -41,53 +74,62 @@ export function LoginForm() {
     }
   }, []);
 
+  // Lưu token + chuyển trang — dùng chung cho đăng nhập 1 bước và bước mã xác thực thứ hai.
+  const finishLogin = (data: LoginResult) => {
+    // Lưu token vào localStorage (Giai đoạn 1)
+    if (data?.accessToken) {
+      localStorage.setItem('accessToken', data.accessToken);
+    }
+    if (data?.refreshToken) {
+      localStorage.setItem('refreshToken', data.refreshToken);
+    }
+
+    // (19/09/2026, sửa theo yêu cầu) — Giảng viên đăng nhập giờ cũng về trang chủ như Học
+    // viên, KHÔNG còn tự động nhảy thẳng vào trang quản lý khóa học nữa (muốn vào thì tự bấm
+    // "Kênh Giảng viên" ở dropdown avatar). Chỉ còn Admin có trang đích riêng vì đó không
+    // phải trang có ý nghĩa với vai trò khác.
+    let targetUrl = '/';
+    if (data?.accessToken) {
+      try {
+        const payload = data.accessToken.split('.')[1];
+        if (payload) {
+          const decoded = JSON.parse(atob(payload));
+          let roleStr = '';
+          if (typeof decoded.role === 'string') roleStr = decoded.role;
+          else if (Array.isArray(decoded.roles)) roleStr = decoded.roles[0] || '';
+          else if (typeof decoded.roles === 'string') roleStr = decoded.roles;
+          else if (Array.isArray(decoded.authorities)) roleStr = decoded.authorities.map((a: Record<string, unknown> | string) => (typeof a === 'string' ? a : (a as {authority?: string}).authority || '')).join(',');
+          else if (typeof decoded.authorities === 'string') roleStr = decoded.authorities;
+
+          if (roleStr.includes('ADMIN')) {
+            targetUrl = '/admin';
+          }
+        }
+      } catch (e) {
+        console.error('Lỗi giải mã token lúc đăng nhập:', e);
+      }
+    }
+
+    // `?next=` (vd link xác nhận trong email mở ở trình duyệt chưa đăng nhập): chỉ nhận đường dẫn
+    // nội bộ bắt đầu bằng 1 dấu `/` — chặn `//evil.com` và `/\evil.com` (open redirect).
+    const next = searchParams.get('next');
+    if (next && /^\/(?![/\\])/.test(next)) targetUrl = next;
+
+    // Cập nhật lại giao diện (reload) và chuyển hướng
+    window.location.href = targetUrl;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setRegistered(false);
     setKickReason(null);
     login({ email, password }, {
-      onSuccess: (data: { accessToken?: string; refreshToken?: string }) => {
-        // Lưu token vào localStorage (Giai đoạn 1)
-        if (data?.accessToken) {
-          localStorage.setItem('accessToken', data.accessToken);
+      onSuccess: (data: LoginResult) => {
+        if (data?.mfaRequired && data.mfaToken) {
+          setMfaToken(data.mfaToken);
+          return;
         }
-        if (data?.refreshToken) {
-          localStorage.setItem('refreshToken', data.refreshToken);
-        }
-
-        // (19/09/2026, sửa theo yêu cầu) — Giảng viên đăng nhập giờ cũng về trang chủ như Học
-        // viên, KHÔNG còn tự động nhảy thẳng vào trang quản lý khóa học nữa (muốn vào thì tự bấm
-        // "Kênh Giảng viên" ở dropdown avatar). Chỉ còn Admin có trang đích riêng vì đó không
-        // phải trang có ý nghĩa với vai trò khác.
-        let targetUrl = '/';
-        if (data?.accessToken) {
-          try {
-            const payload = data.accessToken.split('.')[1];
-            if (payload) {
-              const decoded = JSON.parse(atob(payload));
-              let roleStr = '';
-              if (typeof decoded.role === 'string') roleStr = decoded.role;
-              else if (Array.isArray(decoded.roles)) roleStr = decoded.roles[0] || '';
-              else if (typeof decoded.roles === 'string') roleStr = decoded.roles;
-              else if (Array.isArray(decoded.authorities)) roleStr = decoded.authorities.map((a: Record<string, unknown> | string) => (typeof a === 'string' ? a : (a as {authority?: string}).authority || '')).join(',');
-              else if (typeof decoded.authorities === 'string') roleStr = decoded.authorities;
-
-              if (roleStr.includes('ADMIN')) {
-                targetUrl = '/admin';
-              }
-            }
-          } catch (e) {
-            console.error('Lỗi giải mã token lúc đăng nhập:', e);
-          }
-        }
-
-        // `?next=` (vd link xác nhận trong email mở ở trình duyệt chưa đăng nhập): chỉ nhận đường dẫn
-        // nội bộ bắt đầu bằng 1 dấu `/` — chặn `//evil.com` và `/\evil.com` (open redirect).
-        const next = searchParams.get('next');
-        if (next && /^\/(?![/\\])/.test(next)) targetUrl = next;
-
-        // Cập nhật lại giao diện (reload) và chuyển hướng
-        window.location.href = targetUrl;
+        finishLogin(data);
       },
     });
   };
@@ -103,6 +145,10 @@ export function LoginForm() {
   // khoản bị khóa), không để form trông như "thử lại là được" — ẩn hẳn input/nút đăng nhập,
   // chỉ còn khung đỏ + nút "Thử lại" rõ ràng (user tự bấm khi chắc chắn vấn đề đã được xử lý,
   // thay vì gõ lại email/password vô ích).
+  if (mfaToken) {
+    return <MfaStep mfaToken={mfaToken} onVerified={finishLogin} onCancel={() => setMfaToken(null)} />;
+  }
+
   if (kickReason) {
     return (
       <div className="flex flex-col gap-4">

@@ -36,6 +36,24 @@ export async function handleGoogleSuccess(credentialResponse: GoogleCredentialRe
     }
 
     const data = await res.json();
+
+    // Tài khoản bật xác thực hai bước: chưa có token, chỉ có mã tạm → chuyển sang bước nhập mã 6 số.
+    // Trang đang mở có LoginForm thì nó nhận sự kiện (preventDefault = "tôi lo"); không có thì lưu tạm rồi về /login.
+    if (data.mfaRequired && data.mfaToken) {
+      const handled = !window.dispatchEvent(
+        new CustomEvent('lms:mfa-required', { cancelable: true, detail: { mfaToken: data.mfaToken } }),
+      );
+      if (!handled) {
+        try {
+          sessionStorage.setItem('mfaPendingToken', data.mfaToken);
+        } catch {
+          /* Safari riêng tư chặn sessionStorage — người dùng sẽ phải đăng nhập lại */
+        }
+        window.location.href = '/login';
+      }
+      return;
+    }
+
     localStorage.setItem('accessToken', data.accessToken);
     localStorage.setItem('refreshToken', data.refreshToken);
 
