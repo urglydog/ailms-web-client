@@ -14,6 +14,7 @@ export const HINT_TYPES: ReadonlySet<string> = new Set([
   'PHONE_DETECTED',
   'BOOK_DETECTED',
   'SOUND_DETECTED',
+  'GAZE_UNKNOWN',
 ]);
 
 export interface ViolationRowInput {

@@ -3,8 +3,9 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, Video, ShieldAlert, Search, X } from 'lucide-react';
+import { Eye, Video, ShieldAlert, Search, X, Monitor, Smartphone } from 'lucide-react';
 import { useProctoredAttempts } from '@/hooks/useProctoring';
+import type { ProctoringPlatform, ProctoringReviewStatus } from '@/lib/api/proctoring';
 import { Pagination } from '@/components/ui/Pagination';
 
 const ITEMS_PER_PAGE = 10;
@@ -21,6 +22,13 @@ const RISK_BADGE: Record<string, string> = {
   MEDIUM: 'bg-streak-bg text-streak-ink border-warning/40',
 };
 
+const REVIEW_BADGE: Record<ProctoringReviewStatus, string> = {
+  NONE: 'border-line text-ink-muted',
+  ACCEPTED: 'border-danger/30 bg-danger/10 text-danger',
+  FALSE_POSITIVE: 'border-success/30 bg-success/5 text-success',
+  INVALIDATED: 'border-warning/40 bg-streak-bg text-streak-ink',
+};
+
 /** UC-ANTICHEAT (26/09/2026, rút gọn theo phản hồi thật) — 1 bảng phẳng, gộp mọi lượt thi có
  * giám sát của khoá học này (không còn màn "chọn quiz" trung gian). Chỉ highlight thứ đáng chú ý
  * (rủi ro MEDIUM/HIGH) — LOW/chưa có đánh giá thì để trống, không phải chữ giải thích dài dòng. */
@@ -31,6 +39,8 @@ export function CourseProctoringManager({ courseId }: { courseId: number }) {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [riskFilter, setRiskFilter] = useState<'ALL' | 'HIGH' | 'MEDIUM'>('ALL');
+  const [platformFilter, setPlatformFilter] = useState<'ALL' | ProctoringPlatform>('ALL');
+  const [reviewFilter, setReviewFilter] = useState<'ALL' | ProctoringReviewStatus>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
 
   // (28/09/2026) — trước đây liệt kê phẳng toàn bộ lượt thi, không có cách nào tách theo ngày
@@ -43,14 +53,16 @@ export function CourseProctoringManager({ courseId }: { courseId: number }) {
     return attempts.filter((a) => {
       if (search && !(a.quizTitle ?? '').toLowerCase().includes(search.toLowerCase())) return false;
       if (riskFilter !== 'ALL' && a.aiRiskLevel !== riskFilter) return false;
+      if (platformFilter !== 'ALL' && a.clientPlatform !== platformFilter) return false;
+      if (reviewFilter !== 'ALL' && a.reviewStatus !== reviewFilter) return false;
       const submitted = parseDate(a.submittedAt);
       if (from && submitted < from) return false;
       if (to && submitted > to) return false;
       return true;
     });
-  }, [attempts, search, dateFrom, dateTo, riskFilter]);
+  }, [attempts, search, dateFrom, dateTo, riskFilter, platformFilter, reviewFilter]);
 
-  useEffect(() => { setCurrentPage(1); }, [search, dateFrom, dateTo, riskFilter]);
+  useEffect(() => { setCurrentPage(1); }, [search, dateFrom, dateTo, riskFilter, platformFilter, reviewFilter]);
 
   const totalPages = Math.ceil((filteredAttempts?.length || 0) / ITEMS_PER_PAGE);
   const pagedAttempts = filteredAttempts?.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
@@ -101,11 +113,31 @@ export function CourseProctoringManager({ courseId }: { courseId: number }) {
           <option value="HIGH">HIGH</option>
           <option value="MEDIUM">MEDIUM</option>
         </select>
+        <select
+          value={platformFilter}
+          onChange={(e) => setPlatformFilter(e.target.value as 'ALL' | ProctoringPlatform)}
+          className="px-2 py-1.5 text-sm border border-line rounded-card focus:outline-none focus:border-accent bg-surface text-ink"
+        >
+          <option value="ALL">{t('allPlatform')}</option>
+          <option value="WEB">{t('platformWeb')}</option>
+          <option value="MOBILE">{t('platformMobile')}</option>
+        </select>
+        <select
+          value={reviewFilter}
+          onChange={(e) => setReviewFilter(e.target.value as 'ALL' | ProctoringReviewStatus)}
+          className="px-2 py-1.5 text-sm border border-line rounded-card focus:outline-none focus:border-accent bg-surface text-ink"
+        >
+          <option value="ALL">{t('allReview')}</option>
+          <option value="NONE">{t('reviewNONE')}</option>
+          <option value="ACCEPTED">{t('reviewACCEPTED')}</option>
+          <option value="FALSE_POSITIVE">{t('reviewFALSE_POSITIVE')}</option>
+          <option value="INVALIDATED">{t('reviewINVALIDATED')}</option>
+        </select>
       </div>
       {/* (26/09/2026, sửa lỗi) — bảng nhiều cột không cuộn ngang được trên điện thoại/tablet
           hẹp, các cột bị bóp cực nhỏ. */}
       <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-left text-sm">
+      <table className="w-full min-w-[820px] text-left text-sm">
         <thead className="bg-surface-raised text-xs uppercase text-ink-muted border-b border-line">
           <tr>
             <th className="px-4 py-3">{t('colLearner')}</th>
@@ -113,6 +145,8 @@ export function CourseProctoringManager({ courseId }: { courseId: number }) {
             <th className="px-4 py-3">{t('colSubmitted')}</th>
             <th className="px-4 py-3 text-center" title={t('colViolationsTitle')}>{t('colViolationsAbbr')}</th>
             <th className="px-4 py-3 text-center" title={t('colRiskTitle')}>{t('colRisk')}</th>
+            <th className="px-4 py-3 text-center" title={t('colPlatform')}>{t('colPlatform')}</th>
+            <th className="px-4 py-3 text-center">{t('colReview')}</th>
             <th className="px-4 py-3 text-center" title={t('colVideoTitle')}>
               <Video className="w-3.5 h-3.5 inline" />
             </th>
@@ -121,11 +155,11 @@ export function CourseProctoringManager({ courseId }: { courseId: number }) {
         </thead>
         <tbody className="divide-y divide-line">
           {isLoading ? (
-            <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-muted">{t('loading')}</td></tr>
+            <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-muted">{t('loading')}</td></tr>
           ) : !attempts || attempts.length === 0 ? (
-            <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-muted">{t('empty')}</td></tr>
+            <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-muted">{t('empty')}</td></tr>
           ) : !pagedAttempts || pagedAttempts.length === 0 ? (
-            <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-muted">{t('noMatch')}</td></tr>
+            <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-muted">{t('noMatch')}</td></tr>
           ) : (
             pagedAttempts.map((a) => (
               <tr key={a.attemptId} className="hover:bg-surface-raised transition-colors">
@@ -146,6 +180,16 @@ export function CourseProctoringManager({ courseId }: { courseId: number }) {
                   ) : (
                     <span className="text-ink-faint">—</span>
                   )}
+                </td>
+                <td className="px-4 py-3 text-center" title={a.clientPlatform === 'MOBILE' ? t('platformMobile') : t('platformWeb')}>
+                  {a.clientPlatform === 'MOBILE'
+                    ? <Smartphone className="w-4 h-4 inline text-ink-muted" />
+                    : <Monitor className="w-4 h-4 inline text-ink-muted" />}
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <span className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${REVIEW_BADGE[a.reviewStatus] ?? REVIEW_BADGE.NONE}`}>
+                    {t(`review${a.reviewStatus ?? 'NONE'}`)}
+                  </span>
                 </td>
                 <td className="px-4 py-3 text-center">
                   <Video className={`w-4 h-4 inline ${a.hasRecording ? 'text-accent' : 'text-ink-faint'}`} />

@@ -1036,6 +1036,16 @@ export default function AntiCheatExamPage() {
     startQuiz(Number(quizId), {
       onSuccess: (data) => {
         startExamLockRef.current = false;
+        // Máy chủ là nguồn quyết định bài thi có giám sát hay không (không tin tham số ?proctored= trên địa chỉ trang, người dùng sửa được).
+        // Nếu địa chỉ báo không giám sát nhưng bài thi có giám sát: quay lại bước bật camera/micro thay vì vào thi không camera.
+        if (data.isProctored && !isProctored) {
+          toast.info(t('proctoredRequired'));
+          stopAllMedia();
+          let retryUrl = `/exam/${quizId}?proctored=true`;
+          if (returnUrl) retryUrl += `&returnUrl=${returnUrl}`;
+          router.replace(retryUrl);
+          return;
+        }
         serverStartMsRef.current = data.remainingSeconds != null && data.durationMinutes
           ? Date.now() - (data.durationMinutes * 60 - data.remainingSeconds) * 1000
           : null;
