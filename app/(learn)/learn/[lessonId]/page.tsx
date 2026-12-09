@@ -702,7 +702,8 @@ function LearnPageContent() {
         onSeek={handleSeekToTimestamp}
         lessonTitleById={lessonTitleById}
         onClose={() => {
-          if (isDesktop) setSidebarCollapsed(true);
+          // Chỉ đóng phần Gia sư (về lại danh sách bài giảng), KHÔNG thu gọn cả cột bên phải.
+          if (isDesktop) setSidebarTab('content');
           else setMainTab('lessons');
         }}
       />
