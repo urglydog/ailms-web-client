@@ -6473,11 +6473,16 @@
       "s3Title": "3. Lưu trữ phiên đăng nhập",
       "s3p1": "Hệ thống <b>không sử dụng cookie theo dõi</b>. Phiên đăng nhập được duy trì bằng mã truy cập (JWT) lưu trong bộ nhớ cục bộ (localStorage) của trình duyệt — chi tiết tại <link>Chính sách Cookie</link>.",
       "s4Title": "4. Chia sẻ dữ liệu với bên thứ ba",
-      "s4p1": "LinguaLearn không bán hoặc chia sẻ dữ liệu cá nhân cho bên thứ ba ngoài mục đích xử lý thanh toán (cổng thanh toán PayOS) và xác thực đăng nhập (Google OAuth, nếu bạn chọn sử dụng).",
+      "s4p1": "LinguaLearn không bán dữ liệu cá nhân của bạn. Để cung cấp dịch vụ, chúng tôi chỉ chia sẻ dữ liệu với các đơn vị xử lý dưới đây, ở mức cần thiết cho đúng mục đích nêu kèm theo.",
       "s5Title": "5. Yêu cầu xóa dữ liệu",
       "s5p1": "Hiện tại việc xóa tài khoản chỉ được Quản trị viên thực hiện. Nếu bạn muốn yêu cầu xóa tài khoản và dữ liệu liên quan, vui lòng liên hệ qua email hỗ trợ ở cuối trang.",
       "s6Title": "6. Thay đổi chính sách",
-      "s6p1": "Chính sách này có thể được cập nhật khi hệ thống bổ sung tính năng mới liên quan đến dữ liệu người dùng."
+      "s6p1": "Chính sách này có thể được cập nhật khi hệ thống bổ sung tính năng mới liên quan đến dữ liệu người dùng.",
+      "s4p2": "Thanh toán: cổng thanh toán PayOS xử lý giao dịch của bạn. Đăng nhập: Google (Google OAuth), nếu bạn chọn đăng nhập bằng Google.",
+      "s4p3": "Tính năng AI: nội dung bạn nhập vào Gia sư AI, trợ lý tìm khóa học hoặc trợ lý giảng viên, cùng nội dung bài học khi tạo học liệu, phụ đề, lồng tiếng và lộ trình học, được gửi tới Google (Gemini) để xử lý. Khi làm bài thi có giám sát bằng camera, các khung hình từ camera của bạn cũng được gửi tới Google (Gemini) để nhận biết hành vi bất thường.",
+      "s4p4": "Nhận dạng giọng nói được thực hiện bởi Groq, tạo giọng đọc bởi Microsoft Azure, tìm kiếm theo ngữ nghĩa trên nội dung khóa học bởi Supabase, và buổi học trực tuyến chạy trên LiveKit. Tệp, ảnh và video được lưu trữ trên Backblaze B2.",
+      "s4p5": "Chúng tôi sử dụng các dịch vụ AI qua giao diện lập trình (API) theo gói trả phí, trong đó nhà cung cấp không dùng dữ liệu gửi qua API để huấn luyện mô hình của họ. Kết quả do AI tạo ra có thể chưa chính xác, vì vậy bạn nên đối chiếu với nội dung bài học.",
+      "s4p6": "Để bảo vệ bạn, vui lòng không nhập thông tin cá nhân nhạy cảm (số điện thoại, số thẻ, số tài khoản, giấy tờ tùy thân) vào các khung trò chuyện AI. Hệ thống sẽ tự động che các thông tin này khi nhận diện được trước khi gửi đi xử lý."
     },
     "refund": {
       "title": "Chính sách hoàn tiền",
@@ -6745,7 +6750,7 @@
       "rule1": "Giữ nguyên màn hình bài thi trong suốt thời gian làm bài: không chuyển tab, không mở ứng dụng khác, không thoát chế độ toàn màn hình.",
       "rule2": "Khuôn mặt của bạn phải luôn nằm trong khung camera, ở nơi đủ sáng, và không có người khác xuất hiện trong khung hình.",
       "rule3": "Không chụp, quay hoặc chia sẻ màn hình bài thi; không sao chép hay dán nội dung.",
-      "rule4": "Hệ thống ghi hình camera (và màn hình trên máy tính) trong lúc thi để giảng viên xem lại. Video được tải lên sau khi bạn nộp bài nên cần kết nối mạng ổn định.",
+      "rule4": "Hệ thống ghi hình camera (và màn hình trên máy tính) trong lúc thi để giảng viên xem lại. Các khung hình từ camera được gửi tới Google (Gemini) để AI nhận biết hành vi bất thường. Video được tải lên sau khi bạn nộp bài nên cần kết nối mạng ổn định.",
       "rule5": "Hành vi bất thường mà AI hoặc hệ thống phát hiện sẽ được đánh dấu là vi phạm. Khi số lần vi phạm đạt giới hạn của bài thi, bài làm được tự động nộp và đóng lại.",
       "rule6": "Một số kiểm tra phụ thuộc vào thiết bị và trình duyệt. Kiểm tra nào thiết bị không hỗ trợ sẽ không được áp dụng, nhưng các quy định trên vẫn có hiệu lực.",
       "ackLabel": "Tôi đã đọc và đồng ý tuân thủ các quy định giám sát trên.",
@@ -7002,7 +7007,8 @@
     "placeholder": "Hỏi trợ lý (VD: Doanh thu tháng này?)...",
     "maxLength": "Đã đạt giới hạn {max} ký tự cho 1 tin nhắn.",
     "noReply": "Không có phản hồi.",
-    "connectionError": "Xin lỗi, tôi đang gặp sự cố kết nối tới AI. Vui lòng kiểm tra lại."
+    "connectionError": "Xin lỗi, tôi đang gặp sự cố kết nối tới AI. Vui lòng kiểm tra lại.",
+    "aiNotice": "AI có thể trả lời chưa chính xác. Vui lòng không nhập thông tin cá nhân nhạy cảm."
   },
   "promotionPanel": {
     "submitted": "Đã gửi đăng ký. Quản trị viên sẽ xem xét và báo lại.",
@@ -7083,7 +7089,8 @@
       "subtitle": "Tìm kiếm khóa học bằng ngôn ngữ tự nhiên",
       "welcome": "Xin chào! Tôi là trợ lý AI. Bạn muốn tìm khóa học gì hôm nay?",
       "allLevels": "Mọi cấp độ",
-      "placeholder": "Ví dụ: Khoá học IT cho người mới..."
+      "placeholder": "Ví dụ: Khoá học IT cho người mới...",
+      "aiNotice": "AI có thể trả lời chưa chính xác. Vui lòng không nhập thông tin cá nhân nhạy cảm."
     }
   },
   "shareDialog": {

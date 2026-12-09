@@ -6473,11 +6473,16 @@
       "s3Title": "3. Session storage",
       "s3p1": "The system <b>does not use tracking cookies</b>. The login session is maintained by an access token (JWT) stored in the browser's local storage (localStorage) — details in the <link>Cookie Policy</link>.",
       "s4Title": "4. Sharing data with third parties",
-      "s4p1": "LinguaLearn does not sell or share personal data with third parties except for payment processing (PayOS payment gateway) and sign-in authentication (Google OAuth, if you choose to use it).",
+      "s4p1": "LinguaLearn does not sell your personal data. To provide the service, we share data only with the processors below, and only as far as needed for the purpose stated.",
       "s5Title": "5. Data deletion requests",
       "s5p1": "Currently, account deletion can only be performed by an Administrator. If you want to request deletion of your account and related data, please contact us via the support email at the bottom of the page.",
       "s6Title": "6. Policy changes",
-      "s6p1": "This policy may be updated when the system adds new features that involve user data."
+      "s6p1": "This policy may be updated when the system adds new features that involve user data.",
+      "s4p2": "Payments: the PayOS payment gateway processes your transactions. Sign-in: Google (Google OAuth), if you choose to sign in with Google.",
+      "s4p3": "AI features: what you type into the AI Tutor, the course-finder assistant or the instructor assistant, together with lesson content used to create study materials, subtitles, dubbing and study plans, is sent to Google (Gemini) for processing. During a camera-proctored exam, frames from your camera are also sent to Google (Gemini) to detect unusual behaviour.",
+      "s4p4": "Speech recognition is performed by Groq, voice synthesis by Microsoft Azure, semantic search over course content by Supabase, and live classes run on LiveKit. Files, images and videos are stored on Backblaze B2.",
+      "s4p5": "We use AI services through their programming interface (API) on a paid plan, under which the provider does not use data sent through the API to train its models. AI output can be inaccurate, so please check it against the lesson content.",
+      "s4p6": "For your protection, please do not enter sensitive personal information (phone numbers, card or account numbers, identity documents) in AI chat boxes. The system automatically masks such details, where it can recognise them, before sending anything for processing."
     },
     "refund": {
       "title": "Refund Policy",
@@ -6745,7 +6750,7 @@
       "rule1": "Stay on the exam screen for the whole time: do not switch tabs, open other apps, or exit fullscreen.",
       "rule2": "Keep your face in the camera frame in good light, and make sure no one else appears in the frame.",
       "rule3": "Do not take screenshots, record or share the exam screen, and do not copy or paste content.",
-      "rule4": "The camera (and the screen on a computer) is recorded during the exam for your instructor to review. The video is uploaded after you submit, so please keep a stable network connection.",
+      "rule4": "The camera (and the screen on a computer) is recorded during the exam for your instructor to review. Camera frames are sent to Google (Gemini) so the AI can detect unusual behaviour. The video is uploaded after you submit, so please keep a stable network connection.",
       "rule5": "Unusual behavior detected by AI or the system is marked as a violation. When the number of violations reaches the limit set for this quiz, your attempt is submitted automatically and closed.",
       "rule6": "Some checks depend on your device and browser. A check your device does not support is not applied, but the rules above still apply.",
       "ackLabel": "I have read and agree to follow these proctoring rules.",
@@ -7002,7 +7007,8 @@
     "placeholder": "Ask the assistant (e.g. This month's revenue?)...",
     "maxLength": "You have reached the limit of {max} characters per message.",
     "noReply": "No response.",
-    "connectionError": "Sorry, I am having trouble connecting to the AI. Please check and try again."
+    "connectionError": "Sorry, I am having trouble connecting to the AI. Please check and try again.",
+    "aiNotice": "AI can be inaccurate. Please do not enter sensitive personal information."
   },
   "promotionPanel": {
     "submitted": "Registration sent. An administrator will review it and get back to you.",
@@ -7083,7 +7089,8 @@
       "subtitle": "Search for courses in natural language",
       "welcome": "Hello! I am an AI assistant. What course would you like to find today?",
       "allLevels": "All levels",
-      "placeholder": "e.g. IT courses for beginners..."
+      "placeholder": "e.g. IT courses for beginners...",
+      "aiNotice": "AI can be inaccurate. Please do not enter sensitive personal information."
     }
   },
   "shareDialog": {
