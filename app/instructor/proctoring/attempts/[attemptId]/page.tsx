@@ -3,8 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ShieldAlert, ChevronDown } from 'lucide-react';
-import { useProctoredAttemptDetail } from '@/hooks/useProctoring';
+import { ShieldAlert, ChevronDown, Monitor, Smartphone } from 'lucide-react';
+import { useProctoredAttemptDetail, useDismissViolation } from '@/hooks/useProctoring';
+import { ProctoringReviewPanel } from '@/components/instructor/ProctoringReviewPanel';
 import { ArrowLeftIcon } from '@/components/instructor/SidebarIcons';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { splitSessions } from '@/lib/proctoring/violationSessions';
@@ -18,9 +19,7 @@ const parseDate = (d: string | number[]) => {
 };
 
 
-const VIOLATION_TYPES = new Set(['TAB_SWITCH', 'WINDOW_BLUR', 'FULLSCREEN_EXIT', 'NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY', 'AUDIO_VOICE_DETECTED', 'DEVTOOLS_OPEN', 'COPY_PASTE_BLOCKED', 'SCREENSHOT', 'IDLE_TOO_LONG', 'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED', 'IDENTITY_MISMATCH', 'SPOOF_DETECTED']);
-
-const AI_ANALYZED_TYPES = new Set(['NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY', 'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED', 'IDENTITY_MISMATCH', 'SPOOF_DETECTED']);
+const VIOLATION_TYPES = new Set(['TAB_SWITCH', 'WINDOW_BLUR', 'FULLSCREEN_EXIT', 'NO_FACE', 'MULTIPLE_FACES', 'HEAD_TURNED', 'GAZE_AWAY', 'GAZE_UNKNOWN', 'AUDIO_VOICE_DETECTED', 'DEVTOOLS_OPEN', 'COPY_PASTE_BLOCKED', 'SCREENSHOT', 'IDLE_TOO_LONG', 'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED', 'IDENTITY_MISMATCH', 'SPOOF_DETECTED']);
 
 const RISK_STYLE: Record<string, string> = {
   LOW: 'text-success border-success/30 bg-success/5',
@@ -45,6 +44,7 @@ export default function ProctoringAttemptDetailPage() {
   const router = useRouter();
   const attemptId = Number(params.attemptId);
   const { data: attempt, isLoading } = useProctoredAttemptDetail(attemptId);
+  const dismissViolation = useDismissViolation(attemptId);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
 
@@ -132,12 +132,26 @@ export default function ProctoringAttemptDetailPage() {
           <h1 className="font-display text-xl font-bold text-ink">{attempt.studentName}</h1>
           <p className="text-sm text-ink-muted">{attempt.studentEmail} · {parseDate(attempt.submittedAt).toLocaleString('vi-VN')}</p>
         </div>
-        {attempt.aiRiskLevel && (
-          <span className={`badge border text-sm inline-flex items-center gap-1 ${RISK_STYLE[attempt.aiRiskLevel] || ''}`}>
-            <ShieldAlert className="w-3.5 h-3.5" /> {attempt.aiRiskLevel}
+        <div className="flex items-center gap-2">
+          <span className="badge border border-line text-sm inline-flex items-center gap-1 text-ink-muted">
+            {attempt.clientPlatform === 'MOBILE' ? <Smartphone className="w-3.5 h-3.5" /> : <Monitor className="w-3.5 h-3.5" />}
+            {attempt.clientPlatform === 'MOBILE' ? t('platformMobile') : t('platformWeb')}
           </span>
-        )}
+          {attempt.aiRiskLevel && (
+            <span className={`badge border text-sm inline-flex items-center gap-1 ${RISK_STYLE[attempt.aiRiskLevel] || ''}`}>
+              <ShieldAlert className="w-3.5 h-3.5" /> {attempt.aiRiskLevel}
+            </span>
+          )}
+        </div>
       </div>
+
+      <ProctoringReviewPanel
+        attemptId={attempt.attemptId}
+        reviewStatus={attempt.reviewStatus}
+        reviewNote={attempt.reviewNote}
+        score={attempt.score}
+        originalScore={attempt.originalScore}
+      />
 
       {attempt.aiRiskExplanation && (
         <div className="card p-4 mb-6 border-l-4 border-l-accent">
@@ -178,7 +192,7 @@ export default function ProctoringAttemptDetailPage() {
               const v = row.item;
               const idx = row.index;
               const isExpanded = expandedIdx === idx;
-              const hasAiDetail = AI_ANALYZED_TYPES.has(v.type) && v.detail;
+              const hasAiDetail = !!v.detail;
               const session = sessions[idx] ?? 0;
               const inVideo = session === lastSession;
               const previousRow = rows[rowIdx - 1];
@@ -199,18 +213,29 @@ export default function ProctoringAttemptDetailPage() {
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors ${row.isHint ? 'hover:bg-surface-raised' : 'hover:bg-danger/10'}`}
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
-                      <span className="font-medium text-ink">{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
+                      <span className={`font-medium text-ink ${v.dismissed ? 'line-through opacity-60' : ''}`}>{VIOLATION_TYPES.has(v.type) ? t(`violation.${v.type}`) : v.type}</span>
+                      {v.dismissed && <span className="shrink-0 rounded border border-line bg-surface-raised px-1.5 py-0.5 text-[10px] text-ink-muted">{t('dismissedBadge')}</span>}
                       {row.count > 1 && <span className="font-mono text-ink-muted">{`×${row.count}`}</span>}
                       {row.isHint && <span className="shrink-0 rounded border border-line bg-surface-raised px-1.5 py-0.5 text-[10px] text-ink-muted">{t('hintBadge')}</span>}
                     </span>
                     <span className="flex items-center gap-1.5 shrink-0">
                       {attempt.videoUrl && inVideo && <span className="text-accent font-mono">{timeLabel}</span>}
-                      {hasAiDetail && <ChevronDown className={`w-3.5 h-3.5 text-ink-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`} />}
+                      <ChevronDown className={`w-3.5 h-3.5 text-ink-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                     </span>
                   </button>
-                  {isExpanded && hasAiDetail && (
-                    <div className="px-3 py-2 text-xs text-ink-muted leading-relaxed bg-surface-raised border-t border-line">
-                      {v.detail}
+                  {isExpanded && (
+                    <div className="px-3 py-2 text-xs text-ink-muted leading-relaxed bg-surface-raised border-t border-line flex flex-col gap-2">
+                      {hasAiDetail && <p>{v.detail}</p>}
+                      <p className="text-[11px] text-ink-faint">{v.source === 'FRAME' ? t('sourceFrame') : t('sourceClient')}</p>
+                      <button
+                        type="button"
+                        disabled={dismissViolation.isPending}
+                        title={t('dismissTitle')}
+                        onClick={() => dismissViolation.mutate({ violationId: v.id, dismissed: !v.dismissed })}
+                        className="self-start rounded-card border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-accent hover:text-accent transition-colors"
+                      >
+                        {v.dismissed ? t('restoreViolation') : t('dismiss')}
+                      </button>
                     </div>
                   )}
                 </div>

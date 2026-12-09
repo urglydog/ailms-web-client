@@ -539,6 +539,8 @@
       "subtitle": "Hỏi về nội dung bài học, không cho đáp án trực tiếp",
       "newChat": "Cuộc trò chuyện mới",
       "newChatAria": "Bắt đầu cuộc trò chuyện mới",
+      "close": "Đóng Gia sư AI",
+      "closeAria": "Đóng khung Gia sư AI",
       "history": "Lịch sử trò chuyện",
       "historyAria": "Xem lịch sử trò chuyện",
       "searchPlaceholder": "Tìm cuộc trò chuyện…",
@@ -2761,7 +2763,17 @@
       "colVideoTitle": "Video bằng chứng",
       "loading": "Đang tải...",
       "empty": "Chưa có lượt thi nào ở các bài thi bật giám sát.",
-      "noMatch": "Không có lượt thi nào khớp bộ lọc."
+      "noMatch": "Không có lượt thi nào khớp bộ lọc.",
+      "colPlatform": "Nền tảng",
+      "colReview": "Duyệt",
+      "allPlatform": "Mọi nền tảng",
+      "platformWeb": "Web",
+      "platformMobile": "Ứng dụng",
+      "allReview": "Mọi trạng thái duyệt",
+      "reviewNONE": "Chưa duyệt",
+      "reviewACCEPTED": "Đã xác nhận vi phạm",
+      "reviewFALSE_POSITIVE": "Không có vi phạm",
+      "reviewINVALIDATED": "Đã hủy kết quả"
     },
     "resources": {
       "fileZip": "Nén",
@@ -2845,6 +2857,7 @@
         "MULTIPLE_FACES": "Nhiều hơn 1 người",
         "HEAD_TURNED": "Quay đầu sang 1 bên",
         "GAZE_AWAY": "Ánh mắt rời màn hình (AI)",
+        "GAZE_UNKNOWN": "Chưa xác định được hướng nhìn (gợi ý)",
         "EYE_GAZE_AWAY": "Ánh mắt rời màn hình (đo mống mắt)",
         "TALKING_DETECTED": "Mấp máy môi kèm giọng nói",
         "LIP_MOVEMENT": "Mấp máy môi không có tiếng",
@@ -2868,7 +2881,41 @@
       "aiVerdict": "Nhận định của AI",
       "noVideo": "Chưa có video",
       "violations": "Vi phạm ({count})",
-      "noViolations": "Không có vi phạm."
+      "noViolations": "Không có vi phạm.",
+      "sourceClient": "Do trình duyệt của học viên gửi lên, hệ thống chưa kiểm chứng được",
+      "sourceFrame": "Do AI phân tích ảnh từ webcam",
+      "dismissedBadge": "Đã bỏ qua",
+      "dismiss": "Báo nhầm",
+      "dismissTitle": "Đánh dấu cảnh báo này là báo nhầm và tính lại số vi phạm",
+      "restoreViolation": "Tính lại",
+      "platformWeb": "Web",
+      "platformMobile": "Ứng dụng",
+      "reviewTitle": "Kết luận của giảng viên",
+      "reviewNONE": "Chưa duyệt",
+      "reviewACCEPTED": "Đã xác nhận vi phạm",
+      "reviewFALSE_POSITIVE": "Không có vi phạm",
+      "reviewINVALIDATED": "Đã hủy kết quả",
+      "actionFalsePositive": "Không vi phạm",
+      "actionFalsePositiveTitle": "Kết luận học viên không vi phạm, giữ nguyên điểm",
+      "actionAccept": "Xác nhận vi phạm",
+      "actionAcceptTitle": "Ghi nhận học viên có hành vi vi phạm, giữ nguyên điểm",
+      "actionOverride": "Sửa điểm",
+      "actionOverrideTitle": "Điều chỉnh điểm của lượt thi này",
+      "actionInvalidate": "Hủy kết quả",
+      "actionInvalidateTitle": "Không ghi nhận lượt thi này, học viên được làm lại",
+      "actionRestore": "Khôi phục điểm",
+      "actionRestoreTitle": "Trả điểm về giá trị máy đã chấm",
+      "noteLabel": "Lý do (học viên sẽ nhận được thông báo kèm lý do này)",
+      "notePlaceholder": "Ví dụ: Trong video có người thứ hai hỗ trợ trả lời.",
+      "scoreLabel": "Điểm mới (từ 0 đến 10)",
+      "submit": "Lưu kết luận",
+      "cancel": "Hủy",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu kết luận. Học viên đã nhận được thông báo.",
+      "saveError": "Chưa lưu được kết luận. Bạn vui lòng thử lại.",
+      "scoreInfo": "Điểm: {score}",
+      "originalScoreInfo": "Điểm máy chấm: {score}",
+      "reviewNote": "Ghi chú: {note}"
     },
     "activity": {
       "justNow": "Vừa xong",
@@ -6426,11 +6473,16 @@
       "s3Title": "3. Lưu trữ phiên đăng nhập",
       "s3p1": "Hệ thống <b>không sử dụng cookie theo dõi</b>. Phiên đăng nhập được duy trì bằng mã truy cập (JWT) lưu trong bộ nhớ cục bộ (localStorage) của trình duyệt — chi tiết tại <link>Chính sách Cookie</link>.",
       "s4Title": "4. Chia sẻ dữ liệu với bên thứ ba",
-      "s4p1": "LinguaLearn không bán hoặc chia sẻ dữ liệu cá nhân cho bên thứ ba ngoài mục đích xử lý thanh toán (cổng thanh toán PayOS) và xác thực đăng nhập (Google OAuth, nếu bạn chọn sử dụng).",
+      "s4p1": "LinguaLearn không bán dữ liệu cá nhân của bạn. Để cung cấp dịch vụ, chúng tôi chỉ chia sẻ dữ liệu với các đơn vị xử lý dưới đây, ở mức cần thiết cho đúng mục đích nêu kèm theo.",
       "s5Title": "5. Yêu cầu xóa dữ liệu",
       "s5p1": "Hiện tại việc xóa tài khoản chỉ được Quản trị viên thực hiện. Nếu bạn muốn yêu cầu xóa tài khoản và dữ liệu liên quan, vui lòng liên hệ qua email hỗ trợ ở cuối trang.",
       "s6Title": "6. Thay đổi chính sách",
-      "s6p1": "Chính sách này có thể được cập nhật khi hệ thống bổ sung tính năng mới liên quan đến dữ liệu người dùng."
+      "s6p1": "Chính sách này có thể được cập nhật khi hệ thống bổ sung tính năng mới liên quan đến dữ liệu người dùng.",
+      "s4p2": "Thanh toán: cổng thanh toán PayOS xử lý giao dịch của bạn. Đăng nhập: Google (Google OAuth), nếu bạn chọn đăng nhập bằng Google.",
+      "s4p3": "Tính năng AI: nội dung bạn nhập vào Gia sư AI, trợ lý tìm khóa học hoặc trợ lý giảng viên, cùng nội dung bài học khi tạo học liệu, phụ đề, lồng tiếng và lộ trình học, được gửi tới Google (Gemini) để xử lý. Khi làm bài thi có giám sát bằng camera, các khung hình từ camera của bạn cũng được gửi tới Google (Gemini) để nhận biết hành vi bất thường.",
+      "s4p4": "Nhận dạng giọng nói được thực hiện bởi Groq, tạo giọng đọc bởi Microsoft Azure, tìm kiếm theo ngữ nghĩa trên nội dung khóa học bởi Supabase, và buổi học trực tuyến chạy trên LiveKit. Tệp, ảnh và video được lưu trữ trên Backblaze B2.",
+      "s4p5": "Chúng tôi sử dụng các dịch vụ AI qua giao diện lập trình (API) theo gói trả phí, trong đó nhà cung cấp không dùng dữ liệu gửi qua API để huấn luyện mô hình của họ. Kết quả do AI tạo ra có thể chưa chính xác, vì vậy bạn nên đối chiếu với nội dung bài học.",
+      "s4p6": "Để bảo vệ bạn, vui lòng không nhập thông tin cá nhân nhạy cảm (số điện thoại, số thẻ, số tài khoản, giấy tờ tùy thân) vào các khung trò chuyện AI. Hệ thống sẽ tự động che các thông tin này khi nhận diện được trước khi gửi đi xử lý."
     },
     "refund": {
       "title": "Chính sách hoàn tiền",
@@ -6648,6 +6700,7 @@
       "screenShareSkipped": "Bạn đã bỏ qua chia sẻ màn hình — bài thi vẫn tiếp tục, nhưng sẽ không có video bằng chứng để xem lại sau này.",
       "permissionDenied": "Bạn phải cấp quyền sử dụng Camera & Micro để làm bài thi này!",
       "startedProctored": "Bắt đầu làm bài. Vui lòng không chuyển tab!",
+      "proctoredRequired": "Bài thi này được giám sát bằng camera. Bạn vui lòng bật camera và micro để bắt đầu làm bài.",
       "started": "Bắt đầu làm bài!",
       "removedToast": "Bài tập này đã được giảng viên gỡ bỏ hoặc cập nhật.",
       "loadQuizError": "Không thể tải bài thi.",
@@ -6697,7 +6750,7 @@
       "rule1": "Giữ nguyên màn hình bài thi trong suốt thời gian làm bài: không chuyển tab, không mở ứng dụng khác, không thoát chế độ toàn màn hình.",
       "rule2": "Khuôn mặt của bạn phải luôn nằm trong khung camera, ở nơi đủ sáng, và không có người khác xuất hiện trong khung hình.",
       "rule3": "Không chụp, quay hoặc chia sẻ màn hình bài thi; không sao chép hay dán nội dung.",
-      "rule4": "Hệ thống ghi hình camera (và màn hình trên máy tính) trong lúc thi để giảng viên xem lại. Video được tải lên sau khi bạn nộp bài nên cần kết nối mạng ổn định.",
+      "rule4": "Hệ thống ghi hình camera (và màn hình trên máy tính) trong lúc thi để giảng viên xem lại. Các khung hình từ camera được gửi tới Google (Gemini) để AI nhận biết hành vi bất thường. Video được tải lên sau khi bạn nộp bài nên cần kết nối mạng ổn định.",
       "rule5": "Hành vi bất thường mà AI hoặc hệ thống phát hiện sẽ được đánh dấu là vi phạm. Khi số lần vi phạm đạt giới hạn của bài thi, bài làm được tự động nộp và đóng lại.",
       "rule6": "Một số kiểm tra phụ thuộc vào thiết bị và trình duyệt. Kiểm tra nào thiết bị không hỗ trợ sẽ không được áp dụng, nhưng các quy định trên vẫn có hiệu lực.",
       "ackLabel": "Tôi đã đọc và đồng ý tuân thủ các quy định giám sát trên.",
@@ -6954,7 +7007,8 @@
     "placeholder": "Hỏi trợ lý (VD: Doanh thu tháng này?)...",
     "maxLength": "Đã đạt giới hạn {max} ký tự cho 1 tin nhắn.",
     "noReply": "Không có phản hồi.",
-    "connectionError": "Xin lỗi, tôi đang gặp sự cố kết nối tới AI. Vui lòng kiểm tra lại."
+    "connectionError": "Xin lỗi, tôi đang gặp sự cố kết nối tới AI. Vui lòng kiểm tra lại.",
+    "aiNotice": "AI có thể trả lời chưa chính xác. Vui lòng không nhập thông tin cá nhân nhạy cảm."
   },
   "promotionPanel": {
     "submitted": "Đã gửi đăng ký. Quản trị viên sẽ xem xét và báo lại.",
@@ -7035,7 +7089,8 @@
       "subtitle": "Tìm kiếm khóa học bằng ngôn ngữ tự nhiên",
       "welcome": "Xin chào! Tôi là trợ lý AI. Bạn muốn tìm khóa học gì hôm nay?",
       "allLevels": "Mọi cấp độ",
-      "placeholder": "Ví dụ: Khoá học IT cho người mới..."
+      "placeholder": "Ví dụ: Khoá học IT cho người mới...",
+      "aiNotice": "AI có thể trả lời chưa chính xác. Vui lòng không nhập thông tin cá nhân nhạy cảm."
     }
   },
   "shareDialog": {
@@ -7053,5 +7108,42 @@
     "nativeTitle": "Chia sẻ qua ứng dụng trên thiết bị",
     "share": "Chia sẻ",
     "via": "Chia sẻ qua {channel}"
+  },
+  "mfa": {
+    "login": {
+      "title": "Xác thực hai bước",
+      "desc": "Tài khoản của bạn đang bật xác thực hai bước. Vui lòng nhập mã 6 số hiện trong ứng dụng xác thực trên điện thoại (Google Authenticator, Authy…). Nếu không còn dùng được điện thoại, bạn có thể nhập một mã khôi phục.",
+      "codeLabel": "Mã xác thực hoặc mã khôi phục",
+      "submit": "Xác nhận",
+      "submitting": "Đang xác nhận...",
+      "back": "Quay lại đăng nhập",
+      "generic": "Chưa xác nhận được mã. Vui lòng thử lại."
+    },
+    "card": {
+      "title": "Xác thực hai bước",
+      "desc": "Thêm một lớp bảo vệ cho tài khoản của bạn: ngoài mật khẩu, bạn cần nhập mã 6 số từ ứng dụng xác thực trên điện thoại mỗi lần đăng nhập.",
+      "on": "Đang bật",
+      "off": "Chưa bật",
+      "recoveryLeft": "Còn {count} mã khôi phục chưa dùng.",
+      "enable": "Bật xác thực hai bước",
+      "step1": "Quét mã QR bằng ứng dụng xác thực. Nếu không quét được, bạn có thể nhập khóa này theo cách thủ công:",
+      "step2": "Nhập mã 6 số đang hiện trong ứng dụng để hoàn tất:",
+      "codeLabel": "Mã 6 số",
+      "confirm": "Xác nhận và bật",
+      "cancel": "Hủy",
+      "recoveryTitle": "Lưu các mã khôi phục",
+      "recoveryDesc": "Mỗi mã dùng được một lần khi bạn không còn dùng được điện thoại. Các mã này chỉ hiển thị một lần duy nhất, vì vậy bạn hãy lưu ở nơi an toàn.",
+      "recoveryDone": "Tôi đã lưu các mã",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép các mã khôi phục.",
+      "disableTitle": "Tắt xác thực hai bước",
+      "disableDesc": "Để tắt, vui lòng nhập mã 6 số hiện tại hoặc một mã khôi phục.",
+      "disableCodeLabel": "Mã xác thực hoặc mã khôi phục",
+      "disable": "Tắt xác thực hai bước",
+      "enabledToast": "Đã bật xác thực hai bước cho tài khoản của bạn.",
+      "disabledToast": "Đã tắt xác thực hai bước cho tài khoản của bạn.",
+      "error": "Chưa thực hiện được thao tác. Vui lòng thử lại.",
+      "mobileNote": "Lưu ý: ứng dụng di động hiện chưa hỗ trợ đăng nhập khi đã bật xác thực hai bước. Khi cần, bạn hãy đăng nhập trên trình duyệt web."
+    }
   }
 }

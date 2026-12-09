@@ -154,6 +154,9 @@ interface TutorEmbeddedProps {
   /** UC30 mở rộng (13/09/2026) — tên các bài trong khóa, CHỈ để hiện kèm trong nút mốc thời gian
    * khi trích dẫn thuộc bài khác (vd "▶ 01:30 · Bài 1") — xem `MarkdownRenderer`. */
   lessonTitleById?: Record<number, string>;
+  /** Nút ✕ ở đầu khung gia sư — trang cha quyết định "đóng" nghĩa là gì (desktop: thu gọn thanh bên,
+   * mobile: quay về tab Bài giảng). Không truyền thì không hiện nút. */
+  onClose?: () => void;
 }
 
 /**
@@ -171,7 +174,7 @@ interface TutorEmbeddedProps {
  * (`courseId`), không còn tách riêng theo từng bài (`lessonId` chỉ còn là "bài đang mở", truyền
  * làm ngữ cảnh MẶC ĐỊNH cho từng lượt hỏi — xem `useTutorChat`).
  */
-export function TutorEmbedded({ courseId, lessonId, onSeek, lessonTitleById }: TutorEmbeddedProps) {
+export function TutorEmbedded({ courseId, lessonId, onSeek, lessonTitleById, onClose }: TutorEmbeddedProps) {
   const {
     messages, sendQuestion, isSending, isRestoring,
     sessions, activeSessionId, switchSession, startNewChat,
@@ -284,6 +287,17 @@ export function TutorEmbedded({ courseId, lessonId, onSeek, lessonTitleById }: T
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
           </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              title={t('close')}
+              aria-label={t('closeAria')}
+              className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/20"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          )}
         </div>
       </div>
 

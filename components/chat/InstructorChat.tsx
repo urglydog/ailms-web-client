@@ -259,6 +259,7 @@ export function InstructorChat() {
               ↑
             </button>
           </form>
+          <p className="mt-1.5 text-center text-[11px] text-ink-faint">{t('aiNotice')}</p>
         </div>
       </div>
     </>

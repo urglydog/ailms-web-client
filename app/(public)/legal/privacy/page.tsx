@@ -10,7 +10,7 @@ export default function PrivacyPolicyPage() {
   // eslint-disable-next-line react/display-name
   const link = (href: string) => (chunks: React.ReactNode) => <Link href={href}>{chunks}</Link>;
   return (
-    <LegalPageLayout title={t('title')} updatedAt="26/09/2026" intro={<p>{t('intro')}</p>}>
+    <LegalPageLayout title={t('title')} updatedAt="09/12/2026" intro={<p>{t('intro')}</p>}>
       <LegalSection title={t('s1Title')}>
         <p>{t('s1p1')}</p>
         <p>{t('s1p2')}</p>
@@ -27,6 +27,11 @@ export default function PrivacyPolicyPage() {
 
       <LegalSection title={t('s4Title')}>
         <p>{t('s4p1')}</p>
+        <p>{t('s4p2')}</p>
+        <p>{t('s4p3')}</p>
+        <p>{t('s4p4')}</p>
+        <p>{t('s4p5')}</p>
+        <p>{t('s4p6')}</p>
       </LegalSection>
 
       <LegalSection title={t('s5Title')}>

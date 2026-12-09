@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 import { Monitor } from 'lucide-react';
 import { Pagination } from '@/components/ui/Pagination';
+import { TwoFactorCard } from '@/components/account/TwoFactorCard';
 
 const SESSIONS_PER_PAGE = 5;
 
@@ -213,6 +214,9 @@ function ProfilePageContent() {
               {t('logoutAll')}
             </button>
           </div>
+
+          {/* Xác thực hai bước (TOTP) — tự ẩn nếu không phải Giảng viên/Quản trị */}
+          <TwoFactorCard />
 
         </div>
       </div>
