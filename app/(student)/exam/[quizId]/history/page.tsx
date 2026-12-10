@@ -96,7 +96,7 @@ function AttemptHistoryContent() {
                   >
                     {pagedHistory.map((h, idx) => (
                       <option key={h.id} value={h.id}>
-                        {t('optionLabel', { n: attemptNoById.get(h.id) ?? start + idx + 1, score: Number(h.score).toFixed(1), correct: h.correctCount, total: h.totalQuestions })}
+                        {t('optionLabel', { n: attemptNoById.get(h.id) ?? start + idx + 1, score: formatScore(Number(h.score), locale), correct: h.correctCount, total: h.totalQuestions })}
                       </option>
                     ))}
                   </select>

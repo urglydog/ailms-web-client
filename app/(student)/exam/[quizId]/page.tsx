@@ -1,6 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatScore } from '@/lib/format';
 import { Modal } from '@/components/ui/Modal';
 
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
@@ -68,6 +69,7 @@ function estimateHeadPose(landmarks: FaceLandmarks68): { yaw: number; pitch: num
 
 export default function AntiCheatExamPage() {
   const t = useTranslations('exam.page');
+  const locale = useLocale();
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const userId = user?.id;
@@ -1473,8 +1475,8 @@ export default function AntiCheatExamPage() {
                   <p className="text-success-ink text-sm mt-1 font-medium">{t('officialNote')}</p>
                 </div>
                 <div className="text-left sm:text-right bg-surface-raised px-6 py-3 rounded-xl shadow-sm border border-success/30 min-w-[140px]">
-                  <div className="text-3xl font-black text-success">{highestAttempt.correctCount} <span className="text-success text-xl">/ {highestAttempt.totalQuestions}</span></div>
-                  <div className="text-success-ink font-bold mt-1 text-sm">{t('scorePoints', { score: Number(highestAttempt.score).toFixed(2).replace(/\.?0+$/, '') })}</div>
+                  <div className="text-3xl font-black text-success">{formatScore(Number(highestAttempt.score), locale)} <span className="text-success text-xl">/ 10</span></div>
+                  <div className="text-success-ink font-bold mt-1 text-sm">{t('correctOfTotal', { correct: highestAttempt.correctCount, total: highestAttempt.totalQuestions })}</div>
                 </div>
               </div>
             )}
@@ -1517,8 +1519,15 @@ export default function AntiCheatExamPage() {
                             <div className="text-ink-muted text-xs mt-1">{t('submittedOn', { time: formatSubmittedAt(h.submittedAt) })}</div>
                           </td>
                           <td className="px-6 py-4 text-center">
-                            <div className="font-bold text-lg text-ink">{h.correctCount} / {h.totalQuestions} <span className="text-sm font-normal text-ink-muted">{t('questionsUnit')}</span></div>
-                            <div className="text-xs font-semibold text-accent mt-1">{t('scoreShort', { score: Number(h.score).toFixed(2).replace(/\.?0+$/, '') })}</div>
+                            <div className="font-bold text-lg text-ink">{formatScore(Number(h.score), locale)}/10</div>
+                            <div className="text-xs text-ink-muted mt-1">{t('correctOfTotal', { correct: h.correctCount, total: h.totalQuestions })}</div>
+                            {h.originalScore != null && (
+                              <div className="text-xs font-semibold text-streak-ink mt-1">
+                                {h.reviewStatus === 'INVALIDATED'
+                                  ? t('rowCancelled')
+                                  : t('rowAdjusted', { before: formatScore(Number(h.originalScore), locale) })}
+                              </div>
+                            )}
                           </td>
                           <td className="px-6 py-4 text-center">
                             {h.allowReview === false ? (

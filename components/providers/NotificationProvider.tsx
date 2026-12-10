@@ -113,6 +113,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
             queryClient.invalidateQueries({ queryKey: ['messages', 'conversations'] });
           }
 
+          // Giảng viên đổi điểm hoặc hủy kết quả → tải lại điểm ngay, để trang đang mở không còn hiện điểm cũ cạnh thông báo mới.
+          if (data.type === 'PROCTORING_REVIEW') {
+            queryClient.invalidateQueries({ queryKey: ['quizHistory'] });
+            queryClient.invalidateQueries({ queryKey: ['attemptDetail'] });
+          }
+
           // Payload thật từ NotificationService.notify() — NotificationRes đầy đủ.
           setNotifications(prev => [{
             id: data.id ?? Date.now(),

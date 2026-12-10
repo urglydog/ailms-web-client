@@ -15,8 +15,6 @@ interface Props {
   reviewNote: string | null;
   score: number | null;
   machineScore: number | null;
-  singleAttempt: boolean;
-  reviewScore: number | null;
   studentHasCertificate: boolean;
 }
 
@@ -32,11 +30,10 @@ const NEEDS_NOTE: ReadonlySet<ProctoringReviewAction> = new Set(['ACCEPT', 'INVA
 
 /**
  * Thanh kết luận của giảng viên cho 1 lượt thi có giám sát: xác nhận vi phạm (kèm ghi chú và điểm ghi nhận tùy chọn) / hủy kết quả / khôi phục.
- * Bài một lần: điểm nhập kèm thành điểm chính thức. Bài nhiều lần: điểm nhập chỉ để ghi nhận. Cả hai: hủy kết quả đưa lượt đó về 0 điểm,
- * khôi phục trả lại điểm máy chấm. Số lượt làm bài không đổi. Không có nút "không vi phạm": không kết luận gì thì điểm giữ nguyên.
+ * Áp dụng cho mọi bài thi: điểm nhập kèm thành điểm của lượt thi, hủy kết quả đưa lượt đó về 0 điểm, khôi phục trả lại điểm máy chấm. Số lượt làm bài không đổi. Không có nút "không vi phạm": không kết luận gì thì điểm giữ nguyên.
  */
 export function ProctoringReviewPanel({
-  attemptId, reviewStatus, reviewNote, score, machineScore, singleAttempt, reviewScore, studentHasCertificate,
+  attemptId, reviewStatus, reviewNote, score, machineScore, studentHasCertificate,
 }: Props) {
   const t = useTranslations('instructor.proctoringAttempt');
   const locale = useLocale();
@@ -94,15 +91,14 @@ export function ProctoringReviewPanel({
         <div className="text-xs text-ink-muted">
           {adjusted && <span className="mr-3">{t('machineScoreInfo', { score: formatScore(machineScore, locale) })}</span>}
           {score != null && <span className="font-semibold text-ink">{t('scoreInfo', { score: formatScore(score, locale) })}</span>}
-          {reviewScore != null && <span className="ml-3">{t('reviewScoreInfo', { score: formatScore(reviewScore, locale) })}</span>}
         </div>
       </div>
-      <p className="text-xs text-ink-muted mb-3">{t(singleAttempt ? 'effectSingle' : 'effectMulti')}</p>
+      <p className="text-xs text-ink-muted mb-3">{t('effect')}</p>
       {studentHasCertificate && <p className="text-xs text-streak-ink mb-3">{t('certificateWarning')}</p>}
       {reviewNote && <p className="text-xs text-ink-muted mb-3">{t('reviewNote', { note: reviewNote })}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} title={t(singleAttempt ? 'actionAcceptTitleSingle' : 'actionAcceptTitle')} onClick={() => start('ACCEPT')}>
+        <button type="button" className={btn} title={t('actionAcceptTitle')} onClick={() => start('ACCEPT')}>
           <CheckCircle2 className="w-3.5 h-3.5" /> {t('actionAccept')}
         </button>
         {reviewStatus !== 'INVALIDATED' && (
@@ -121,7 +117,7 @@ export function ProctoringReviewPanel({
         <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
           {pending === 'ACCEPT' && (
             <label className="flex flex-col gap-1 text-xs text-ink-muted">
-              {t(singleAttempt ? 'scoreLabelSingle' : 'scoreLabel')}
+              {t('scoreLabel')}
               <input
                 type="text"
                 inputMode="decimal"

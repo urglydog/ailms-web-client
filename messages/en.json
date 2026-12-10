@@ -2896,14 +2896,14 @@
       "reviewFALSE_POSITIVE": "No violation",
       "reviewINVALIDATED": "Result voided",
       "actionAccept": "Confirm violation",
-      "actionAcceptTitle": "Record a violation, with a note and an optional score. The student's score does not change.",
+      "actionAcceptTitle": "Record a violation. If you enter a score, it becomes the new score of this attempt.",
       "actionInvalidate": "Void result",
       "actionInvalidateTitle": "Cancel the result: this attempt counts as 0. The student's number of attempts does not change.",
       "actionRestore": "Restore",
       "actionRestoreTitle": "Remove the previous decision and restore the auto-graded score",
       "noteLabel": "Note (the student will be notified with this note)",
       "notePlaceholder": "For example: a second person helped answer in the video.",
-      "scoreLabel": "Recorded score (0 to 10, optional)",
+      "scoreLabel": "New score for this attempt (0 to 10, leave blank to keep the current score)",
       "submit": "Save decision",
       "cancel": "Cancel",
       "saving": "Saving...",
@@ -2911,13 +2911,9 @@
       "saveError": "We could not save the decision. Please try again.",
       "scoreInfo": "Student's score: {score}/10",
       "reviewNote": "Note: {note}",
-      "reviewScoreInfo": "Instructor's recorded score: {score}/10",
       "machineScoreInfo": "Auto-graded score: {score}/10",
-      "effectSingle": "This exam allows only one attempt. The score you enter, or cancelling the result, will change the student's official score.",
-      "effectMulti": "This exam allows multiple attempts. The score you enter is for your records only. If you cancel the result, this attempt counts as 0 and the student is graded on the remaining attempts.",
       "certificateWarning": "This student has already received a certificate for this course. Changing the score does not revoke it.",
-      "actionAcceptTitleSingle": "Record a violation. If you enter a score, it becomes the student's official score.",
-      "scoreLabelSingle": "Student's new score (0 to 10, leave blank to keep the current score)"
+      "effect": "The score you enter becomes this attempt's score. Cancelling the result makes this attempt count as 0. If the exam allows multiple attempts, the student's highest score is recalculated."
     },
     "activity": {
       "justNow": "Just now",
@@ -6765,7 +6761,6 @@
       "historyShowLess": "Collapse history",
       "officialScore": "Your official score",
       "officialNote": "The system records the highest score among your attempts.",
-      "scorePoints": "{score} points (out of 10)",
       "previousTitle": "Overview of your previous attempts",
       "colAttempt": "Attempt",
       "colStatus": "Status",
@@ -6774,7 +6769,6 @@
       "noAttempts": "You have no attempts for this exam yet.",
       "done": "Done",
       "submittedOn": "Submitted {time}",
-      "questionsUnit": "questions",
       "scoreOnly": "Score only",
       "noReviewTitle": "This exam does not allow reviewing answers",
       "viewDetails": "View details",
@@ -6836,7 +6830,9 @@
       "faceObject": "NOTICE: UNUSUAL OBJECT IN FRAME",
       "submitExam": "Submit exam",
       "unavailableTitle": "The exam is no longer available",
-      "scoreShort": "{score} points"
+      "correctOfTotal": "{correct}/{total} correct",
+      "rowCancelled": "Result cancelled",
+      "rowAdjusted": "Adjusted by your instructor from {before}/10"
     }
   },
   "live": {
