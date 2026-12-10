@@ -48,14 +48,10 @@ export interface ProctoredAttemptDetail {
   reviewStatus: ProctoringReviewStatus;
   reviewNote: string | null;
   reviewedAt: string | number[] | null;
-  /** Điểm chính thức hiện tại (thang 10). */
+  /** Điểm hiện tại của lượt thi (thang 10). */
   score: number | null;
   /** Điểm máy chấm; khác `score` khi giảng viên đã sửa hoặc hủy điểm. */
   machineScore: number | null;
-  /** Bài thi một lần: điểm giảng viên nhập sẽ thành điểm chính thức. */
-  singleAttempt: boolean;
-  /** Bài nhiều lần: điểm giảng viên chỉ ghi nhận; null = chưa ghi nhận. */
-  reviewScore: number | null;
   studentHasCertificate: boolean;
   videoUrl: string | null;
   durationSec: number | null;
@@ -65,7 +61,6 @@ export interface ProctoredAttemptDetail {
 export interface ProctoringReviewResult {
   reviewStatus: ProctoringReviewStatus;
   score: number | null;
-  reviewScore: number | null;
   violationCount: number;
 }
 

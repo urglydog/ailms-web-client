@@ -2896,14 +2896,14 @@
       "reviewFALSE_POSITIVE": "无违规",
       "reviewINVALIDATED": "成绩已作废",
       "actionAccept": "确认违规",
-      "actionAcceptTitle": "记录违规行为，可附备注和分数。学员分数不变。",
+      "actionAcceptTitle": "记录违规行为。如果您输入分数，该分数将成为本次作答的新分数。",
       "actionInvalidate": "作废成绩",
       "actionInvalidateTitle": "取消成绩：本次作答计 0 分。学员的作答次数不变。",
       "actionRestore": "恢复",
       "actionRestoreTitle": "撤销之前的结论并恢复系统评分",
       "noteLabel": "备注（学生会收到附有此备注的通知）",
       "notePlaceholder": "例如：视频中有第二个人协助答题。",
-      "scoreLabel": "记录分数（0 到 10，选填）",
+      "scoreLabel": "本次作答的新分数（0 到 10，留空则不更改分数）",
       "submit": "保存结论",
       "cancel": "取消",
       "saving": "正在保存...",
@@ -2911,13 +2911,9 @@
       "saveError": "暂时无法保存结论，请重试。",
       "scoreInfo": "学员分数：{score}/10",
       "reviewNote": "备注：{note}",
-      "reviewScoreInfo": "教师记录分数：{score}/10",
       "machineScoreInfo": "系统评分：{score}/10",
-      "effectSingle": "本考试只允许作答一次。您输入的分数或取消成绩的操作将更改学员的正式分数。",
-      "effectMulti": "本考试允许多次作答。您输入的分数仅作记录。若取消成绩，本次作答计 0 分，学员按其余作答记录计分。",
       "certificateWarning": "该学员已获得本课程证书。更改分数不会撤销证书。",
-      "actionAcceptTitleSingle": "记录违规行为。如果您输入分数，该分数将成为学员的正式分数。",
-      "scoreLabelSingle": "学员的新分数（0 到 10，留空则不更改分数）"
+      "effect": "您输入的分数将成为本次作答的分数。取消成绩后，本次作答计 0 分。如果考试允许多次作答，学员的最高分将重新计算。"
     },
     "activity": {
       "justNow": "刚刚",
@@ -6765,7 +6761,6 @@
       "historyShowLess": "收起历史记录",
       "officialScore": "您的正式成绩",
       "officialNote": "系统会记录您所有考试中的最高分。",
-      "scorePoints": "{score} 分（十分制）",
       "previousTitle": "您之前作答的概览",
       "colAttempt": "考试次数",
       "colStatus": "状态",
@@ -6774,7 +6769,6 @@
       "noAttempts": "您还没有这场考试的作答记录。",
       "done": "已完成",
       "submittedOn": "已提交 {time}",
-      "questionsUnit": "题",
       "scoreOnly": "仅查看分数",
       "noReviewTitle": "此考试不允许回看答案",
       "viewDetails": "查看详情",
@@ -6836,7 +6830,9 @@
       "faceObject": "注意：画面中有异常物体",
       "submitExam": "提交考试",
       "unavailableTitle": "考试已不可用",
-      "scoreShort": "{score} 分"
+      "correctOfTotal": "答对 {correct}/{total} 题",
+      "rowCancelled": "成绩已取消",
+      "rowAdjusted": "教师已调整（原分数 {before}/10）"
     }
   },
   "live": {

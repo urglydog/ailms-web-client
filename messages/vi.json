@@ -2896,14 +2896,14 @@
       "reviewFALSE_POSITIVE": "Không có vi phạm",
       "reviewINVALIDATED": "Đã hủy kết quả",
       "actionAccept": "Xác nhận vi phạm",
-      "actionAcceptTitle": "Ghi nhận học viên có hành vi vi phạm, kèm ghi chú và điểm (nếu có). Điểm của học viên không thay đổi.",
+      "actionAcceptTitle": "Ghi nhận học viên có hành vi vi phạm. Nếu bạn nhập điểm, đó sẽ là điểm mới của lượt làm bài này.",
       "actionInvalidate": "Hủy kết quả",
       "actionInvalidateTitle": "Hủy kết quả: lượt thi này được tính 0 điểm. Số lượt làm bài của học viên không thay đổi.",
       "actionRestore": "Khôi phục",
       "actionRestoreTitle": "Gỡ kết luận trước đó và trả lại điểm máy chấm",
       "noteLabel": "Ghi chú (học viên sẽ nhận thông báo kèm ghi chú này)",
       "notePlaceholder": "Ví dụ: Trong video có người thứ hai hỗ trợ trả lời.",
-      "scoreLabel": "Điểm ghi nhận (từ 0 đến 10, không bắt buộc)",
+      "scoreLabel": "Điểm mới cho lượt làm bài này (từ 0 đến 10, để trống nếu không đổi điểm)",
       "submit": "Lưu kết luận",
       "cancel": "Hủy",
       "saving": "Đang lưu...",
@@ -2911,13 +2911,9 @@
       "saveError": "Chưa lưu được kết luận. Bạn vui lòng thử lại.",
       "scoreInfo": "Điểm của học viên: {score}/10",
       "reviewNote": "Ghi chú: {note}",
-      "reviewScoreInfo": "Điểm giảng viên ghi nhận: {score}/10",
       "machineScoreInfo": "Điểm máy chấm: {score}/10",
-      "effectSingle": "Bài thi này chỉ cho làm một lần. Điểm bạn nhập hoặc việc hủy kết quả sẽ thay đổi điểm chính thức của học viên.",
-      "effectMulti": "Bài thi này cho làm nhiều lần. Điểm bạn nhập chỉ để ghi nhận. Riêng khi bạn hủy kết quả, lượt này được tính 0 điểm và học viên được tính điểm từ các lượt còn lại.",
       "certificateWarning": "Học viên đã được cấp chứng chỉ của khóa học này. Việc thay đổi điểm không thu hồi chứng chỉ.",
-      "actionAcceptTitleSingle": "Ghi nhận học viên có hành vi vi phạm. Nếu bạn nhập điểm, đó sẽ là điểm chính thức của học viên.",
-      "scoreLabelSingle": "Điểm mới của học viên (từ 0 đến 10, để trống nếu không đổi điểm)"
+      "effect": "Điểm bạn nhập sẽ trở thành điểm của lượt làm bài này. Khi hủy kết quả, lượt này được tính 0 điểm. Nếu bài thi cho làm nhiều lần, điểm cao nhất của học viên được tính lại."
     },
     "activity": {
       "justNow": "Vừa xong",
@@ -6765,7 +6761,6 @@
       "historyShowLess": "Thu gọn lịch sử",
       "officialScore": "Điểm chính thức của bạn",
       "officialNote": "Hệ thống ghi nhận điểm cao nhất trong số các lần thi của bạn.",
-      "scorePoints": "{score} điểm (Hệ 10)",
       "previousTitle": "Tổng quan các lần làm bài trước của bạn",
       "colAttempt": "Lần thi",
       "colStatus": "Trạng thái",
@@ -6774,7 +6769,6 @@
       "noAttempts": "Bạn chưa có lượt làm bài nào cho bài thi này.",
       "done": "Đã xong",
       "submittedOn": "Đã nộp {time}",
-      "questionsUnit": "câu",
       "scoreOnly": "Chỉ xem điểm",
       "noReviewTitle": "Bài thi không cho phép xem lại đáp án",
       "viewDetails": "Xem chi tiết",
@@ -6836,7 +6830,9 @@
       "faceObject": "LƯU Ý: CÓ VẬT LẠ TRONG KHUNG HÌNH",
       "submitExam": "Nộp bài thi",
       "unavailableTitle": "Bài thi không còn khả dụng",
-      "scoreShort": "{score} điểm"
+      "correctOfTotal": "Đúng {correct}/{total} câu",
+      "rowCancelled": "Kết quả đã bị hủy",
+      "rowAdjusted": "Giảng viên đã điều chỉnh từ {before}/10"
     }
   },
   "live": {

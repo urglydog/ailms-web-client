@@ -2896,14 +2896,14 @@
       "reviewFALSE_POSITIVE": "違反なし",
       "reviewINVALIDATED": "結果を無効化",
       "actionAccept": "違反を確認",
-      "actionAcceptTitle": "違反を記録します（メモと任意の点数）。受講生の得点は変わりません。",
+      "actionAcceptTitle": "違反を記録します。点数を入力すると、それがこの回の新しい得点になります。",
       "actionInvalidate": "結果を無効化",
       "actionInvalidateTitle": "結果を取り消すと、この回は0点になります。受験回数は変わりません。",
       "actionRestore": "取り消し",
       "actionRestoreTitle": "以前の判定を取り消し、自動採点の得点に戻します",
       "noteLabel": "メモ（受講者にこのメモ付きで通知されます）",
       "notePlaceholder": "例：動画に回答を手伝う二人目が映っていた。",
-      "scoreLabel": "記録点（0〜10、任意）",
+      "scoreLabel": "この回の新しい得点（0〜10、変更しない場合は空欄）",
       "submit": "判断を保存",
       "cancel": "キャンセル",
       "saving": "保存中...",
@@ -2911,13 +2911,9 @@
       "saveError": "判断を保存できませんでした。もう一度お試しください。",
       "scoreInfo": "受講生の得点：{score}/10",
       "reviewNote": "メモ：{note}",
-      "reviewScoreInfo": "講師の記録点：{score}/10",
       "machineScoreInfo": "自動採点：{score}/10",
-      "effectSingle": "この試験は受験が1回限りです。入力した点数や結果の取り消しは、受講生の正式な得点を変更します。",
-      "effectMulti": "この試験は複数回受験できます。入力した点数は記録のみです。結果を取り消した場合、この回は0点となり、残りの受験結果で得点が算出されます。",
       "certificateWarning": "この受講生はすでにこのコースの修了証を取得しています。得点を変更しても修了証は取り消されません。",
-      "actionAcceptTitleSingle": "違反を記録します。点数を入力すると、それが受講生の正式な得点になります。",
-      "scoreLabelSingle": "受講生の新しい得点（0〜10、変更しない場合は空欄）"
+      "effect": "入力した点数がこの回の得点になります。結果を取り消すと、この回は0点になります。複数回受験できる試験では、受講生の最高点が再計算されます。"
     },
     "activity": {
       "justNow": "たった今",
@@ -6765,7 +6761,6 @@
       "historyShowLess": "履歴を折りたたむ",
       "officialScore": "あなたの公式スコア",
       "officialNote": "システムは、受験した中で最も高い点数を記録します。",
-      "scorePoints": "{score} 点（10 点満点）",
       "previousTitle": "これまでの受験の概要",
       "colAttempt": "受験回",
       "colStatus": "ステータス",
@@ -6774,7 +6769,6 @@
       "noAttempts": "この試験の受験履歴はまだありません。",
       "done": "完了",
       "submittedOn": "{time} に提出",
-      "questionsUnit": "問",
       "scoreOnly": "点数のみ",
       "noReviewTitle": "この試験では解答の見直しはできません",
       "viewDetails": "詳細を見る",
@@ -6836,7 +6830,9 @@
       "faceObject": "注意：フレーム内に不審な物体があります",
       "submitExam": "試験を提出",
       "unavailableTitle": "試験は利用できなくなりました",
-      "scoreShort": "{score} 点"
+      "correctOfTotal": "{total}問中{correct}問正解",
+      "rowCancelled": "結果は取り消されました",
+      "rowAdjusted": "講師が修正しました（元の得点 {before}/10）"
     }
   },
   "live": {
