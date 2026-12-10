@@ -2896,11 +2896,11 @@
       "reviewFALSE_POSITIVE": "Không có vi phạm",
       "reviewINVALIDATED": "Đã hủy kết quả",
       "actionAccept": "Xác nhận vi phạm",
-      "actionAcceptTitle": "Ghi nhận học viên có hành vi vi phạm, kèm ghi chú và điểm (nếu có). Điểm chính thức của học viên không thay đổi.",
+      "actionAcceptTitle": "Ghi nhận học viên có hành vi vi phạm, kèm ghi chú và điểm (nếu có). Điểm của học viên không thay đổi.",
       "actionInvalidate": "Hủy kết quả",
-      "actionInvalidateTitle": "Ghi nhận lượt thi này là không hợp lệ. Điểm và số lượt làm bài của học viên không thay đổi.",
+      "actionInvalidateTitle": "Hủy kết quả: lượt thi này được tính 0 điểm. Số lượt làm bài của học viên không thay đổi.",
       "actionRestore": "Khôi phục",
-      "actionRestoreTitle": "Gỡ kết luận đã ghi nhận trước đó",
+      "actionRestoreTitle": "Gỡ kết luận trước đó và trả lại điểm máy chấm",
       "noteLabel": "Ghi chú (học viên sẽ nhận thông báo kèm ghi chú này)",
       "notePlaceholder": "Ví dụ: Trong video có người thứ hai hỗ trợ trả lời.",
       "scoreLabel": "Điểm ghi nhận (từ 0 đến 10, không bắt buộc)",
@@ -2909,9 +2909,15 @@
       "saving": "Đang lưu...",
       "saved": "Đã lưu kết luận. Học viên đã nhận được thông báo.",
       "saveError": "Chưa lưu được kết luận. Bạn vui lòng thử lại.",
-      "scoreInfo": "Điểm của học viên: {score}",
+      "scoreInfo": "Điểm của học viên: {score}/10",
       "reviewNote": "Ghi chú: {note}",
-      "reviewScoreInfo": "Điểm giảng viên ghi nhận: {score}"
+      "reviewScoreInfo": "Điểm giảng viên ghi nhận: {score}/10",
+      "machineScoreInfo": "Điểm máy chấm: {score}/10",
+      "effectSingle": "Bài thi này chỉ cho làm một lần. Điểm bạn nhập hoặc việc hủy kết quả sẽ thay đổi điểm chính thức của học viên.",
+      "effectMulti": "Bài thi này cho làm nhiều lần. Điểm bạn nhập chỉ để ghi nhận. Riêng khi bạn hủy kết quả, lượt này được tính 0 điểm và học viên được tính điểm từ các lượt còn lại.",
+      "certificateWarning": "Học viên đã được cấp chứng chỉ của khóa học này. Việc thay đổi điểm không thu hồi chứng chỉ.",
+      "actionAcceptTitleSingle": "Ghi nhận học viên có hành vi vi phạm. Nếu bạn nhập điểm, đó sẽ là điểm chính thức của học viên.",
+      "scoreLabelSingle": "Điểm mới của học viên (từ 0 đến 10, để trống nếu không đổi điểm)"
     },
     "activity": {
       "justNow": "Vừa xong",
@@ -6664,7 +6670,12 @@
       "detailError": "Không tải được chi tiết",
       "pickAttempt": "Chọn một lần làm bài để xem chi tiết",
       "matrix": "Ma trận kết quả",
-      "loadingShort": "Đang tải..."
+      "loadingShort": "Đang tải...",
+      "adjustedTitle": "Giảng viên đã điều chỉnh điểm của lượt làm bài này",
+      "adjustedDetail": "Điểm được điều chỉnh từ {before}/10 thành {after}/10.",
+      "cancelledTitle": "Kết quả lượt làm bài này đã bị hủy",
+      "cancelledDetail": "Lượt làm bài này được tính {after}/10. Điểm trước khi hủy là {before}/10.",
+      "teacherNote": "Ghi chú của giảng viên: {note}"
     },
     "page": {
       "defaultTitle": "Bài kiểm tra",
