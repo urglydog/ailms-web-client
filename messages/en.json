@@ -2896,11 +2896,11 @@
       "reviewFALSE_POSITIVE": "No violation",
       "reviewINVALIDATED": "Result voided",
       "actionAccept": "Confirm violation",
-      "actionAcceptTitle": "Record that the student violated the rules, with a note and a score (optional). The student's official score does not change.",
+      "actionAcceptTitle": "Record a violation, with a note and an optional score. The student's score does not change.",
       "actionInvalidate": "Void result",
-      "actionInvalidateTitle": "Record this attempt as invalid. The student's score and number of attempts do not change.",
+      "actionInvalidateTitle": "Cancel the result: this attempt counts as 0. The student's number of attempts does not change.",
       "actionRestore": "Restore",
-      "actionRestoreTitle": "Remove the conclusion recorded earlier",
+      "actionRestoreTitle": "Remove the previous decision and restore the auto-graded score",
       "noteLabel": "Note (the student will be notified with this note)",
       "notePlaceholder": "For example: a second person helped answer in the video.",
       "scoreLabel": "Recorded score (0 to 10, optional)",
@@ -2909,9 +2909,15 @@
       "saving": "Saving...",
       "saved": "Decision saved. The learner has been notified.",
       "saveError": "We could not save the decision. Please try again.",
-      "scoreInfo": "Student's score: {score}",
+      "scoreInfo": "Student's score: {score}/10",
       "reviewNote": "Note: {note}",
-      "reviewScoreInfo": "Score recorded by instructor: {score}"
+      "reviewScoreInfo": "Instructor's recorded score: {score}/10",
+      "machineScoreInfo": "Auto-graded score: {score}/10",
+      "effectSingle": "This exam allows only one attempt. The score you enter, or cancelling the result, will change the student's official score.",
+      "effectMulti": "This exam allows multiple attempts. The score you enter is for your records only. If you cancel the result, this attempt counts as 0 and the student is graded on the remaining attempts.",
+      "certificateWarning": "This student has already received a certificate for this course. Changing the score does not revoke it.",
+      "actionAcceptTitleSingle": "Record a violation. If you enter a score, it becomes the student's official score.",
+      "scoreLabelSingle": "Student's new score (0 to 10, leave blank to keep the current score)"
     },
     "activity": {
       "justNow": "Just now",
@@ -6664,7 +6670,12 @@
       "detailError": "Could not load details",
       "pickAttempt": "Select an attempt to view details",
       "matrix": "Result matrix",
-      "loadingShort": "Loading..."
+      "loadingShort": "Loading...",
+      "adjustedTitle": "Your instructor adjusted the score of this attempt",
+      "adjustedDetail": "The score was changed from {before}/10 to {after}/10.",
+      "cancelledTitle": "The result of this attempt has been cancelled",
+      "cancelledDetail": "This attempt counts as {after}/10. The score before cancellation was {before}/10.",
+      "teacherNote": "Instructor's note: {note}"
     },
     "page": {
       "defaultTitle": "Quiz",

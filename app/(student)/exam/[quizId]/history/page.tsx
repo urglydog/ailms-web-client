@@ -1,10 +1,11 @@
 'use client';
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, useEffect, Suspense } from 'react';
 import { useQuizHistory, useAttemptDetail } from '@/hooks/useQuizzes';
 import { ApiError } from '@/lib/api/client';
+import { formatScore } from '@/lib/format';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { Hash, Calendar, Trophy, CheckCheck, CheckCircle2, XCircle, MinusCircle, type LucideIcon } from 'lucide-react';
 
@@ -12,6 +13,7 @@ const ATTEMPTS_PER_PAGE = 20;
 
 function AttemptHistoryContent() {
   const t = useTranslations('exam.history');
+  const locale = useLocale();
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -70,7 +72,7 @@ function AttemptHistoryContent() {
                   <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {formatDate(currentAttempt.submittedAt)}</span>
                 </Tooltip>
                 <Tooltip label={t('score')}>
-                  <span className="flex items-center gap-1 text-accent font-bold"><Trophy className="w-3.5 h-3.5" /> {Number(currentAttempt.score).toFixed(2).replace(/\.?0+$/, '')}/10</span>
+                  <span className="flex items-center gap-1 text-accent font-bold"><Trophy className="w-3.5 h-3.5" /> {formatScore(Number(currentAttempt.score), locale)}/10</span>
                 </Tooltip>
                 <Tooltip label={t('correctCount')}>
                   <span className="flex items-center gap-1"><CheckCheck className="w-3.5 h-3.5" /> {currentAttempt.correctCount}/{currentAttempt.totalQuestions}</span>
@@ -127,6 +129,20 @@ function AttemptHistoryContent() {
             </button>
           </div>
         </div>
+
+        {/* Chỉ hiện khi giảng viên đã đổi điểm của lượt này (sửa điểm hoặc hủy kết quả). */}
+        {currentAttempt?.originalScore != null && (
+          <div role="status" className="mb-4 rounded-lg border border-warning/40 bg-streak-bg p-3 text-xs text-streak-ink">
+            <p className="font-bold">{t(currentAttempt.reviewStatus === 'INVALIDATED' ? 'cancelledTitle' : 'adjustedTitle')}</p>
+            <p className="mt-1">
+              {t(currentAttempt.reviewStatus === 'INVALIDATED' ? 'cancelledDetail' : 'adjustedDetail', {
+                before: formatScore(Number(currentAttempt.originalScore), locale),
+                after: formatScore(Number(currentAttempt.score), locale),
+              })}
+            </p>
+            {currentAttempt.reviewNote && <p className="mt-1">{t('teacherNote', { note: currentAttempt.reviewNote })}</p>}
+          </div>
+        )}
 
         {historyError ? (
           <div className="bg-danger/5 text-danger p-4 rounded-md text-sm">

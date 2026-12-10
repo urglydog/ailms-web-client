@@ -17,3 +17,8 @@ export function formatFileSize(bytes: number): string {
 export function formatMoney(value: number): string {
   return `${value.toLocaleString('vi-VN')}đ`;
 }
+
+/** Điểm thang 10, luôn 2 chữ số thập phân theo ngôn ngữ đang chọn (vi: 8,50; en: 8.50). Nơi hiển thị tự thêm "/10". */
+export function formatScore(score: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(score);
+}

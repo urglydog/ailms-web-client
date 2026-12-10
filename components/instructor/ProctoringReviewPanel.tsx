@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { CheckCircle2, Gavel, RotateCcw, Ban } from 'lucide-react';
 import { ApiError } from '@/lib/api/client';
+import { formatScore } from '@/lib/format';
 import { useReviewProctoredAttempt } from '@/hooks/useProctoring';
 import type { ProctoringReviewAction, ProctoringReviewStatus } from '@/lib/api/proctoring';
 
@@ -13,7 +14,10 @@ interface Props {
   reviewStatus: ProctoringReviewStatus;
   reviewNote: string | null;
   score: number | null;
+  machineScore: number | null;
+  singleAttempt: boolean;
   reviewScore: number | null;
+  studentHasCertificate: boolean;
 }
 
 const STATUS_STYLE: Record<ProctoringReviewStatus, string> = {
@@ -28,11 +32,15 @@ const NEEDS_NOTE: ReadonlySet<ProctoringReviewAction> = new Set(['ACCEPT', 'INVA
 
 /**
  * Thanh kết luận của giảng viên cho 1 lượt thi có giám sát: xác nhận vi phạm (kèm ghi chú và điểm ghi nhận tùy chọn) / hủy kết quả / khôi phục.
- * Mọi kết luận chỉ là ghi nhận + thông báo cho học viên — KHÔNG đổi điểm hay số lượt làm bài của học viên. Không có nút "không vi phạm":
- * không kết luận gì thì điểm hiện tại giữ nguyên.
+ * Bài một lần: điểm nhập kèm thành điểm chính thức. Bài nhiều lần: điểm nhập chỉ để ghi nhận. Cả hai: hủy kết quả đưa lượt đó về 0 điểm,
+ * khôi phục trả lại điểm máy chấm. Số lượt làm bài không đổi. Không có nút "không vi phạm": không kết luận gì thì điểm giữ nguyên.
  */
-export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, score, reviewScore }: Props) {
+export function ProctoringReviewPanel({
+  attemptId, reviewStatus, reviewNote, score, machineScore, singleAttempt, reviewScore, studentHasCertificate,
+}: Props) {
   const t = useTranslations('instructor.proctoringAttempt');
+  const locale = useLocale();
+  const adjusted = score != null && machineScore != null && score !== machineScore;
   const review = useReviewProctoredAttempt(attemptId);
   const [pending, setPending] = useState<ProctoringReviewAction | null>(null);
   const [note, setNote] = useState('');
@@ -84,14 +92,17 @@ export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, sco
           </span>
         </div>
         <div className="text-xs text-ink-muted">
-          {score != null && <span className="font-semibold text-ink">{t('scoreInfo', { score: score.toFixed(2) })}</span>}
-          {reviewScore != null && <span className="ml-3">{t('reviewScoreInfo', { score: reviewScore.toFixed(2) })}</span>}
+          {adjusted && <span className="mr-3">{t('machineScoreInfo', { score: formatScore(machineScore, locale) })}</span>}
+          {score != null && <span className="font-semibold text-ink">{t('scoreInfo', { score: formatScore(score, locale) })}</span>}
+          {reviewScore != null && <span className="ml-3">{t('reviewScoreInfo', { score: formatScore(reviewScore, locale) })}</span>}
         </div>
       </div>
+      <p className="text-xs text-ink-muted mb-3">{t(singleAttempt ? 'effectSingle' : 'effectMulti')}</p>
+      {studentHasCertificate && <p className="text-xs text-streak-ink mb-3">{t('certificateWarning')}</p>}
       {reviewNote && <p className="text-xs text-ink-muted mb-3">{t('reviewNote', { note: reviewNote })}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} title={t('actionAcceptTitle')} onClick={() => start('ACCEPT')}>
+        <button type="button" className={btn} title={t(singleAttempt ? 'actionAcceptTitleSingle' : 'actionAcceptTitle')} onClick={() => start('ACCEPT')}>
           <CheckCircle2 className="w-3.5 h-3.5" /> {t('actionAccept')}
         </button>
         {reviewStatus !== 'INVALIDATED' && (
@@ -110,7 +121,7 @@ export function ProctoringReviewPanel({ attemptId, reviewStatus, reviewNote, sco
         <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
           {pending === 'ACCEPT' && (
             <label className="flex flex-col gap-1 text-xs text-ink-muted">
-              {t('scoreLabel')}
+              {t(singleAttempt ? 'scoreLabelSingle' : 'scoreLabel')}
               <input
                 type="text"
                 inputMode="decimal"
