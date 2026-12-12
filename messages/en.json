@@ -1472,6 +1472,7 @@
       "tabs": {
         "curriculum": "Curriculum",
         "materials": "Materials & quizzes",
+        "dubbing": "Dubbing quality",
         "resources": "Static resources",
         "proctoring": "Exam proctoring",
         "basics": "Basic information",
@@ -3006,6 +3007,41 @@
     },
     "sectionTabs": {
       "unread": "{count} unread"
+    },
+    "dubbingQuality": {
+      "title": "AI dubbing quality",
+      "description": "Every sentence is checked automatically during dubbing, and the ones worth listening to again are marked. A marked sentence is not necessarily wrong.",
+      "empty": "No lesson in this course has been dubbed yet.",
+      "notChecked": "Not checked (dubbed before checks existed)",
+      "flaggedOf": "{flagged}/{total} sentences to review",
+      "allGood": "{total} sentences, none marked",
+      "loadError": "Could not load the data.",
+      "retry": "Try again",
+      "audioLabel": "Dubbed audio of the lesson",
+      "playFrom": "Play from {time}",
+      "source": "Original",
+      "dubbed": "Dubbed",
+      "beforeShorten": "Before shortening",
+      "flags": {
+        "UNTRANSLATED": "Not translated",
+        "NUMBER_MISMATCH": "Number mismatch",
+        "NEGATION_LOST": "Negation lost",
+        "SILENT": "No audio",
+        "CUT_OFF": "Ending cut off",
+        "ASR_UNCERTAIN": "Uncertain transcript",
+        "OVERRUN": "Runs into next line",
+        "MAX_SPEED": "Fast speech"
+      },
+      "hints": {
+        "UNTRANSLATED": "The sentence is still in the original language.",
+        "NUMBER_MISMATCH": "A number in the translation does not match the original.",
+        "NEGATION_LOST": "The original is negative, but the translation may have dropped it.",
+        "SILENT": "This sentence could not be turned into speech.",
+        "CUT_OFF": "The end of the sentence was cut to fit the time.",
+        "ASR_UNCERTAIN": "Speech recognition was unsure and may have misheard.",
+        "OVERRUN": "The sentence takes longer than the original.",
+        "MAX_SPEED": "The sentence is read at the maximum speed to keep up."
+      }
     }
   },
   "coupons": {
@@ -3499,6 +3535,7 @@
         "TUTOR_CHAT": "AI tutor (Q&A)",
         "TUTOR_QUIZ_EXPLAIN": "AI tutor: answer explanations",
         "TUTOR_TITLE": "AI tutor: conversation titles",
+        "TUTOR_MEMORY": "AI tutor: session memory",
         "DISCOVERY_CHAT": "AI course search",
         "INSTRUCTOR_AI": "Instructor AI assistant",
         "PROCTORING_RISK": "Proctoring: risk assessment",
@@ -3523,7 +3560,11 @@
         "tokens": "Total tokens",
         "audio": "Audio transcribed (Groq)",
         "hours": "{hours} h",
-        "audioHint": "Billed per audio hour, not per token"
+        "audioHint": "Billed per audio hour, not per token",
+        "tutorAvg": "Cost per AI tutor answer",
+        "tutorAvgHint": "Average over {n} answers in this period",
+        "searches": "Google searches",
+        "searchesHint": "Billed only beyond the monthly free allowance"
       },
       "daily": {
         "q": "How much does AI cost each day, and which features drive it?",
@@ -4129,6 +4170,14 @@
             "label": "Speech recognition price (Groq)",
             "help": "USD per hour of audio."
           },
+          "AI_PRICE_SEARCH_USD_PER_1K": {
+            "label": "Google Search price",
+            "help": "USD per 1,000 queries, applied only after the monthly free allowance is used up."
+          },
+          "AI_SEARCH_FREE_PER_MONTH": {
+            "label": "Free Google searches per month",
+            "help": "Google includes this many queries each month, shared by all AI features."
+          },
           "USD_VND_RATE": {
             "label": "USD to VND exchange rate",
             "help": "Used to display AI costs in VND."
@@ -4243,6 +4292,8 @@
           "msgsPerDay": "messages/day",
           "turnsPerHour": "times/hour",
           "usdPerMTok": "USD / 1M tokens",
+          "usdPer1kSearch": "USD / 1,000 queries",
+          "searchesPerMonth": "queries / month",
           "usdPerAudioHour": "USD / audio hour",
           "days": "days",
           "hours": "hours",

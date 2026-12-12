@@ -5,12 +5,42 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { toTutorMessage, tutorApi } from '@/lib/api/tutor';
 import { ApiError } from '@/lib/api/client';
-import type { TutorAttachment, TutorMessage } from '@/types/domain';
+import type { TutorAttachment, TutorMessage, TutorSession } from '@/types/domain';
 import { tr } from '@/lib/i18n/translate';
 
 interface ActiveChat {
   sessionId: number | null;
   messages: TutorMessage[];
+}
+
+/** Phiên chat học viên đang mở dở trong từng khóa. Đổi bài là trang `/learn/[lessonId]` được dựng lại từ đầu, nên phải nhớ ngoài
+ * component; nếu không, mỗi lần đổi bài khung chat lại nhảy về phiên khác và trông như mỗi bài có lịch sử riêng. */
+const activeSessionKey = (courseId: number) => `tutor-active-session:${courseId}`;
+
+function readActiveSession(courseId: number): number | null {
+  try {
+    return Number(sessionStorage.getItem(activeSessionKey(courseId))) || null;
+  } catch {
+    return null; // trình duyệt chặn lưu trữ: dùng phiên gần nhất
+  }
+}
+
+function writeActiveSession(courseId: number, sessionId: number | null) {
+  try {
+    if (sessionId === null) sessionStorage.removeItem(activeSessionKey(courseId));
+    else sessionStorage.setItem(activeSessionKey(courseId), String(sessionId));
+  } catch {
+    // không lưu được cũng không sao
+  }
+}
+
+/** Phiên cần mở lại: phiên đang dở nếu còn tồn tại, không thì phiên có tin nhắn GẦN NHẤT (danh sách xếp mục đã ghim lên đầu nên
+ * không được lấy phần tử đầu tiên). */
+export function pickSessionToRestore(sessions: TutorSession[], rememberedId: number | null): TutorSession | undefined {
+  return (
+    sessions.find((s) => s.id === rememberedId) ??
+    [...sessions].sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime())[0]
+  );
 }
 
 /** Đọc 1 `File` thành chuỗi base64 THUẦN (bỏ tiền tố `data:...;base64,`) — Gemini
@@ -68,11 +98,16 @@ export function useTutorChat(courseId: number, currentLessonId: number) {
     queryFn: () => tutorApi.listSessions(courseId),
   });
 
-  // Phục hồi phiên GẦN NHẤT đúng 1 lần khi danh sách phiên vừa tải xong — `chat.sessionId !==
+  // Nhớ phiên đang mở để đổi sang bài khác trong cùng khóa vẫn tiếp tục đúng cuộc trò chuyện này.
+  useEffect(() => {
+    if (chat.sessionId !== null) writeActiveSession(courseId, chat.sessionId);
+  }, [courseId, chat.sessionId]);
+
+  // Phục hồi phiên đang dở (hoặc gần nhất) đúng 1 lần khi danh sách phiên vừa tải xong — `chat.sessionId !==
   // null` là cờ chặn chạy lại (đã phục hồi rồi, hoặc học viên vừa tự chọn/tạo phiên khác).
   useEffect(() => {
     if (!sessionsQuery.data || chat.sessionId !== null) return;
-    const latest = sessionsQuery.data[0];
+    const latest = pickSessionToRestore(sessionsQuery.data, readActiveSession(courseId));
     if (!latest) {
       setIsRestoring(false);
       return;
@@ -169,6 +204,7 @@ export function useTutorChat(courseId: number, currentLessonId: number) {
 
   const removeSession = async (targetSessionId: number) => {
     await tutorApi.deleteSession(courseId, targetSessionId);
+    if (readActiveSession(courseId) === targetSessionId) writeActiveSession(courseId, null);
     // Xoa dung phien DANG MO -> ve trang thai rong, khong con gi de hien; chon phien khac
     // (hoac "cuoc tro chuyen moi") se tu load lai binh thuong qua switchSession/startNewChat.
     setChat((prev) => (prev.sessionId === targetSessionId ? { sessionId: null, messages: [] } : prev));

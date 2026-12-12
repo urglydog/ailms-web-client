@@ -72,6 +72,8 @@ export const SETTING_GROUPS: SettingGroup[] = [
     item('AI_PRICE_OUTPUT_USD_PER_M', 'price', { help: true, unitKey: 'usdPerMTok', min: 0, max: 1000 }),
     item('AI_PRICE_EMBED_USD_PER_M', 'price', { unitKey: 'usdPerMTok', min: 0, max: 1000 }),
     item('AI_PRICE_AUDIO_USD_PER_HOUR', 'price', { help: true, unitKey: 'usdPerAudioHour', min: 0, max: 1000 }),
+    item('AI_PRICE_SEARCH_USD_PER_1K', 'price', { help: true, unitKey: 'usdPer1kSearch', min: 0, max: 1000 }),
+    item('AI_SEARCH_FREE_PER_MONTH', 'number', { help: true, unitKey: 'searchesPerMonth', min: 0, max: 1000000 }),
     item('USD_VND_RATE', 'number', { help: true, unit: 'đ / USD', min: 1000, max: 100000 }),
   ]),
   group('revenue', [

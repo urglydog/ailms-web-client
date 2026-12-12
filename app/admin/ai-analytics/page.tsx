@@ -181,6 +181,16 @@ export default function AiAnalyticsPage() {
               <span className="font-display text-xl font-bold text-ink">{t('stat.hours', { hours: num(overview.totals.audioSeconds / 3600, { maximumFractionDigits: 2 }) })}</span>
               <span className="text-xs text-ink-muted">{t('stat.audioHint')}</span>
             </div>
+            <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface-raised p-4 shadow-sm">
+              <span className="text-xs font-semibold text-ink-muted">{t('stat.tutorAvg')}</span>
+              <span className="font-display text-xl font-bold text-ink">{vnd(Number(overview.tutor.avgCostUsd), rate)}</span>
+              <span className="text-xs text-ink-muted">{t('stat.tutorAvgHint', { n: num(overview.tutor.answers) })}</span>
+            </div>
+            <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface-raised p-4 shadow-sm">
+              <span className="text-xs font-semibold text-ink-muted">{t('stat.searches')}</span>
+              <span className="font-display text-xl font-bold text-ink">{num(overview.totals.searchQueries)}</span>
+              <span className="text-xs text-ink-muted">{t('stat.searchesHint')}</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">

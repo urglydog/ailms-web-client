@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { EDIT_TABS, activeEditTab, editCompletion, editStepDone, editTabHref } from './editNav';
 
 describe('EDIT_TABS', () => {
-  it('có 7 tab: 4 thuộc nội dung và 3 thuộc đăng tải, theo thứ tự', () => {
-    expect(EDIT_TABS.map((t) => t.key)).toEqual(['goals', 'curriculum', 'materials', 'resources', 'proctoring', 'basics', 'pricing', 'promotions']);
-    expect(EDIT_TABS.filter((t) => t.group === 'content')).toHaveLength(4);
+  it('có 9 tab: 1 lập kế hoạch, 5 thuộc nội dung và 3 thuộc đăng tải, theo thứ tự', () => {
+    expect(EDIT_TABS.map((t) => t.key)).toEqual(['goals', 'curriculum', 'materials', 'dubbing', 'resources', 'proctoring', 'basics', 'pricing', 'promotions']);
+    expect(EDIT_TABS.filter((t) => t.group === 'content')).toHaveLength(5);
     expect(EDIT_TABS.filter((t) => t.group === 'publish')).toHaveLength(3);
     expect(EDIT_TABS.filter((t) => t.group === 'plan')).toHaveLength(1);
   });

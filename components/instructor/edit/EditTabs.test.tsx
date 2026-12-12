@@ -4,12 +4,12 @@ import { renderWithIntl } from '@/test/renderWithIntl';
 import { EditTabs } from './EditTabs';
 
 describe('EditTabs', () => {
-  it('có 8 liên kết dẫn tới các trang chỉnh sửa theo mã khóa', () => {
+  it('có 9 liên kết dẫn tới các trang chỉnh sửa theo mã khóa', () => {
     renderWithIntl(<EditTabs courseId={12} pathname="/instructor/courses/12/edit/curriculum" settingsOpen={false} />);
     expect(screen.getByRole('navigation', { name: 'Các mục chỉnh sửa khóa học' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Chương trình giảng dạy' })).toHaveAttribute('href', '/instructor/courses/12/edit/curriculum');
     expect(screen.getByRole('link', { name: 'Khuyến mãi' })).toHaveAttribute('href', '/instructor/courses/12/edit/promotions');
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(screen.getAllByRole('link')).toHaveLength(9);
   });
 
   it('đánh dấu tab đang mở bằng aria-current', () => {

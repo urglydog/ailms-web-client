@@ -3,6 +3,7 @@ export interface AiUsageTotals {
   tokens: number;
   requests: number;
   audioSeconds: number;
+  searchQueries: number;
 }
 
 export interface AiUsageOverview {
@@ -18,6 +19,8 @@ export interface AiUsageOverview {
   partialCoverage: boolean;
   /** So với hóa đơn Google đã nhập (chỉ có khi có hóa đơn nằm trọn trong khoảng đang xem). */
   reconciliation: { billedVnd: number; trackedVnd: number; unexplainedVnd: number; entries: number } | null;
+  /** Gia sư AI trong kỳ đang xem (không theo bộ lọc tính năng). */
+  tutor: { answers: number; costUsd: number; avgCostUsd: number; searchQueries: number };
 }
 
 export interface AiBillingEntry {

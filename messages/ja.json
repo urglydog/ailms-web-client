@@ -1472,6 +1472,7 @@
       "tabs": {
         "curriculum": "カリキュラム",
         "materials": "教材とクイズ",
+        "dubbing": "吹き替え品質",
         "resources": "静的リソース",
         "proctoring": "試験の監督",
         "basics": "基本情報",
@@ -3006,6 +3007,41 @@
     },
     "sectionTabs": {
       "unread": "未読 {count} 件"
+    },
+    "dubbingQuality": {
+      "title": "AI吹き替えの品質",
+      "description": "吹き替え時に全文を自動でチェックし、聞き直した方がよい文に印を付けます。印の付いた文が必ず誤りとは限りません。",
+      "empty": "このコースには吹き替え済みのレッスンがまだありません。",
+      "notChecked": "未チェック(チェック機能の導入前に作成)",
+      "flaggedOf": "{total}文中{flagged}文を要確認",
+      "allGood": "全{total}文、印の付いた文はありません",
+      "loadError": "データを読み込めませんでした。",
+      "retry": "再試行",
+      "audioLabel": "レッスンの吹き替え音声",
+      "playFrom": "{time}から再生",
+      "source": "原文",
+      "dubbed": "吹き替え文",
+      "beforeShorten": "短縮前",
+      "flags": {
+        "UNTRANSLATED": "未翻訳",
+        "NUMBER_MISMATCH": "数字の不一致",
+        "NEGATION_LOST": "否定の欠落",
+        "SILENT": "音声なし",
+        "CUT_OFF": "文末が途切れている",
+        "ASR_UNCERTAIN": "聞き取りが不確実",
+        "OVERRUN": "次の文に重なる",
+        "MAX_SPEED": "早口"
+      },
+      "hints": {
+        "UNTRANSLATED": "文が元の言語のままです。",
+        "NUMBER_MISMATCH": "訳文の数字が原文と一致しません。",
+        "NEGATION_LOST": "原文は否定文ですが、訳文で抜けている可能性があります。",
+        "SILENT": "この文は音声にできませんでした。",
+        "CUT_OFF": "時間に収めるため文末が切られました。",
+        "ASR_UNCERTAIN": "音声認識が不確実で、聞き間違いの可能性があります。",
+        "OVERRUN": "原文の時間より長くかかっています。",
+        "MAX_SPEED": "映像に合わせるため最高速度で読み上げています。"
+      }
     }
   },
   "coupons": {
@@ -3433,6 +3469,7 @@
         "TUTOR_CHAT": "AI チューター（質疑応答）",
         "TUTOR_QUIZ_EXPLAIN": "AI チューター：解答の解説",
         "TUTOR_TITLE": "AI チューター：会話タイトル",
+        "TUTOR_MEMORY": "AI チューター：会話メモ",
         "DISCOVERY_CHAT": "AI コース検索",
         "INSTRUCTOR_AI": "講師向け AI アシスタント",
         "PROCTORING_RISK": "試験監督：リスク評価",
@@ -3457,7 +3494,11 @@
         "tokens": "合計トークン",
         "audio": "認識済み音声（Groq）",
         "hours": "{hours} 時間",
-        "audioHint": "トークンではなく音声時間で課金"
+        "audioHint": "トークンではなく音声時間で課金",
+        "tutorAvg": "AI チューターの回答 1 件あたりのコスト",
+        "tutorAvgHint": "期間内の回答 {n} 件の平均",
+        "searches": "Google 検索回数",
+        "searchesHint": "月間の無料枠を超えた分だけ課金"
       },
       "daily": {
         "q": "1 日あたりの AI コストと、その内訳となる機能は？",
@@ -3872,6 +3913,14 @@
             "label": "音声認識単価(Groq)",
             "help": "音声 1 時間あたりの USD です。"
           },
+          "AI_PRICE_SEARCH_USD_PER_1K": {
+            "label": "Google 検索単価",
+            "help": "1,000 クエリあたりの USD です。月間の無料枠を使い切った後にのみ適用されます。"
+          },
+          "AI_SEARCH_FREE_PER_MONTH": {
+            "label": "Google 検索の月間無料枠",
+            "help": "毎月この回数まで無料で、すべての AI 機能で共有します。"
+          },
           "USD_VND_RATE": {
             "label": "USD から VND への為替レート",
             "help": "AI コストをベトナムドンで表示するために使用します。"
@@ -3986,6 +4035,8 @@
           "msgsPerDay": "件/日",
           "turnsPerHour": "回/時間",
           "usdPerMTok": "USD / 100 万トークン",
+          "usdPer1kSearch": "USD / 1,000 回",
+          "searchesPerMonth": "回 / 月",
           "usdPerAudioHour": "USD / 音声 1 時間",
           "days": "日",
           "hours": "時間",
