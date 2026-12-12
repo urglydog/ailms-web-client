@@ -38,7 +38,7 @@ Xem các bài có lời giảng rồi chọn, lệnh ở bước 3.1 của file 
 Xuất lời giảng, thay các số bằng mã bài đã chọn:
 
 ```bash
-echo 'select c.course_id khoa, l.id bai, replace(l.title, char(9), " ") ten, t.language ngon_ngu, s.seq, s.start_sec bat_dau, s.end_sec ket_thuc, s.text loi from transcript_segments s join transcripts t on t.id=s.transcript_id join lessons l on l.id=t.lesson_id join chapters c on c.id=l.chapter_id where t.is_source=1 and l.id in (2631, 2633, 3462, 3463) order by l.id, s.seq' | docker exec -i lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db --default-character-set=utf8mb4 -B' > $KQ/bai.tsv
+echo 'select c.course_id ma_khoa_hoc, l.id ma_bai_hoc, replace(l.title, char(9), " ") ten_bai_hoc, t.language ngon_ngu_loi_giang, s.seq so_thu_tu_cau, s.start_sec bat_dau_giay, s.end_sec ket_thuc_giay, s.text loi_giang from transcript_segments s join transcripts t on t.id=s.transcript_id join lessons l on l.id=t.lesson_id join chapters c on c.id=l.chapter_id where t.is_source=1 and l.id in (2631, 2633, 3462, 3463) order by l.id, s.seq' | docker exec -i lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db --default-character-set=utf8mb4 -B' > $KQ/bai.tsv
 ```
 
 Soạn câu hỏi vào `$KQ/cau_hoi_tutor.jsonl`, 5 câu mỗi bài, cách soạn ở bước 3.2 của file server. Có thể nhờ Claude soạn nháp, nhưng nhóm phải **duyệt đáp án trước khi chạy**.
@@ -69,11 +69,13 @@ Tổng kết và lập phiếu chấm:
 chay ai-api python -m evals.tong_ket evals/ket_qua/$DOT
 ```
 
+Toàn bộ dữ liệu test nằm ở `bang_du_lieu/`, mở bằng Excel, tên cột tiếng Việt đầy đủ.
+
 `TONG_KET.md` sẽ ghi "Chưa chạy" ở Discovery và học liệu. Đó là đúng, vì hai phần này đo trên server.
 
 ## 4. Chấm
 
-Hai người chấm riêng các phiếu `tutor` và `long_tieng` trong `phieu_cham/`, theo bước 7 của file server.
+Hai người chấm riêng các phiếu `gia_su` và `long_tieng` trong `phieu_cham/`, theo bước 7 của file server.
 
 Chi phí ước tính khoảng 10.000–15.000đ.
 
