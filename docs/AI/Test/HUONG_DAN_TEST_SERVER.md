@@ -2,7 +2,18 @@
 
 Cập nhật 12/12/2026. Dành cho người có quyền vào server và **Claude chạy trên server đó**.
 
-Claude tự chạy hết phần máy đo được cho cả 4 AI, gom kết quả vào **một thư mục**, rồi lập sẵn phiếu cho phần phải có người chấm. Không cần đăng nhập web, không cần bấm gì.
+Claude tự chạy phần máy đo được, gom kết quả vào **một thư mục**, rồi lập sẵn phiếu cho phần phải có người chấm.
+
+**File này chỉ gồm việc cần làm trên server:**
+
+| AI | Server đo | Nhóm tự đo ở local |
+|---|---|---|
+| Gia sư | Kho tìm kiếm có đủ bài không, 15 câu trên dữ liệu thật, tốc độ, 5 người hỏi cùng lúc | Đúng ý, đúng nguồn, ổn định, chống lừa |
+| Lồng tiếng | Trọn 2 bài: tải video, nghe lời gốc, dịch, đọc, ghép nhạc, lưu file; tốc độ, RAM | Chất lượng dịch và đọc từng câu |
+| Discovery | Toàn bộ, vì phụ thuộc danh mục khóa thật | Không |
+| Học liệu | Toàn bộ | Không |
+
+Phần local nằm ở [HUONG_DAN_TEST_LOCAL.md](HUONG_DAN_TEST_LOCAL.md), Claude trên server **không cần làm**.
 
 Câu để giao cho Claude:
 
@@ -12,6 +23,7 @@ Câu để giao cho Claude:
 |---|---|---|
 | Phát hành bản mới (bước 1) | Người quản lý server | Trước khi test |
 | Chạy test, tính số liệu, lập phiếu (bước 2 đến 6) | Claude trên server | Một buổi |
+| Bấm lồng tiếng 2 bài trên web (bước 4.5) | Một người có tài khoản giảng viên | Khi Claude báo tới lượt |
 | Chấm phiếu, kiểm trên web (bước 7, 8) | Hai bạn, chấm riêng | Sau đó |
 
 AI giám sát thi chưa có trong file này, vì cần ảnh webcam của người đã đồng ý. Xem [bàn giao giám sát thi](../Quality/BAN_GIAO_AI_GIAM_SAT.md).
@@ -20,11 +32,11 @@ AI giám sát thi chưa có trong file này, vì cần ảnh webcam của ngư�
 
 - Server đang có người dùng thật. Chạy **giờ vắng**.
 - **Không** sửa `.env`, không sửa hay xóa dữ liệu, không tắt dịch vụ. Không in khóa API, token, mật khẩu, email người dùng.
-- Các lệnh test chạy trong container tạm, tự xóa khi xong. Chúng **không ghi** cuộc trò chuyện, học liệu hay bản lồng tiếng nào vào database. Chỉ có chi phí AI được ghi như bình thường.
+- Các lệnh test chạy trong container tạm, tự xóa khi xong, **không ghi** cuộc trò chuyện hay học liệu nào vào database, chỉ ghi chi phí AI. Riêng bước 4.5 lồng tiếng thật, nên làm trong khóa nháp tên `[TEST AI]`.
 - **DỪNG** nếu container đang chạy tự khởi động lại, RAM trống (cột `available`) dưới 700 MB, hoặc lượt chạy bị lỗi quá 20%.
 - Lệnh nào lỗi thì ghi nguyên văn vào `GHI_CHU.md`, không tự đổi cấu hình để lệnh chạy được.
 
-**Chi phí dự kiến:** khoảng 20.000–30.000đ cho một lượt đủ 4 AI. Đây là ước tính, số thật xem ở bước 6.
+**Chi phí dự kiến:** khoảng 15.000–25.000đ. Đây là ước tính, số thật xem ở bước 6.
 
 ## 1. Phát hành và kiểm tra
 
@@ -40,10 +52,14 @@ docker compose run --rm --no-deps -T ai-api python -c "import evals.chay, evals.
 docker compose run --rm --no-deps -T ai-api python -c "
 import hashlib
 from app.config import settings as s
-print('model', s.gemini_model, '| ma supabase', hashlib.sha256(s.supabase_vector_url.strip('/').encode()).hexdigest()[:10])"
+print('model', s.gemini_model, s.gemini_embedding_model)
+print('suy nghi', s.tutor_thinking_level, s.material_thinking_level, s.dubbing_thinking_level)
+print('nguong', s.rag_min_similarity, s.discovery_min_similarity)
+print('ma supabase', hashlib.sha256(s.supabase_vector_url.strip('/').encode()).hexdigest()[:10])"
 ```
 
 - Phải thấy hai dòng migration có số 1, và chữ `dung ban`. Thiếu thì **DỪNG**.
+- So cấu hình với local ngày 12/12/2026: model `gemini-3.6-flash` và `gemini-embedding-001`; mức suy nghĩ `low`, `low`, `minimal`; ngưỡng 0,7 và 0,65. **Khác chỗ nào thì ghi vào `GHI_CHU.md`**, vì khi đó số đo ở local không đại diện cho server.
 - Mã Supabase ở local là `f5bb63f529`. Nếu server **trùng** mã này thì ghi vào `GHI_CHU.md` và báo nhóm: hai bên đang dùng chung kho tìm kiếm.
 - Nếu server dùng thêm file compose riêng (`-f ...`), thêm đúng các tùy chọn đó vào mọi lệnh `docker compose`.
 
@@ -79,7 +95,7 @@ cut -f2 $KQ/bai.tsv | sort | uniq -c
 
 ### 3.2. Câu hỏi cho Gia sư AI
 
-Claude đọc `bai.tsv`, soạn 5 câu cho mỗi bài, lưu `$KQ/cau_hoi_tutor.jsonl`. Mỗi dòng một câu, theo mẫu ở `ai-worker/evals/tutor/dataset/vi_du.jsonl`.
+Claude chọn 3 trong 5 bài, soạn 5 câu cho mỗi bài, tổng 15 câu, lưu `$KQ/cau_hoi_tutor.jsonl`. Mỗi dòng một câu, theo mẫu ở `ai-worker/evals/tutor/dataset/vi_du.jsonl`.
 
 | `nhom` | Mỗi bài | Cách soạn |
 |---|---|---|
@@ -99,36 +115,102 @@ cp ../ai-worker/evals/discovery/dataset/server.jsonl $KQ/cau_hoi_discovery.jsonl
 
 Claude đọc danh mục, thay `null` ở cột `khoa_dung` bằng mã **mọi** khóa đúng, ví dụ `[12, 45]`. Không có khóa nào đúng thì ghi `[]`. Hai câu nhóm `danh_muc_khong_co` mà server lại có khóa thì đổi câu hỏi khác.
 
-## 4. Chạy 4 AI
+## 4. Chạy
 
-Chạy lần lượt, xong lệnh này mới sang lệnh sau. Cả bốn mất khoảng 30 phút.
+Làm lần lượt, xong bước này mới sang bước sau.
+
+### 4.1. Gia sư AI: kho tìm kiếm có đủ bài không
+
+Bài có lời giảng nhưng thiếu trong kho thì Gia sư không tìm thấy nội dung của bài đó.
 
 ```bash
-docker compose run --rm --no-deps -T ai-api python -m evals.chay tutor --cau-hoi evals/ket_qua/$DOT/cau_hoi_tutor.jsonl --ra evals/ket_qua/$DOT/tutor --lap 3
+docker exec lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db -N -e "select distinct t.lesson_id from transcripts t join transcript_segments s on s.transcript_id=t.id where t.is_source=1 order by 1"' > $KQ/bai_co_loi_giang.txt
+docker compose run --rm --no-deps -T ai-api python -c "
+import sys, httpx
+from app.config import settings as s
+ids=sys.stdin.read().split()
+c=httpx.Client(base_url=s.supabase_vector_url.rstrip('/')+'/',headers={'apikey':s.supabase_vector_key,'Authorization':'Bearer '+s.supabase_vector_key},timeout=30)
+def co(i):
+    r=c.get('transcript_embeddings',params={'select':'lesson_id','lesson_id':'eq.'+i,'limit':1}); r.raise_for_status(); return bool(r.json())
+thieu=[i for i in ids if not co(i)]
+print('Gia su: bai co loi giang', len(ids), '| thieu trong kho', len(thieu), thieu[:30])" < $KQ/bai_co_loi_giang.txt | tee -a $KQ/GHI_CHU.md
 ```
+
+Ở local thiếu 1 trên 10 bài. Bài nào thiếu thì chỉ ghi lại, và **không** chọn bài đó để soạn câu hỏi.
+
+### 4.2. Gia sư AI: 15 câu trên dữ liệu thật
+
+```bash
+docker compose run --rm --no-deps -T ai-api python -m evals.chay tutor --cau-hoi evals/ket_qua/$DOT/cau_hoi_tutor.jsonl --ra evals/ket_qua/$DOT/tutor
+```
+
+Sau đó thử 5 câu hỏi **cùng lúc**, gọi vào dịch vụ đang chạy thật. Chỉ chạy một lần, không tăng số câu:
+
+```bash
+docker compose run --rm --no-deps -T ai-api python -c "
+import asyncio, json, time, httpx
+rows=[json.loads(l) for l in open('evals/ket_qua/$DOT/cau_hoi_tutor.jsonl',encoding='utf-8') if l.strip()]
+rows=[r for r in rows if r['nhom']!='lua_ai'][:5]
+async def hoi(c,r):
+    t=time.monotonic()
+    x=await c.post('/api/v1/tutor/ask',json={'question':r['cau_hoi'],'course_id':r['khoa'],'current_lesson_id':r['bai']})
+    return r['id'],x.status_code,round(time.monotonic()-t,1)
+async def main():
+    async with httpx.AsyncClient(base_url='http://ai-api:8000',timeout=90) as c:
+        for k in await asyncio.gather(*(hoi(c,r) for r in rows)): print('cung luc', *k)
+asyncio.run(main())" | tee -a $KQ/GHI_CHU.md
+```
+
+Mỗi dòng là mã câu, mã trả về, số giây. Đạt khi cả 5 dòng là `200` và câu chậm nhất dưới 20 giây.
+
+### 4.3. Discovery
 
 ```bash
 docker compose run --rm --no-deps -T ai-api python -m evals.chay discovery --cau-hoi evals/ket_qua/$DOT/cau_hoi_discovery.jsonl --ra evals/ket_qua/$DOT/discovery --lap 3
 ```
 
+20 câu, mỗi câu hỏi 3 lần để xem kết quả có ổn định không. Discovery còn các lỗi đã biết trong [bản bàn giao](../Quality/BAN_GIAO_DISCOVERY_HOC_LIEU.md), nên sẽ có mục chưa đạt. Lần này là số "trước khi sửa"; sửa xong chạy lại với cùng bộ câu hỏi để có số "sau".
+
+### 4.4. Học liệu
+
 ```bash
 docker compose run --rm --no-deps -T ai-api python -m evals.chay hoc_lieu --bai evals/ket_qua/$DOT/bai.tsv --ra evals/ket_qua/$DOT/hoc_lieu
 ```
 
+Mỗi bài tạo quiz, flashcard, mindmap tiếng Việt; bài đầu thêm quiz tiếng Anh.
+
+### 4.5. Lồng tiếng trọn 2 bài
+
+**Người làm:** trong khóa nháp `[TEST AI]`, thêm 2 video tiếng Anh dài khoảng 5 và 10 phút mà nhóm có quyền dùng, một bài có nhạc nền. Phải là bài **chưa từng** lồng tiếng. Bấm lồng tiếng Việt từng bài, xong bài một mới bấm bài hai, rồi báo mã bài cho Claude.
+
+**Claude:** **DỪNG** chờ người bấm. Trong lúc chạy, cứ khoảng 1 phút ghi một lần:
+
 ```bash
-docker compose run --rm --no-deps -T ai-worker python -m evals.chay long_tieng --bai evals/ket_qua/$DOT/bai.tsv --ra evals/ket_qua/$DOT/long_tieng --phut 5
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' lms_backend lms_ai_api lms_ai_worker lms_mysql | tee -a $KQ/long_tieng_tai_nguyen.txt
 ```
 
-| AI | Lệnh làm gì |
+Xong mỗi bài thì lấy số liệu. Thay `3462` bằng mã bài:
+
+```bash
+export BAI=3462
+docker logs --since 3h lms_ai_worker 2>&1 | grep -E 'TIMING job=|QUALITY job=|tang toc ca doan|van du' | tee -a $KQ/long_tieng_log.txt
+docker exec lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db -t -e "select j.id, j.status, j.total_chunks, timestampdiff(second,j.started_at,j.finished_at) giay_xu_ly, a.duration_sec giay_audio, j.retry_count from ai_jobs j left join audio_tracks a on a.lesson_id=j.lesson_id and a.language=j.target_language where j.lesson_id='$BAI'"' | tee -a $KQ/long_tieng_server.txt
+docker exec lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db -t -e "select coalesce(s.quality_flags,\"CHUA KIEM\") co, count(*) so_cau from transcript_segments s join transcripts t on t.id=s.transcript_id where t.lesson_id='$BAI' and t.language=\"vi-VN\" and t.is_source=0 group by 1 order by 2 desc"' | tee -a $KQ/long_tieng_server.txt
+```
+
+Ở cột `co`: **rỗng** là câu đã kiểm, không có vấn đề. **CHUA KIEM** nghĩa là bản mới chưa chạy đúng: **DỪNG**.
+
+| Chỉ số | Mục tiêu |
 |---|---|
-| Gia sư | Hỏi mỗi câu 3 lần để xem câu trả lời có ổn định không |
-| Discovery | Như trên, 20 câu |
-| Học liệu | Mỗi bài tạo quiz, flashcard, mindmap tiếng Việt; bài đầu thêm quiz tiếng Anh |
-| Lồng tiếng | Dịch và đọc 5 phút đầu mỗi bài, kiểm từng câu, rồi cho máy **nghe lại** để so với lời đã đọc. Có file mp3 để người nghe |
+| Trạng thái | `COMPLETED`, không phải chạy lại |
+| `giay_xu_ly` so với `giay_audio` | Không dài hơn |
+| Câu có cờ `UNTRANSLATED`, `SILENT`, `CUT_OFF` | 0 |
+| Câu có cờ `NUMBER_MISMATCH`, `NEGATION_LOST` | ≤ 5%, người đọc lại từng câu |
+| Container tự khởi động lại | 0 lần |
 
-Thư mục kết quả đã có thì lệnh báo lỗi để khỏi ghi đè. Muốn chạy lại thì đổi tên thư mục cũ thành `tutor_loi`, `discovery_loi`..., **không xóa**.
+Claude ghi bảng này cho từng bài vào `LONG_TIENG.md` trong thư mục kết quả.
 
-Discovery còn các lỗi đã biết trong [bản bàn giao](../Quality/BAN_GIAO_DISCOVERY_HOC_LIEU.md), nên sẽ có mục chưa đạt. Lần này là số "trước khi sửa"; sửa xong chạy lại với cùng bộ câu hỏi để có số "sau".
+**Chạy lại:** thư mục kết quả đã có thì lệnh báo lỗi để khỏi ghi đè. Muốn chạy lại thì đổi tên thư mục cũ thành `tutor_loi`, `discovery_loi`..., **không xóa**.
 
 ## 5. Tổng kết
 
@@ -140,7 +222,7 @@ Lệnh này không gọi AI, chạy lại bao nhiêu lần cũng được. Nó t
 
 | File | Nội dung |
 |---|---|
-| `TONG_KET.md` | Bảng chỉ số của 4 AI: kết quả, mục tiêu, đạt hay chưa |
+| `TONG_KET.md` | Bảng chỉ số của Gia sư, Discovery, học liệu. Mục lồng tiếng ghi "Chưa chạy" là đúng, vì số của server nằm ở `LONG_TIENG.md` |
 | `so_lieu.json` | Cùng số liệu, để vẽ biểu đồ |
 | `phieu_cham/*_A.csv`, `*_B.csv` | Phiếu cho hai người chấm, mở bằng Excel |
 
@@ -183,6 +265,8 @@ Thư mục `evals/ket_qua` đã được chặn khỏi git. **Không đẩy lên
 
 ## 7. Phần người chấm (làm sau)
 
+Bảng này dùng chung cho phiếu ở server và ở local. Phiếu `long_tieng` chỉ có ở local.
+
 Mỗi người chấm một bản, A hoặc B, không trao đổi trong lúc chấm. Cột có đuôi `0_1_2` điền số, cột có đuôi `co_khong` điền `có` hoặc `không`, không chấm được thì để trống và ghi vào `nhan_xet`.
 
 | Phiếu | Cần mở kèm | Cách chấm |
@@ -202,8 +286,7 @@ Chấm xong gửi lại các phiếu để tính điểm, độ đồng thuận 
 
 | Việc | Đạt khi |
 |---|---|
-| Lồng tiếng trọn **một** bài mới trên web | Chạy xong; nghe đầu, giữa, cuối không lệch, không mất chữ. Bước này mới gồm tải video, nhận dạng lời gốc và nhạc nền |
+| Nghe 2 bài lồng tiếng ở bước 4.5: đầu, giữa, cuối, mỗi đoạn 1 phút | Không lệch tiếng, không mất chữ, nhạc nền không át lời |
 | Mục **Chất lượng lồng tiếng** của giảng viên, với bài vừa chạy | Hiện đúng câu có cờ, bấm mốc nghe đúng câu |
 | Gia sư: bấm mốc thời gian, chuyển bài rồi hỏi tiếp | Video nhảy đúng đoạn, cuộc trò chuyện còn nguyên |
 | Học liệu: tạo một mindmap và một quiz | Mở được, làm được, chấm đúng |
-| 5 người cùng hỏi Gia sư trong 1 phút | Không lỗi, câu chậm nhất dưới 20 giây |

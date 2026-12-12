@@ -47,7 +47,7 @@ ai-worker/evals/
         summary.md               bảng kết quả
 ```
 
-**Test tự động trên server** gom cả 4 AI vào `evals/ket_qua/<ngày>_server/`, theo [hướng dẫn test server](HUONG_DAN_TEST_SERVER.md). Thư mục này có nguyên lời giảng nên đã chặn khỏi git: gửi riêng cho nhóm, chỉ đưa bảng số liệu và phiếu chấm vào repo.
+**Test tự động trên server** gom cả 4 AI vào `evals/ket_qua/<ngày>_server/`, theo [hướng dẫn test server](HUONG_DAN_TEST_SERVER.md). Phần nhóm tự làm theo [hướng dẫn test local](HUONG_DAN_TEST_LOCAL.md), lưu ở `evals/ket_qua/<ngày>_local/`. Thư mục này có nguyên lời giảng nên đã chặn khỏi git: gửi riêng cho nhóm, chỉ đưa bảng số liệu và phiếu chấm vào repo.
 
 ## 3. Mỗi file phải có gì
 
