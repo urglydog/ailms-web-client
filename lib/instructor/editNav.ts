@@ -1,4 +1,4 @@
-export type EditTabKey = 'goals' | 'curriculum' | 'materials' | 'resources' | 'proctoring' | 'basics' | 'pricing' | 'promotions';
+export type EditTabKey = 'goals' | 'curriculum' | 'materials' | 'dubbing' | 'resources' | 'proctoring' | 'basics' | 'pricing' | 'promotions';
 export type EditTabGroup = 'plan' | 'content' | 'publish';
 
 export interface EditTab {
@@ -12,6 +12,7 @@ export const EDIT_TABS: EditTab[] = [
   { key: 'goals', group: 'plan' },
   { key: 'curriculum', group: 'content' },
   { key: 'materials', group: 'content' },
+  { key: 'dubbing', group: 'content' },
   { key: 'resources', group: 'content' },
   { key: 'proctoring', group: 'content' },
   { key: 'basics', group: 'publish' },

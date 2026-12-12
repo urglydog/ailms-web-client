@@ -1472,6 +1472,7 @@
       "tabs": {
         "curriculum": "Chương trình giảng dạy",
         "materials": "Học liệu & Quiz thi cử",
+        "dubbing": "Chất lượng lồng tiếng",
         "resources": "Tài nguyên tĩnh",
         "proctoring": "Giám sát thi",
         "basics": "Thông tin cơ bản",
@@ -3006,6 +3007,41 @@
     },
     "sectionTabs": {
       "unread": "{count} chưa đọc"
+    },
+    "dubbingQuality": {
+      "title": "Chất lượng lồng tiếng AI",
+      "description": "Hệ thống tự kiểm từng câu khi lồng tiếng và đánh dấu những câu nên nghe lại. Câu được đánh dấu chưa chắc đã sai.",
+      "empty": "Khóa học chưa có bài nào được lồng tiếng.",
+      "notChecked": "Chưa kiểm tra (lồng tiếng trước khi có bộ kiểm)",
+      "flaggedOf": "{flagged}/{total} câu nên nghe lại",
+      "allGood": "{total} câu, không có câu nào bị đánh dấu",
+      "loadError": "Không tải được dữ liệu.",
+      "retry": "Thử lại",
+      "audioLabel": "Bản lồng tiếng của bài",
+      "playFrom": "Nghe từ {time}",
+      "source": "Lời gốc",
+      "dubbed": "Lời lồng tiếng",
+      "beforeShorten": "Trước khi rút gọn",
+      "flags": {
+        "UNTRANSLATED": "Chưa dịch",
+        "NUMBER_MISMATCH": "Sai hoặc thiếu số",
+        "NEGATION_LOST": "Mất ý phủ định",
+        "SILENT": "Không có tiếng",
+        "CUT_OFF": "Bị cắt cuối câu",
+        "ASR_UNCERTAIN": "Nghe lời gốc chưa chắc",
+        "OVERRUN": "Đọc lấn sang câu sau",
+        "MAX_SPEED": "Đọc nhanh"
+      },
+      "hints": {
+        "UNTRANSLATED": "Câu còn nguyên tiếng gốc.",
+        "NUMBER_MISMATCH": "Con số trong bản dịch không khớp lời gốc.",
+        "NEGATION_LOST": "Lời gốc có ý phủ định nhưng bản dịch có thể đã bỏ mất.",
+        "SILENT": "Câu này không đọc được thành tiếng.",
+        "CUT_OFF": "Phần cuối câu bị cắt vì không đủ thời gian.",
+        "ASR_UNCERTAIN": "Máy nhận dạng lời gốc không chắc chắn, có thể nghe nhầm.",
+        "OVERRUN": "Câu đọc dài hơn khoảng thời gian của lời gốc.",
+        "MAX_SPEED": "Câu phải đọc ở tốc độ tối đa để kịp hình."
+      }
     }
   },
   "coupons": {
@@ -3499,6 +3535,7 @@
         "TUTOR_CHAT": "Gia sư AI (hỏi đáp)",
         "TUTOR_QUIZ_EXPLAIN": "Gia sư AI: giải thích đáp án",
         "TUTOR_TITLE": "Gia sư AI: đặt tiêu đề hội thoại",
+        "TUTOR_MEMORY": "Gia sư AI: ghi nhớ phiên chat",
         "DISCOVERY_CHAT": "Tìm khóa học bằng AI",
         "INSTRUCTOR_AI": "Trợ lý AI của giảng viên",
         "PROCTORING_RISK": "Giám sát thi: đánh giá rủi ro",
@@ -3523,7 +3560,11 @@
         "tokens": "Tổng token",
         "audio": "Âm thanh đã nhận dạng (Groq)",
         "hours": "{hours} giờ",
-        "audioHint": "Tính theo giờ âm thanh, không theo token"
+        "audioHint": "Tính theo giờ âm thanh, không theo token",
+        "tutorAvg": "Chi phí mỗi câu trả lời của Gia sư AI",
+        "tutorAvgHint": "Trung bình trên {n} câu trả lời trong kỳ",
+        "searches": "Lượt tìm Google",
+        "searchesHint": "Chỉ tính tiền khi vượt số lượt miễn phí trong tháng"
       },
       "daily": {
         "q": "Chi phí AI mỗi ngày là bao nhiêu và đến từ tính năng nào?",
@@ -4129,6 +4170,14 @@
             "label": "Đơn giá nhận dạng giọng nói (Groq)",
             "help": "USD cho mỗi giờ âm thanh."
           },
+          "AI_PRICE_SEARCH_USD_PER_1K": {
+            "label": "Đơn giá tìm kiếm Google",
+            "help": "USD cho mỗi 1.000 truy vấn, chỉ áp dụng sau khi hết lượt miễn phí trong tháng."
+          },
+          "AI_SEARCH_FREE_PER_MONTH": {
+            "label": "Lượt tìm Google miễn phí mỗi tháng",
+            "help": "Google cho sẵn số truy vấn này mỗi tháng, dùng chung cho mọi tính năng AI."
+          },
           "USD_VND_RATE": {
             "label": "Tỷ giá USD sang VND",
             "help": "Dùng để hiển thị chi phí AI bằng đồng."
@@ -4243,6 +4292,8 @@
           "msgsPerDay": "tin/ngày",
           "turnsPerHour": "lượt/giờ",
           "usdPerMTok": "USD / 1 triệu token",
+          "usdPer1kSearch": "USD / 1.000 lượt",
+          "searchesPerMonth": "lượt / tháng",
           "usdPerAudioHour": "USD / giờ âm thanh",
           "days": "ngày",
           "hours": "giờ",

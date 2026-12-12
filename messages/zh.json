@@ -1472,6 +1472,7 @@
       "tabs": {
         "curriculum": "课程大纲",
         "materials": "学习资料与测验",
+        "dubbing": "配音质量",
         "resources": "静态资源",
         "proctoring": "考试监考",
         "basics": "基本信息",
@@ -3006,6 +3007,41 @@
     },
     "sectionTabs": {
       "unread": "{count} 条未读"
+    },
+    "dubbingQuality": {
+      "title": "AI 配音质量",
+      "description": "系统在配音时自动检查每句话,并标出建议重听的句子。被标出的句子不一定有错。",
+      "empty": "本课程还没有已配音的课时。",
+      "notChecked": "未检查(配音时尚无检查功能)",
+      "flaggedOf": "{flagged}/{total} 句建议重听",
+      "allGood": "共 {total} 句,没有被标出的句子",
+      "loadError": "无法加载数据。",
+      "retry": "重试",
+      "audioLabel": "本课时的配音",
+      "playFrom": "从 {time} 播放",
+      "source": "原文",
+      "dubbed": "配音文本",
+      "beforeShorten": "缩短前",
+      "flags": {
+        "UNTRANSLATED": "未翻译",
+        "NUMBER_MISMATCH": "数字不符",
+        "NEGATION_LOST": "丢失否定含义",
+        "SILENT": "没有声音",
+        "CUT_OFF": "句尾被截断",
+        "ASR_UNCERTAIN": "原文识别不确定",
+        "OVERRUN": "超出时间段",
+        "MAX_SPEED": "语速过快"
+      },
+      "hints": {
+        "UNTRANSLATED": "该句仍为原语言。",
+        "NUMBER_MISMATCH": "译文中的数字与原文不一致。",
+        "NEGATION_LOST": "原文是否定句,译文可能漏掉了否定。",
+        "SILENT": "该句无法合成语音。",
+        "CUT_OFF": "因时间不足,句尾被截断。",
+        "ASR_UNCERTAIN": "语音识别不确定,可能听错。",
+        "OVERRUN": "该句朗读时间长于原文。",
+        "MAX_SPEED": "该句以最高语速朗读以跟上画面。"
+      }
     }
   },
   "coupons": {
@@ -3433,6 +3469,7 @@
         "TUTOR_CHAT": "AI 导师（问答）",
         "TUTOR_QUIZ_EXPLAIN": "AI 导师：答案解析",
         "TUTOR_TITLE": "AI 导师：会话标题",
+        "TUTOR_MEMORY": "AI 导师：会话记忆",
         "DISCOVERY_CHAT": "AI 找课",
         "INSTRUCTOR_AI": "讲师 AI 助手",
         "PROCTORING_RISK": "监考：风险评估",
@@ -3457,7 +3494,11 @@
         "tokens": "总 token 数",
         "audio": "已识别音频（Groq）",
         "hours": "{hours} 小时",
-        "audioHint": "按音频时长计费，而非 token"
+        "audioHint": "按音频时长计费，而非 token",
+        "tutorAvg": "AI 导师每次回答的费用",
+        "tutorAvgHint": "本期 {n} 次回答的平均值",
+        "searches": "Google 搜索次数",
+        "searchesHint": "仅超出每月免费额度的部分计费"
       },
       "daily": {
         "q": "每天的 AI 费用是多少，来自哪些功能？",
@@ -3872,6 +3913,14 @@
             "label": "语音识别单价(Groq)",
             "help": "每小时音频的美元价格。"
           },
+          "AI_PRICE_SEARCH_USD_PER_1K": {
+            "label": "Google 搜索单价",
+            "help": "每 1,000 次查询的美元价格，仅在用完每月免费额度后适用。"
+          },
+          "AI_SEARCH_FREE_PER_MONTH": {
+            "label": "每月免费 Google 搜索次数",
+            "help": "Google 每月提供的免费查询次数，由所有 AI 功能共用。"
+          },
           "USD_VND_RATE": {
             "label": "美元兑越南盾汇率",
             "help": "用于以越南盾显示 AI 成本。"
@@ -3986,6 +4035,8 @@
           "msgsPerDay": "条/天",
           "turnsPerHour": "次/小时",
           "usdPerMTok": "美元 / 100 万 token",
+          "usdPer1kSearch": "美元 / 1,000 次",
+          "searchesPerMonth": "次 / 月",
           "usdPerAudioHour": "美元 / 音频小时",
           "days": "天",
           "hours": "小时",
