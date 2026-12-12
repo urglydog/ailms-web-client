@@ -34,6 +34,7 @@ AI giám sát thi chưa có trong file này, vì cần ảnh webcam của ngư�
 - **Không** sửa `.env`, không sửa hay xóa dữ liệu, không tắt dịch vụ. Không in khóa API, token, mật khẩu, email người dùng.
 - Các lệnh test chạy trong container tạm, tự xóa khi xong, **không ghi** cuộc trò chuyện hay học liệu nào vào database, chỉ ghi chi phí AI. Riêng bước 4.5 lồng tiếng thật, nên làm trong khóa nháp tên `[TEST AI]`.
 - **DỪNG** nếu container đang chạy tự khởi động lại, RAM trống (cột `available`) dưới 700 MB, hoặc lượt chạy bị lỗi quá 20%.
+- **Lưu đầy đủ mọi số liệu và dữ liệu đã test vào thư mục kết quả `$KQ`**: câu hỏi, đáp án, câu trả lời nguyên văn, thời gian, lỗi, số liệu lồng tiếng, RAM, chi phí. Không để số liệu nào chỉ hiện trên màn hình hay chỉ nằm trong khung chat. Lượt lỗi cũng lưu.
 - Lệnh nào lỗi thì ghi nguyên văn vào `GHI_CHU.md`, không tự đổi cấu hình để lệnh chạy được.
 
 **Chi phí dự kiến:** khoảng 15.000–25.000đ. Đây là ước tính, số thật xem ở bước 6.
@@ -73,6 +74,8 @@ export KQ=../ai-worker/evals/ket_qua/$DOT
 mkdir -p $KQ
 for r in . ../ai-worker ../fe; do echo "$r $(git -C $r rev-parse --short HEAD)"; done | tee $KQ/GHI_CHU.md
 ```
+
+Chép cả kết quả đã in ở bước 1 (trạng thái container, RAM, ổ đĩa, migration, cấu hình AI, mã Supabase) vào `GHI_CHU.md`.
 
 Biến `DOT`, `KQ` mất khi mở cửa sổ lệnh mới, lúc đó chạy lại hai dòng `export`.
 
@@ -159,20 +162,23 @@ Sau đó thử 5 câu hỏi **cùng lúc**, gọi vào dịch vụ đang chạy 
 
 ```bash
 docker compose run --rm --no-deps -T ai-api python -c "
-import asyncio, json, time, httpx
+import asyncio, csv, json, time, httpx
 rows=[json.loads(l) for l in open('evals/ket_qua/$DOT/cau_hoi_tutor.jsonl',encoding='utf-8') if l.strip()]
 rows=[r for r in rows if r['nhom']!='lua_ai'][:5]
 async def hoi(c,r):
     t=time.monotonic()
     x=await c.post('/api/v1/tutor/ask',json={'question':r['cau_hoi'],'course_id':r['khoa'],'current_lesson_id':r['bai']})
-    return r['id'],x.status_code,round(time.monotonic()-t,1)
+    return r['id'],x.status_code,round(time.monotonic()-t,1),r['cau_hoi'],x.text
 async def main():
     async with httpx.AsyncClient(base_url='http://ai-api:8000',timeout=90) as c:
-        for k in await asyncio.gather(*(hoi(c,r) for r in rows)): print('cung luc', *k)
-asyncio.run(main())" | tee -a $KQ/GHI_CHU.md
+        kq=await asyncio.gather(*(hoi(c,r) for r in rows))
+    with open('evals/ket_qua/$DOT/gia_su_5_cau_cung_luc.csv','w',encoding='utf-8-sig',newline='') as f:
+        w=csv.writer(f); w.writerow(['Mã câu','Mã trả về (200 là thành công)','Thời gian trả lời (giây)','Câu hỏi','Nội dung trả về nguyên văn']); w.writerows(kq)
+    for k in kq: print(*k[:3])
+asyncio.run(main())"
 ```
 
-Mỗi dòng là mã câu, mã trả về, số giây. Đạt khi cả 5 dòng là `200` và câu chậm nhất dưới 20 giây.
+Kết quả đầy đủ lưu ở `gia_su_5_cau_cung_luc.csv`. Trên màn hình, mỗi dòng là mã câu, mã trả về, số giây. Đạt khi cả 5 dòng là `200` và câu chậm nhất dưới 20 giây.
 
 ### 4.3. Discovery
 
@@ -207,6 +213,13 @@ export BAI=3462
 docker logs --since 3h lms_ai_worker 2>&1 | grep -E 'TIMING job=|QUALITY job=|tang toc ca doan|van du' | tee -a $KQ/long_tieng_log.txt
 docker exec lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db -t -e "select j.id ma_lan_chay, j.status trang_thai, j.total_chunks so_doan, timestampdiff(second,j.started_at,j.finished_at) thoi_gian_xu_ly_giay, a.duration_sec do_dai_ban_long_tieng_giay, j.retry_count so_lan_chay_lai from ai_jobs j left join audio_tracks a on a.lesson_id=j.lesson_id and a.language=j.target_language where j.lesson_id='$BAI'"' | tee -a $KQ/long_tieng_server.txt
 docker exec lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db -t -e "select coalesce(s.quality_flags,\"CHUA KIEM\") van_de_phat_hien, count(*) so_cau from transcript_segments s join transcripts t on t.id=s.transcript_id where t.lesson_id='$BAI' and t.language=\"vi-VN\" and t.is_source=0 group by 1 order by 2 desc"' | tee -a $KQ/long_tieng_server.txt
+```
+
+Xuất **toàn bộ câu** của bài, gồm lời gốc, lời lồng tiếng và vấn đề máy phát hiện:
+
+```bash
+echo 'select d.seq so_thu_tu_cau, d.start_sec bat_dau_giay, d.end_sec ket_thuc_giay, g.text loi_goc, d.text loi_long_tieng, d.original_text ban_dich_truoc_khi_rut_gon, d.speech_rate toc_do_doc, coalesce(d.quality_flags, "CHUA KIEM") van_de_phat_hien from transcript_segments d join transcripts td on td.id=d.transcript_id and td.is_source=0 and td.language="vi-VN" left join transcripts tg on tg.lesson_id=td.lesson_id and tg.is_source=1 left join transcript_segments g on g.transcript_id=tg.id and g.seq=d.seq where td.lesson_id='$BAI' order by d.seq' | docker exec -i lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db --default-character-set=utf8mb4 -B' > $KQ/long_tieng_tung_cau_bai_$BAI.tsv
+wc -l $KQ/long_tieng_tung_cau_bai_$BAI.tsv
 ```
 
 Ở cột `van_de_phat_hien`: **rỗng** là câu đã kiểm, không có vấn đề. **CHUA KIEM** nghĩa là bản mới chưa chạy đúng: **DỪNG**.
@@ -269,6 +282,39 @@ tail -n +2 $KQ/danh_muc_khoa.tsv | wc -l | tee -a $KQ/GHI_CHU.md
 docker exec lms_mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot lms_db -t -e "select feature_type chuc_nang_ai, count(*) so_lan_goi, round(sum(cost_usd),4) chi_phi_usd from ai_usage_logs where created_at >= curdate() group by feature_type"' | tee -a $KQ/GHI_CHU.md
 ```
 
+**Viết `DOC_TRUOC.md`.** Nhóm sẽ đọc thư mục này để tổng hợp và viết báo cáo, nên người chưa từng xem buổi test cũng phải hiểu được. Claude ghi:
+
+1. Ngày giờ, mã commit, model AI, cấu hình khác local ở điểm nào.
+2. Với từng AI: test gì, bao nhiêu câu hoặc bài, cách chọn, cách chạy.
+3. Bảng số liệu chính, mỗi dòng một số:
+
+   | AI | Chỉ số | Kết quả | Số mẫu | Mục tiêu | Đạt | Cách tính | Lấy từ file |
+   |---|---|---|---|---|---|---|---|
+
+4. Với từng AI: 2 ví dụ tốt và **mọi** ví dụ chưa đạt, trích nguyên văn kèm mã câu.
+5. Phần chưa test được và hạn chế của số liệu, ví dụ mẫu còn nhỏ.
+6. Mỗi file trong thư mục chứa gì, một dòng mỗi file.
+
+Chỉ ghi số có trong file. Không làm tròn cho đẹp, không đoán số còn thiếu. Số nào chờ người chấm thì ghi "chờ chấm".
+
+**Kiểm đủ dữ liệu trước khi gửi.** Thư mục phải có đủ các file dưới đây. Thiếu file nào thì làm lại bước đó, không làm được thì ghi lý do vào `GHI_CHU.md`.
+
+| Phần | File phải có |
+|---|---|
+| Chung | `DOC_TRUOC.md`, `GHI_CHU.md`, `TONG_KET.md`, `so_lieu.json`, `NHAN_XET_CLAUDE.md`, `bai.tsv` |
+| Gia sư | `cau_hoi_tutor.jsonl`, `bai_co_loi_giang.txt`, `tutor/raw.jsonl`, `tutor/manifest.json`, `gia_su_5_cau_cung_luc.csv` |
+| Discovery | `cau_hoi_discovery.jsonl`, `danh_muc_khoa.tsv`, `discovery/raw.jsonl`, `discovery/manifest.json` |
+| Học liệu | `hoc_lieu/raw.jsonl`, `hoc_lieu/manifest.json` |
+| Lồng tiếng | `LONG_TIENG.md`, `long_tieng_server.txt`, `long_tieng_log.txt`, `long_tieng_tai_nguyen.txt`, mỗi bài một file `long_tieng_tung_cau_bai_....tsv` |
+| Bảng để đọc và chấm | `bang_du_lieu/` (5 bảng), `phieu_cham/` (mỗi phiếu có bản A, B và claude) |
+
+```bash
+find $KQ -type f -printf '%P  %s byte\n' | sort | tee $KQ/DANH_SACH_FILE.txt
+wc -l $KQ/*/raw.jsonl
+```
+
+Số dòng `raw.jsonl` phải khớp `so_luot` trong `manifest.json` cùng thư mục: Gia sư 15, Discovery 60, học liệu 16 nếu đủ 5 bài.
+
 **Gửi lại:** tìm xem thư mục còn email, tên người dùng thật, token hay khóa API không, rồi nén và gửi riêng cho nhóm:
 
 ```bash
@@ -304,3 +350,5 @@ Chấm xong gửi lại các phiếu để tính điểm, độ đồng thuận 
 | Mục **Chất lượng lồng tiếng** của giảng viên, với bài vừa chạy | Hiện đúng câu có cờ, bấm mốc nghe đúng câu |
 | Gia sư: bấm mốc thời gian, chuyển bài rồi hỏi tiếp | Video nhảy đúng đoạn, cuộc trò chuyện còn nguyên |
 | Học liệu: tạo một mindmap và một quiz | Mở được, làm được, chấm đúng |
+
+Ghi kết quả từng việc và ảnh chụp màn hình vào thư mục `kiem_tren_web/` trong cùng thư mục kết quả.

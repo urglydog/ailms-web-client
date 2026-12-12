@@ -73,6 +73,8 @@ Toàn bộ dữ liệu test nằm ở `bang_du_lieu/`, mở bằng Excel, tên c
 
 `TONG_KET.md` sẽ ghi "Chưa chạy" ở Discovery và học liệu. Đó là đúng, vì hai phần này đo trên server.
 
+Mọi số liệu và dữ liệu đã test phải nằm trong thư mục `$KQ`, kể cả lượt lỗi. Lượt chạy hỏng thì đổi tên thư mục, không xóa.
+
 ## 4. Chấm
 
 Hai người chấm riêng các phiếu `gia_su` và `long_tieng` trong `phieu_cham/`, theo bước 7 của file server.
