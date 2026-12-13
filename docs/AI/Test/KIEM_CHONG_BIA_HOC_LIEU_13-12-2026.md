@@ -110,6 +110,6 @@ Các bộ dưới đây **do người tạo hoặc sửa tay**, không phải AI
 | Flashcard 21 | Thẻ bị lặp do thêm tay | Chưa gắn |
 | Flashcard 79, khoá Unity | Từ vựng tiếng Anh, không liên quan khoá | Chưa gắn |
 
-Nguyên nhân của các câu không có đáp án đúng ở quiz 80, 82, 83: file CSV nhập vào có dấu phẩy trong câu hỏi mà không đặt trong dấu ngoặc kép, nên các cột bị lệch. Chức năng nhập CSV (`QuizService.addQuestionsFromCsv`) vẫn nhận dòng đó dù cột đáp án đúng không khớp chữ A, B, C hay D nào, thay vì báo lỗi dòng. Đây là lỗi của chức năng nhập, chưa sửa.
+Nguyên nhân của các câu không có đáp án đúng ở quiz 80, 82, 83: file CSV nhập vào có dấu phẩy trong câu hỏi mà không đặt trong dấu ngoặc kép, nên các cột bị lệch. Chức năng nhập CSV (`QuizService.addQuestionsFromCsv`) vẫn nhận dòng đó dù cột đáp án đúng không khớp chữ A, B, C hay D nào, thay vì báo lỗi dòng. Lỗi này đã sửa và phát hành tối 13/12: dòng lệch cột hoặc đáp án không hợp lệ nay bị từ chối kèm lý do (flashcard CSV cũng vậy). Các câu hỏng đã lưu từ trước vẫn còn, cần sửa hoặc xoá tay.
 
 Khoá Unity đang ở trạng thái đã xuất bản. Nên dọn các bộ này trước ngày 16/12.
