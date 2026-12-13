@@ -2678,7 +2678,11 @@
       "delete": "Delete",
       "noDocs": "No documents yet.",
       "uploadingDoc": "Uploading document...",
-      "maxDocs": "Maximum of {max} documents reached — delete some to add new ones."
+      "maxDocs": "Maximum of {max} documents reached — delete some to add new ones.",
+      "rightsLabel": "I have the right to use this video and agree that the system may process its audio for the dubbing and AI Tutor features.",
+      "license": "License: {license}",
+      "licenseYoutube": "Standard YouTube",
+      "licenseCreativeCommon": "Creative Commons"
     },
     "debt": {
       "level": {
@@ -3394,7 +3398,8 @@
         "PENDING": "Pending",
         "PUBLISHED": "Published",
         "REJECTED": "Rejected",
-        "ARCHIVED": "Archived"
+        "ARCHIVED": "Archived",
+        "EDITED": "Edited after approval"
       },
       "loadError": "Could not load the course list.",
       "empty": {
@@ -3450,6 +3455,35 @@
         "noDocs": "No attached documents.",
         "view": "View",
         "download": "Download"
+      },
+      "edited": {
+        "filterAria": "Filter by review status",
+        "unseenTab": "Not reviewed",
+        "seenTab": "Reviewed",
+        "emptyTitle": "No changes",
+        "emptyUnseen": "No published course has been edited without your review.",
+        "emptySeen": "No changes have been marked as reviewed yet.",
+        "fields": {
+          "TITLE": "Title",
+          "DESCRIPTION": "Description",
+          "THUMBNAIL": "Thumbnail",
+          "VIDEO": "Video"
+        },
+        "editedBy": "Edited by instructor {name}",
+        "before": "Before",
+        "after": "After",
+        "emptyValue": "(empty)",
+        "markSeen": "Mark reviewed",
+        "markedToast": "Marked as reviewed.",
+        "pullBack": "Send back to review",
+        "pullBackHint": "The course returns to Pending review; enrolled students can keep learning as usual.",
+        "pullBackTitle": "Send this course back to review?",
+        "pullBackBody": "\"{title}\" will no longer be shown to new students until you approve it again. Enrolled students can keep learning as usual.",
+        "pulledBackToast": "The course was sent back to Pending review.",
+        "actionError": "We could not complete this action. Please try again later.",
+        "prev": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page}/{total}"
       }
     },
     "queue": {
@@ -6499,6 +6533,8 @@
       "s2Title": "2. Course content & copyright",
       "s2p1": "Instructors are fully responsible for the legality, copyright and accuracy of the content they publish (lecture videos, attached materials, quiz questions, etc.). LinguaLearn does not verify content copyright on behalf of Instructors before publication.",
       "s2p2": "Every course must be reviewed by an Administrator before being publicly displayed — see details in the <link>Content Moderation Policy</link>.",
+      "s2p3": "When adding a YouTube video, the Instructor confirms having the right to use it and agrees that the system may process its audio for the dubbing and AI Tutor features. The system records the time of this confirmation, the license type and whether the video allows embedding; videos that do not allow embedding cannot be saved.",
+      "s2p4": "A published course stays visible while the Instructor edits its title, description, thumbnail or video. Administrators can review these changes and may send the course back to Pending review if the content does not comply with the rules.",
       "s3Title": "3. Payment & tuition",
       "s3p1": "Tuition is paid in a single payment via PayOS. After successful payment, learners get immediate, unlimited-time access to the course. See the refund policy details in the <link>Refund Policy</link>.",
       "s3p2": "Revenue is shared between the Instructor and the platform at a rate depending on the order source — see the <link>Revenue Share Policy</link>.",
@@ -6886,7 +6922,8 @@
       "unavailableTitle": "The exam is no longer available",
       "correctOfTotal": "{correct}/{total} correct",
       "rowCancelled": "Result cancelled",
-      "rowAdjusted": "Adjusted by your instructor from {before}/10"
+      "rowAdjusted": "Adjusted by your instructor from {before}/10",
+      "noDetails": "This attempt no longer has a per-question breakdown because it was recorded by an earlier version of the system. Its score is unchanged."
     }
   },
   "live": {

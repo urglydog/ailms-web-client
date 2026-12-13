@@ -21,6 +21,15 @@ export const useSubmitQuiz = () => {
   });
 };
 
+export const useQuizInfo = (quizId: number) => {
+  return useQuery({
+    queryKey: ['quizInfo', quizId],
+    queryFn: () => quizApi.getQuizInfo(quizId),
+    enabled: !!quizId,
+    retry: false,
+  });
+};
+
 export const useQuizHistory = (quizId: number) => {
   return useQuery({
     queryKey: ['quizHistory', quizId],

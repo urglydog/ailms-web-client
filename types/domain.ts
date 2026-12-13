@@ -442,6 +442,26 @@ export interface LessonEditItem {
   durationSec: number | null;
   /** Mô tả bài giảng (15/09/2026, mở rộng — giao diện tham khảo Udemy) — null nếu chưa nhập. */
   description: string | null;
+  /** Giấy phép YouTube báo về ("youtube" | "creativeCommon"); null nếu không phải video YouTube. */
+  youtubeLicense?: string | null;
+  /** Giảng viên đã xác nhận quyền dùng video (bài trước 13/12/2026 là false). */
+  youtubeRightsConfirmed?: boolean;
+}
+
+/** C2 — một chỉnh sửa trên khóa học đã xuất bản, quản trị viên xem lại. */
+export interface CourseEditReview {
+  id: number;
+  courseId: number;
+  courseTitle: string;
+  courseSlug: string;
+  courseStatus: CourseStatus | null;
+  instructorName: string | null;
+  field: 'TITLE' | 'DESCRIPTION' | 'THUMBNAIL' | 'VIDEO';
+  oldValue: string | null;
+  newValue: string | null;
+  editedBy: string | null;
+  createdAt: string | null;
+  reviewed: boolean;
 }
 
 export interface ChapterEditItem {
@@ -584,6 +604,8 @@ export interface CreateReviewInput {
 /** Giai đoạn 4 (UC34) — dán link YouTube công khai thay cho upload MP4. */
 export interface SetYoutubeVideoInput {
   url: string;
+  /** Giảng viên xác nhận có quyền sử dụng video (BE từ chối nếu không phải true). */
+  rightsConfirmed: boolean;
 }
 
 /** Tài liệu đính kèm bài học (Giai đoạn 4, UC35) — tối đa 5 file/bài (BR-UPLOAD-01). */

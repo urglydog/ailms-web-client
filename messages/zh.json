@@ -2678,7 +2678,11 @@
       "delete": "删除",
       "noDocs": "暂无文档。",
       "uploadingDoc": "正在上传文档...",
-      "maxDocs": "已达到 {max} 个文档的上限 — 请删除部分后再添加。"
+      "maxDocs": "已达到 {max} 个文档的上限 — 请删除部分后再添加。",
+      "rightsLabel": "我有权使用此视频，并同意系统处理其音频，用于配音和 AI 助教功能。",
+      "license": "许可：{license}",
+      "licenseYoutube": "标准 YouTube 许可",
+      "licenseCreativeCommon": "知识共享（Creative Commons）"
     },
     "debt": {
       "level": {
@@ -3328,7 +3332,8 @@
         "PENDING": "待审核",
         "PUBLISHED": "已发布",
         "REJECTED": "已拒绝",
-        "ARCHIVED": "已归档"
+        "ARCHIVED": "已归档",
+        "EDITED": "审核后已修改"
       },
       "loadError": "无法加载课程列表。",
       "empty": {
@@ -3384,6 +3389,35 @@
         "noDocs": "没有附件。",
         "view": "查看",
         "download": "下载"
+      },
+      "edited": {
+        "filterAria": "按查看状态筛选",
+        "unseenTab": "未查看",
+        "seenTab": "已查看",
+        "emptyTitle": "没有变更",
+        "emptyUnseen": "目前没有您尚未查看的、发布后被修改的课程。",
+        "emptySeen": "还没有标记为已查看的变更。",
+        "fields": {
+          "TITLE": "标题",
+          "DESCRIPTION": "描述",
+          "THUMBNAIL": "封面图",
+          "VIDEO": "视频"
+        },
+        "editedBy": "讲师 {name} 已修改",
+        "before": "修改前",
+        "after": "修改后",
+        "emptyValue": "（空）",
+        "markSeen": "标记已查看",
+        "markedToast": "已标记为已查看。",
+        "pullBack": "退回待审核",
+        "pullBackHint": "课程将转为“待审核”；已报名的学员仍可正常学习。",
+        "pullBackTitle": "将该课程退回待审核？",
+        "pullBackBody": "在您重新批准之前，课程“{title}”将不再向新学员显示。已报名的学员仍可正常学习。",
+        "pulledBackToast": "课程已退回待审核状态。",
+        "actionError": "暂时无法完成此操作，请稍后再试。",
+        "prev": "上一页",
+        "next": "下一页",
+        "pageOf": "第 {page}/{total} 页"
       }
     },
     "queue": {
@@ -6499,6 +6533,8 @@
       "s2Title": "2. 课程内容与版权",
       "s2p1": "讲师对其发布内容（讲课视频、附件资料、测验题等）的合法性、版权和准确性承担全部责任。LinguaLearn 不会在发布前代替讲师核实内容版权。",
       "s2p2": "所有课程在公开显示前都必须经过管理员审核——详情请见<link>内容审核规定</link>。",
+      "s2p3": "添加 YouTube 视频时，讲师承诺有权使用该视频，并同意系统处理视频音频，用于配音和 AI 助教功能。系统会记录承诺时间、许可类型以及视频是否允许嵌入；不允许嵌入的视频将无法保存。",
+      "s2p4": "已发布的课程在讲师修改标题、描述、封面图或视频时仍会继续显示。管理员可以查看这些修改，如内容不符合规定，可将课程退回待审核状态。",
       "s3Title": "3. 支付与学费",
       "s3p1": "学费通过 PayOS 一次性支付。支付成功后，学员将立即获得课程的无限期访问权限。退款政策详情请见<link>退款政策</link>。",
       "s3p2": "收入由讲师和平台按订单来源对应的比例分成——详见<link>收入分成政策</link>。",
@@ -6886,7 +6922,8 @@
       "unavailableTitle": "考试已不可用",
       "correctOfTotal": "答对 {correct}/{total} 题",
       "rowCancelled": "成绩已取消",
-      "rowAdjusted": "教师已调整（原分数 {before}/10）"
+      "rowAdjusted": "教师已调整（原分数 {before}/10）",
+      "noDetails": "该次作答没有保存每道题的作答详情，因为它是由系统旧版本记录的。该次得分保持不变。"
     }
   },
   "live": {
