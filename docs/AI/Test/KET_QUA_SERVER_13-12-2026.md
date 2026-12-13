@@ -54,13 +54,12 @@ Mô phỏng (bỏ 2 lời gọi sinh chữ, giữ BE thật và danh mục thậ
 Đã chạy: lint và `tsc` FE sạch (trừ thiếu gói `motion/react`, `qrcode.react` có sẵn); BE `QuizProctoringTest` 21/21 và `ProctoringReviewServiceTest` 16/16;
 ai-worker 265 đạt, 6 bỏ qua. **Chưa chạy** `mvn clean verify` đầy đủ, chưa chạy vitest (CI chạy), chưa thử trên trình duyệt thật.
 
-## 5. Chưa làm
+## 5. Chưa làm (cập nhật tối 13/12)
 
-- Học liệu (bỏ bước dịch, `source_seq`/`source_quote`, mindmap từ cây JSON): chưa sửa vì không có cách kiểm chứng khi AI không dùng được.
+- **Học liệu:** giữ nguyên luồng hiện tại (kể cả bước dịch), theo quyết định của chủ dự án. **Chưa kiểm** nội dung sinh ra có bịa so với bài học hay không.
 - Thời hạn lưu video thi, đường dẫn tạm, ô đồng ý riêng: chưa làm.
-- App mobile (`useProctorFrameSender`) vẫn chụp và gửi khung hình lên máy chủ. Máy chủ bỏ qua (không gọi AI, không lưu), nhưng ảnh vẫn truyền tới máy chủ của nhóm,
-  và vì mobile không có nhận diện số mặt ngay trên thiết bị nên sau thay đổi này **mobile không còn ghi "không có mặt / nhiều mặt"**.
-  Cần sửa mobile cho khớp (ngừng gửi ảnh; nếu muốn giữ gợi ý thì đếm mặt trên thiết bị).
+- Đo Discovery bằng Gemini thật sau khi sửa: chờ credit.
+- Ứng dụng di động đã ngừng gửi ảnh camera và tự ghi "không thấy mặt / nhiều mặt" (mobile `1faf041`), **chưa kiểm trên thiết bị** (cần build lại IPA).
 
 ## 6. Kiểm tra trên trình duyệt thật (13/12/2026, buổi chiều)
 
@@ -90,3 +89,16 @@ Người thi làm bài trên Chrome/Edge máy tính, bản Vercel của nhánh `
 - Nhận diện sách và điện thoại bằng model nhỏ chạy trên trình duyệt, **có thể nhầm giữa hai loại** và có thể bỏ sót khi vật bị che hoặc nghiêng. Vì vậy chỉ là gợi ý cho giảng viên.
 - Chưa đo tỉ lệ bắt đúng, bỏ sót, báo nhầm theo quy trình bài B6 (8 hành vi × 10 lần + 10 phút ngồi thi bình thường). Các quan sát ở mục 6.1 là vài lượt thử, **không** phải số liệu thống kê.
 - Mobile chưa ghi "không thấy mặt / nhiều mặt" (mục 5).
+
+## 7. Phát hành buổi tối 13/12: C1, C2, C3 và ứng dụng di động
+
+| Việc | Nội dung | Kiểm chứng đã làm |
+|---|---|---|
+| C1 bản quyền YouTube | Bắt buộc tick xác nhận quyền dùng video; lưu thời điểm, giấy phép; từ chối video tắt cho phép nhúng; điều khoản dịch vụ thêm 2 đoạn | Test đơn vị; trên web thấy form có ô xác nhận |
+| C2 khóa sửa sau duyệt | Sửa tiêu đề, mô tả, ảnh bìa, video của khóa đã xuất bản được ghi lại; quản trị viên "Đã xem" hoặc "Đưa về chờ duyệt" | Test đơn vị; **chưa thử trên giao diện** |
+| C3 trang bài thi | Số câu, thời gian, số lượt lấy từ `GET /api/v1/quizzes/{id}/info`; lượt thi cũ không có chi tiết hiện câu giải thích | Test đơn vị; **chưa thử trên giao diện** |
+| Ứng dụng | Đăng nhập hai bước, giám sát thi khớp web, lịch sử làm bài có điểm /10 | Kiểm kiểu và lint; **chưa thử trên thiết bị** |
+
+- BE `mvn clean verify`: 1394 test, 0 lỗi.
+- V184, V185 áp thử trên bản sao dữ liệu thật trước khi phát hành; trên máy chủ cả hai thành công.
+- Phát hành BE khoảng 19:00, `/actuator/health` báo UP.
