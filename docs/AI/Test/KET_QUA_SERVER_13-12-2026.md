@@ -56,7 +56,7 @@ ai-worker 265 đạt, 6 bỏ qua. **Chưa chạy** `mvn clean verify` đầy đ�
 
 ## 5. Chưa làm (cập nhật tối 13/12)
 
-- **Học liệu** (bỏ bước dịch, `source_seq`/`source_quote`, mindmap từ cây JSON): chưa sửa.
+- **Học liệu:** giữ nguyên luồng hiện tại (kể cả bước dịch), theo quyết định của chủ dự án. **Chưa kiểm** nội dung sinh ra có bịa so với bài học hay không.
 - Thời hạn lưu video thi, đường dẫn tạm, ô đồng ý riêng: chưa làm.
 - Đo Discovery bằng Gemini thật sau khi sửa: chờ credit.
 - Ứng dụng di động đã ngừng gửi ảnh camera và tự ghi "không thấy mặt / nhiều mặt" (mobile `1faf041`), **chưa kiểm trên thiết bị** (cần build lại IPA).
