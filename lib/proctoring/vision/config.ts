@@ -38,8 +38,8 @@ export const PROCTORING_THRESHOLDS = {
   slowIntervalMs: 500,
   slowAvgMs: 120,
   slowWindowMs: 10_000,
-  /** Object Detector mỗi 3 giây. */
-  objectIntervalMs: 2_000,
+  /** Object Detector mỗi 1,5 giây (hạ từ 2 giây ngày 13/12/2026 để sách lộ ra thoáng qua vẫn có thêm lần quét). */
+  objectIntervalMs: 1_500,
   /** Số lần quét lỗi liên tiếp thì coi là hỏng nặng và rơi về face-api. */
   fatalConsecutiveErrors: 5,
 
@@ -97,11 +97,11 @@ export const PROCTORING_THRESHOLDS = {
 
   // --- Vật thể (COCO) ---
   /** Bộ nhận diện trả về mọi kết quả từ mức này (thấp) để bảng chẩn đoán thấy điểm thật; ngưỡng GHI NHẬN là 2 giá trị dưới. */
-  objectDetectorFloor: 0.2,
+  objectDetectorFloor: 0.12,
   /** Hạ từ 0.5 vì lần thử thực tế (29/11/2026) chưa bắt được điện thoại/sách; tín hiệu chỉ ghi nhận cho giảng viên và cần 2 lần quét liên tiếp. */
   phoneScore: 0.4,
-  /** Sách: điểm hay chập chờn (0.3 rồi về 0) và chỉ nhận ra khi lộ phần lớn bìa, nên ngưỡng thấp hơn điện thoại. */
-  bookScore: 0.25,
+  /** Sách: điểm hay chập chờn (0.3 rồi về 0) và chỉ nhận ra khi lộ phần lớn bìa, nên ngưỡng thấp hơn điện thoại. Hạ 0.25 -> 0.15 ngày 13/12/2026 sau khi đưa sách vào khung mà không bắt được; vẫn cần 2/5 lần quét và chỉ là gợi ý. */
+  bookScore: 0.15,
   // Ghi nhận khi có ít nhất `required` lần thấy trong `size` lần quét gần nhất (thay cho "liên tiếp": điểm chập chờn nên
   // đòi liên tiếp thì gần như không bao giờ đủ).
   phoneWindowSize: 3,
