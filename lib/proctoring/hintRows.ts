@@ -8,6 +8,9 @@
 
 /** Các loại tín hiệu gợi ý (khớp danh sách "chỉ ghi nhận" mặc định ở BE, `PROCTORING_VIOLATION_TYPES_ADVISORY`). */
 export const HINT_TYPES: ReadonlySet<string> = new Set([
+  'NO_FACE',
+  'MULTIPLE_FACES',
+  'GAZE_AWAY',
   'EYE_GAZE_AWAY',
   'TALKING_DETECTED',
   'LIP_MOVEMENT',
