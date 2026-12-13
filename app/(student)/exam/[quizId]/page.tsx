@@ -87,6 +87,17 @@ export default function AntiCheatExamPage() {
   const returnUrl = searchParams.get('returnUrl');
   const isTakingMode = searchParams.get('mode') === 'taking';
 
+  // Địa chỉ trang thông tin bài thi (màn có quy định + nút bắt đầu): GIỮ nguyên mọi tham số (proctored, title, duration...)
+  // và chỉ bỏ `mode=taking`. Trước đây các nơi điều hướng chỉ giữ `returnUrl` nên mất `proctored=true`, trang hiện lại
+  // không có khung quy định giám sát (13/12/2026).
+  const examInfoUrl = useCallback((overrides?: Record<string, string>): string => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('mode');
+    for (const [key, value] of Object.entries(overrides ?? {})) params.set(key, value);
+    const qs = params.toString();
+    return `/exam/${quizId}${qs ? `?${qs}` : ''}`;
+  }, [searchParams, quizId]);
+
   const { data: history } = useQuizHistory(Number(quizId));
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -496,6 +507,7 @@ export default function AntiCheatExamPage() {
     setViolationCount(0);
     setIsSubmitting(false);
     setSubmitTime(null);
+    setRulesAccepted(false);
     setElapsedSeconds(0);
     setTimeLeft(null);
     setShowReviewConfirm(false);
@@ -530,7 +542,7 @@ export default function AntiCheatExamPage() {
         // Thoát toàn màn hình + bỏ `mode=taking` NGAY (trả lại Header/Footer) — trước đây chờ xong
         // dừng ghi hình/upload mới điều hướng nên màn kết quả vẫn dính fullscreen + ẩn menu.
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        router.replace(`/exam/${quizId}${returnUrl ? `?returnUrl=${returnUrl}` : ''}`);
+        router.replace(examInfoUrl());
 
         // UC-ANTICHEAT (1.7) — dừng ghi hình + upload video bằng chứng TRƯỚC khi điều hướng
         // trang (router.replace bên dưới có thể unmount component, huỷ request đang bay).
@@ -596,17 +608,17 @@ export default function AntiCheatExamPage() {
               localStorage.removeItem(`exam_violations_${userId}_${quizId}`);
             } catch {}
           }
-          router.replace(`/exam/${quizId}${returnUrl ? `?returnUrl=${returnUrl}` : ''}`);
+          router.replace(examInfoUrl());
         } else if (apiErr?.status === 404) {
           setArchivedError({ show: true, message: t('removedEnded') });
-          router.replace(`/exam/${quizId}${returnUrl ? `?returnUrl=${returnUrl}` : ''}`);
+          router.replace(examInfoUrl());
         } else {
           toast.error(t('submitError'));
         }
         setIsSubmitting(false);
       }
     });
-  }, [attemptData, answers, isSubmitting, submitQuiz, stopAllMedia, userId, quizId, router, returnUrl, stopCompositeRecording, uploadRecordingMutation, t]);
+  }, [attemptData, answers, isSubmitting, submitQuiz, stopAllMedia, userId, quizId, router, examInfoUrl, stopCompositeRecording, uploadRecordingMutation, t]);
 
   // UC-ANTICHEAT (25/09/2026) — Composite Behavioral Risk Engine.
   // Hàm xử lý vi phạm DUY NHẤT (đã gộp 2 bản trùng lặp cũ) — ghi nhận SERVER-SIDE qua
@@ -1056,9 +1068,7 @@ export default function AntiCheatExamPage() {
         if (data.isProctored && !isProctored) {
           toast.info(t('proctoredRequired'));
           stopAllMedia();
-          let retryUrl = `/exam/${quizId}?proctored=true`;
-          if (returnUrl) retryUrl += `&returnUrl=${returnUrl}`;
-          router.replace(retryUrl);
+          router.replace(examInfoUrl({ proctored: 'true' }));
           return;
         }
         serverStartMsRef.current = data.remainingSeconds != null && data.durationMinutes
@@ -1076,7 +1086,7 @@ export default function AntiCheatExamPage() {
         }
         let url = `/exam/${quizId}?mode=taking`;
         if (proctoredParam) url += `&proctored=${proctoredParam}`;
-        if (returnUrl) url += `&returnUrl=${returnUrl}`;
+        if (returnUrl) url += `&returnUrl=${encodeURIComponent(returnUrl)}`;
         router.push(url);
       },
       onError: (err: unknown) => {
@@ -1089,7 +1099,7 @@ export default function AntiCheatExamPage() {
         startExamLockRef.current = false;
       }
     });
-  }, [isProctored, quizId, startQuiz, stopAllMedia, proctoredParam, returnUrl, router, isTakingMode, t]);
+  }, [isProctored, quizId, startQuiz, stopAllMedia, proctoredParam, returnUrl, router, isTakingMode, examInfoUrl, t]);
 
   // Cập nhật isStarted dựa trên mode=taking và attemptData
   useEffect(() => {
@@ -1248,7 +1258,7 @@ export default function AntiCheatExamPage() {
               <button
                 onClick={() => {
                   resetAttemptState();
-                  router.replace(`/exam/${quizId}${returnUrl ? `?returnUrl=${returnUrl}` : ''}`);
+                  router.replace(examInfoUrl());
                 }}
                 className="bg-surface-hover text-ink px-6 py-2 rounded-lg font-semibold text-sm shadow-sm border border-line hover:bg-line transition"
               >
