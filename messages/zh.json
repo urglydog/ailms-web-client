@@ -2885,6 +2885,7 @@
       "noViolations": "无违规。",
       "sourceClient": "由学员的浏览器发送，系统尚未验证",
       "sourceFrame": "由 AI 根据摄像头画面分析",
+      "riskUnknown": "暂未评估",
       "dismissedBadge": "已忽略",
       "dismiss": "误报",
       "dismissTitle": "将此警报标记为误报并重新计算违规次数",

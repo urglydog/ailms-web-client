@@ -2885,6 +2885,7 @@
       "noViolations": "No violations.",
       "sourceClient": "Sent by the learner's browser; not verified by the system",
       "sourceFrame": "Analyzed by AI from a webcam frame",
+      "riskUnknown": "Not assessed",
       "dismissedBadge": "Dismissed",
       "dismiss": "False alarm",
       "dismissTitle": "Mark this alert as a false alarm and recalculate the violation count",

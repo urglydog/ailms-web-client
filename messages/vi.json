@@ -2885,6 +2885,7 @@
       "noViolations": "Không có vi phạm.",
       "sourceClient": "Do trình duyệt của học viên gửi lên, hệ thống chưa kiểm chứng được",
       "sourceFrame": "Do AI phân tích ảnh từ webcam",
+      "riskUnknown": "Chưa đánh giá được",
       "dismissedBadge": "Đã bỏ qua",
       "dismiss": "Báo nhầm",
       "dismissTitle": "Đánh dấu cảnh báo này là báo nhầm và tính lại số vi phạm",

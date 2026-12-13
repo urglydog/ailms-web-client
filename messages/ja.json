@@ -2885,6 +2885,7 @@
       "noViolations": "違反はありません。",
       "sourceClient": "受験者のブラウザから送信された情報で、システムは未検証です",
       "sourceFrame": "Webカメラの画像をAIが分析",
+      "riskUnknown": "評価できませんでした",
       "dismissedBadge": "無視済み",
       "dismiss": "誤検知",
       "dismissTitle": "この警告を誤検知として扱い、違反数を再計算します",
