@@ -10,7 +10,7 @@ export default function TermsPage() {
   // eslint-disable-next-line react/display-name
   const link = (href: string) => (chunks: React.ReactNode) => <Link href={href}>{chunks}</Link>;
   return (
-    <LegalPageLayout title={t('title')} updatedAt="14/11/2026" intro={<p>{t('intro')}</p>}>
+    <LegalPageLayout title={t('title')} updatedAt="13/12/2026" intro={<p>{t('intro')}</p>}>
       <LegalSection title={t('s1Title')}>
         <p>{t.rich('s1p1', { link: link('/teaching') })}</p>
         <p>{t.rich('s1p2', { b })}</p>
@@ -19,6 +19,8 @@ export default function TermsPage() {
       <LegalSection title={t('s2Title')}>
         <p>{t('s2p1')}</p>
         <p>{t.rich('s2p2', { link: link('/legal/content-moderation') })}</p>
+        <p>{t('s2p3')}</p>
+        <p>{t('s2p4')}</p>
       </LegalSection>
 
       <LegalSection title={t('s3Title')}>

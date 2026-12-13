@@ -33,6 +33,18 @@ export interface AddQuestionReq {
   options: Omit<OptionDto, 'id'>[];
 }
 
+/** Thông tin bài thi từ máy chủ, hiển thị trước khi bắt đầu (C3, 13/12/2026). */
+export interface QuizInfoRes {
+  quizId: number;
+  title: string | null;
+  questionCount: number | null;
+  durationMinutes: number | null;
+  maxAttempts: number | null;
+  startTime: string | null;
+  endTime: string | null;
+  isProctored: boolean;
+}
+
 export interface StartRes {
   attemptId: number;
   quizId: number;
@@ -157,6 +169,10 @@ export interface HistoryRes {
 export const quizApi = {
   setOfficial: (quizId: number, isOfficial: boolean) => {
     return api.put(`/api/v1/instructor/quizzes/${quizId}/set-official?isOfficial=${isOfficial}`, {}, { token: authToken() });
+  },
+
+  getQuizInfo: (quizId: number) => {
+    return api.get<QuizInfoRes>(`/api/v1/quizzes/${quizId}/info`, { token: authToken() });
   },
 
   startAttempt: (quizId: number) => {

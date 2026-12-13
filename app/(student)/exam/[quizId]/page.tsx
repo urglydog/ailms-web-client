@@ -8,7 +8,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
-import { useStartQuiz, useSubmitQuiz, useExplainWrongAnswer, useQuizHistory, useRecordViolation, useAnalyzeProctorFrame } from '@/hooks/useQuizzes';
+import { useStartQuiz, useSubmitQuiz, useExplainWrongAnswer, useQuizHistory, useQuizInfo, useRecordViolation, useAnalyzeProctorFrame } from '@/hooks/useQuizzes';
 import { StartRes, SubmitRes, ViolationType, quizApi } from '@/lib/api/quizzes';
 import { ApiError } from '@/lib/api/client';
 import Link from 'next/link';
@@ -76,14 +76,16 @@ export default function AntiCheatExamPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const quizId = params.quizId;
-  const title = searchParams.get('title') || t('defaultTitle');
-  const duration = searchParams.get('duration');
-  const maxAttempts = searchParams.get('attempts');
-  const questionCount = searchParams.get('count');
-  const startTime = searchParams.get('start');
-  const endTime = searchParams.get('end');
+  // Thông tin bài thi lấy từ máy chủ; tham số trên địa chỉ trang chỉ là giá trị dự phòng (mất khi vào trang bằng đường khác).
+  const { data: quizInfo } = useQuizInfo(Number(quizId));
+  const title = quizInfo?.title || searchParams.get('title') || t('defaultTitle');
+  const duration = quizInfo ? (quizInfo.durationMinutes != null ? String(quizInfo.durationMinutes) : null) : searchParams.get('duration');
+  const maxAttempts = quizInfo ? (quizInfo.maxAttempts != null ? String(quizInfo.maxAttempts) : null) : searchParams.get('attempts');
+  const questionCount = quizInfo?.questionCount != null ? String(quizInfo.questionCount) : searchParams.get('count');
+  const startTime = quizInfo ? quizInfo.startTime : searchParams.get('start');
+  const endTime = quizInfo ? quizInfo.endTime : searchParams.get('end');
   const proctoredParam = searchParams.get('proctored');
-  const isProctored = proctoredParam === 'true';
+  const isProctored = proctoredParam === 'true' || quizInfo?.isProctored === true;
   const returnUrl = searchParams.get('returnUrl');
   const isTakingMode = searchParams.get('mode') === 'taking';
 
@@ -1278,6 +1280,9 @@ export default function AntiCheatExamPage() {
 
           <div className="space-y-4">
             {!result.timedOut && <h3 className="text-lg font-bold mb-2">{t('detailsTitle')}</h3>}
+            {!result.timedOut && (result.details?.length ?? 0) === 0 && (
+              <p className="rounded-lg border border-line bg-surface p-4 text-sm text-ink-muted">{t('noDetails')}</p>
+            )}
             {(() => {
               const resPerPage = 5;
               const totalResPages = Math.ceil((result.details?.length || 0) / resPerPage);

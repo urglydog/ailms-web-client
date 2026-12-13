@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { EditedCourses } from '@/components/admin/EditedCourses';
 import { CourseStatusBadge } from '@/components/course/CourseStatusBadge';
 import { EmptyState } from '@/components/instructor/ui/EmptyState';
 import { PageHeader } from '@/components/instructor/ui/PageHeader';
@@ -19,7 +20,10 @@ const STATUS_TABS: CourseStatus[] = ['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIV
 export default function AdminModerationPage() {
   const t = useTranslations('admin.moderation');
   const locale = useLocale();
-  const [statusFilter, setStatusFilter] = useState<CourseStatus>('PENDING');
+  const [view, setView] = useState<CourseStatus | 'EDITED'>('PENDING');
+  const showEdited = view === 'EDITED';
+  // Tab "Đã sửa sau duyệt" có danh sách riêng; khi đang ở tab đó vẫn tải hàng đợi PENDING (react-query cache) nhưng không dùng tới.
+  const statusFilter: CourseStatus = showEdited ? 'PENDING' : view;
   const { data, isLoading, error } = useModerationQueue({ status: statusFilter });
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -36,24 +40,37 @@ export default function AdminModerationPage() {
           <button
             key={id}
             type="button"
-            aria-pressed={statusFilter === id}
-            onClick={() => setStatusFilter(id)}
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
             className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
-              statusFilter === id ? 'bg-accent text-white' : 'border border-line bg-surface-raised text-ink-muted hover:border-accent hover:text-ink'
+              view === id ? 'bg-accent text-white' : 'border border-line bg-surface-raised text-ink-muted hover:border-accent hover:text-ink'
             }`}
           >
             {t(`tabs.${id}`)}
-            {statusFilter === id && data ? ` (${data.totalElements.toLocaleString(locale)})` : ''}
+            {view === id && data ? ` (${data.totalElements.toLocaleString(locale)})` : ''}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={showEdited}
+          onClick={() => setView('EDITED')}
+          className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
+            showEdited ? 'bg-accent text-white' : 'border border-line bg-surface-raised text-ink-muted hover:border-accent hover:text-ink'
+          }`}
+        >
+          {t('tabs.EDITED')}
+        </button>
       </div>
 
-      {error && (
+      {showEdited && <EditedCourses />}
+
+      {!showEdited && error && (
         <div role="alert" className="rounded-xl border border-danger/40 bg-surface-raised p-4 text-sm text-danger">
           {error instanceof ApiError ? error.message : t('loadError')}
         </div>
       )}
 
+      {!showEdited && (
       <div className="overflow-hidden rounded-xl border border-line bg-surface-raised shadow-sm">
         {loading ? (
           <div className="flex flex-col gap-2 p-4">
@@ -94,6 +111,7 @@ export default function AdminModerationPage() {
           </ul>
         )}
       </div>
+      )}
     </>
   );
 }

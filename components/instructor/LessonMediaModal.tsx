@@ -29,6 +29,7 @@ const MAX_DOCUMENTS = 5;
 export function LessonMediaModal({ courseId, lesson, onClose }: LessonMediaModalProps) {
   const t = useTranslations('instructor.lessonMedia');
   const [tab, setTab] = useState<'upload' | 'youtube'>(lesson.videoSource === 'YOUTUBE' ? 'youtube' : 'upload');
+  const [rightsOk, setRightsOk] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState(lesson.videoSource === 'YOUTUBE' ? (lesson.videoUrl ?? '') : '');
 
   const startVideoUpload = useStartLessonVideoUpload(courseId);
@@ -58,8 +59,8 @@ export function LessonMediaModal({ courseId, lesson, onClose }: LessonMediaModal
 
   const handleYoutubeSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!youtubeUrl.trim()) return;
-    setYoutube.mutate({ lessonId: lesson.id, input: { url: youtubeUrl.trim() } });
+    if (!youtubeUrl.trim() || !rightsOk) return;
+    setYoutube.mutate({ lessonId: lesson.id, input: { url: youtubeUrl.trim(), rightsConfirmed: true } });
   };
 
   const handleDocFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -91,6 +92,9 @@ export function LessonMediaModal({ courseId, lesson, onClose }: LessonMediaModal
           {lesson.videoSource && (
             <span>
               {t('source', { source: lesson.videoSource === 'YOUTUBE' ? 'YouTube' : t('sourceUpload') })} · {formatDuration(lesson.durationSec)}
+              {lesson.videoSource === 'YOUTUBE' && lesson.youtubeLicense
+                ? ` · ${t('license', { license: lesson.youtubeLicense === 'creativeCommon' ? t('licenseCreativeCommon') : t('licenseYoutube') })}`
+                : ''}
             </span>
           )}
         </div>
@@ -188,9 +192,19 @@ export function LessonMediaModal({ courseId, lesson, onClose }: LessonMediaModal
                   disabled={setYoutube.isPending}
                   className="rounded-lg border border-line px-3 py-2 text-[13px] focus:border-accent focus:outline-none"
                 />
+                <label className="flex cursor-pointer items-start gap-2 text-[12.5px] text-ink">
+                  <input
+                    type="checkbox"
+                    checked={rightsOk}
+                    onChange={(e) => setRightsOk(e.target.checked)}
+                    disabled={setYoutube.isPending}
+                    className="mt-0.5 h-4 w-4 accent-accent"
+                  />
+                  <span>{t('rightsLabel')}</span>
+                </label>
                 <button
                   type="submit"
-                  disabled={setYoutube.isPending}
+                  disabled={setYoutube.isPending || !rightsOk}
                   className="self-start rounded-lg bg-accent px-4 py-1.5 text-[12.5px] font-bold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {setYoutube.isPending ? t('checking') : t('saveYoutube')}

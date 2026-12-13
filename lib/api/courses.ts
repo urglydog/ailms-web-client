@@ -2,6 +2,7 @@ import { api, uploadFile } from '@/lib/api/client';
 import { getAccessToken } from '@/lib/auth/token';
 import type {
   CourseEditDetail,
+  CourseEditReview,
   CourseGoalsInput,
   CourseStatus,
   CourseVisibility,
@@ -72,6 +73,19 @@ export const coursesApi = {
 
   reject: (id: number, input: RejectCourseInput) =>
     api.post<CourseEditDetail>(`/api/v1/courses/moderation/${id}/reject`, input, { token: authToken() }),
+
+  /** C2 — danh sách khóa đã sửa sau khi xuất bản (quản trị viên). */
+  listEditReviews: (params: { reviewed?: boolean; page?: number; size?: number } = {}) =>
+    api.get<Page<CourseEditReview>>(
+      `/api/v1/courses/moderation/edits?reviewed=${params.reviewed ? 'true' : 'false'}&page=${params.page ?? 0}&size=${params.size ?? 10}`,
+      { token: authToken() },
+    ),
+
+  markEditReviewed: (id: number) =>
+    api.post<CourseEditReview>(`/api/v1/courses/moderation/edits/${id}/reviewed`, undefined, { token: authToken() }),
+
+  pullBackEdit: (id: number) =>
+    api.post<CourseEditReview>(`/api/v1/courses/moderation/edits/${id}/pull-back`, undefined, { token: authToken() }),
 
   /** "Đăng ký (Quyền riêng tư)" kiểu Udemy (19/09/2026) — Cài đặt khóa học. */
   updateVisibility: (id: number, input: { visibility: CourseVisibility; password?: string | null }) =>

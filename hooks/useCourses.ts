@@ -147,6 +147,30 @@ export function useModerationQueue(params: { status?: CourseStatus; page?: numbe
   });
 }
 
+export function useEditReviews(params: { reviewed: boolean; page: number }) {
+  return useQuery({
+    queryKey: ['courses', 'moderation', 'edits', params],
+    queryFn: () => coursesApi.listEditReviews(params),
+    enabled: !!getAccessToken(),
+  });
+}
+
+export function useMarkEditReviewed() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => coursesApi.markEditReviewed(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['courses', 'moderation'] }),
+  });
+}
+
+export function usePullBackEdit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => coursesApi.pullBackEdit(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['courses', 'moderation'] }),
+  });
+}
+
 export function useModerationDetail(id: number | undefined) {
   return useQuery({
     queryKey: ['courses', 'moderation', id],

@@ -2678,7 +2678,11 @@
       "delete": "Xóa",
       "noDocs": "Chưa có tài liệu nào.",
       "uploadingDoc": "Đang tải tài liệu lên...",
-      "maxDocs": "Đã đạt tối đa {max} tài liệu — xóa bớt để thêm mới."
+      "maxDocs": "Đã đạt tối đa {max} tài liệu — xóa bớt để thêm mới.",
+      "rightsLabel": "Tôi có quyền sử dụng video này và đồng ý để hệ thống xử lý âm thanh của video phục vụ tính năng lồng tiếng và Gia sư AI.",
+      "license": "Giấy phép: {license}",
+      "licenseYoutube": "YouTube chuẩn",
+      "licenseCreativeCommon": "Creative Commons"
     },
     "debt": {
       "level": {
@@ -3394,7 +3398,8 @@
         "PENDING": "Chờ duyệt",
         "PUBLISHED": "Đã xuất bản",
         "REJECTED": "Bị từ chối",
-        "ARCHIVED": "Đã lưu trữ"
+        "ARCHIVED": "Đã lưu trữ",
+        "EDITED": "Đã sửa sau duyệt"
       },
       "loadError": "Không tải được danh sách khóa học.",
       "empty": {
@@ -3450,6 +3455,35 @@
         "noDocs": "Không có tài liệu đính kèm.",
         "view": "Xem",
         "download": "Tải xuống"
+      },
+      "edited": {
+        "filterAria": "Lọc theo trạng thái xem",
+        "unseenTab": "Chưa xem",
+        "seenTab": "Đã xem",
+        "emptyTitle": "Không có thay đổi nào",
+        "emptyUnseen": "Hiện chưa có khóa nào bị sửa sau khi xuất bản mà bạn chưa xem.",
+        "emptySeen": "Chưa có thay đổi nào được đánh dấu đã xem.",
+        "fields": {
+          "TITLE": "Tiêu đề",
+          "DESCRIPTION": "Mô tả",
+          "THUMBNAIL": "Ảnh bìa",
+          "VIDEO": "Video"
+        },
+        "editedBy": "Giảng viên {name} đã sửa",
+        "before": "Trước khi sửa",
+        "after": "Sau khi sửa",
+        "emptyValue": "(trống)",
+        "markSeen": "Đã xem",
+        "markedToast": "Đã đánh dấu là đã xem.",
+        "pullBack": "Đưa về chờ duyệt",
+        "pullBackHint": "Khóa sẽ chuyển sang Chờ duyệt; học viên đã ghi danh vẫn học được bình thường.",
+        "pullBackTitle": "Đưa khóa học về chờ duyệt?",
+        "pullBackBody": "Khóa \"{title}\" sẽ không còn hiển thị cho học viên mới cho tới khi bạn duyệt lại. Học viên đã ghi danh vẫn học được bình thường.",
+        "pulledBackToast": "Đã đưa khóa học về trạng thái chờ duyệt.",
+        "actionError": "Không thực hiện được thao tác này. Bạn vui lòng thử lại sau.",
+        "prev": "Trước",
+        "next": "Sau",
+        "pageOf": "Trang {page}/{total}"
       }
     },
     "queue": {
@@ -6499,6 +6533,8 @@
       "s2Title": "2. Nội dung khóa học & bản quyền",
       "s2p1": "Giảng viên chịu hoàn toàn trách nhiệm về tính hợp pháp, bản quyền và độ chính xác của nội dung mình đăng tải (video bài giảng, tài liệu đính kèm, câu hỏi trắc nghiệm...). LinguaLearn không xác minh bản quyền nội dung thay cho Giảng viên trước khi xuất bản.",
       "s2p2": "Mọi khóa học phải được Quản trị viên xét duyệt trước khi hiển thị công khai — xem chi tiết tại <link>Quy định kiểm duyệt nội dung</link>.",
+      "s2p3": "Khi thêm video từ YouTube, Giảng viên cam kết có quyền sử dụng video đó và đồng ý để hệ thống xử lý âm thanh của video phục vụ tính năng lồng tiếng và Gia sư AI. Hệ thống lưu lại thời điểm cam kết, loại giấy phép và việc video có cho phép nhúng hay không; video không cho phép nhúng sẽ không được lưu.",
+      "s2p4": "Khóa học đã xuất bản vẫn hiển thị khi Giảng viên chỉnh sửa tiêu đề, mô tả, ảnh bìa hoặc video. Quản trị viên được xem lại các thay đổi này và có thể đưa khóa học về trạng thái chờ duyệt nếu nội dung không phù hợp với quy định.",
       "s3Title": "3. Thanh toán & học phí",
       "s3p1": "Học phí được thanh toán một lần qua PayOS. Sau khi thanh toán thành công, học viên được cấp quyền truy cập khóa học ngay lập tức và không giới hạn thời gian. Xem chi tiết chính sách hoàn tiền tại <link>Chính sách hoàn tiền</link>.",
       "s3p2": "Doanh thu được chia sẻ giữa Giảng viên và nền tảng theo tỷ lệ tùy nguồn gốc đơn hàng — xem <link>Chính sách chia sẻ doanh thu</link>.",
@@ -6886,7 +6922,8 @@
       "unavailableTitle": "Bài thi không còn khả dụng",
       "correctOfTotal": "Đúng {correct}/{total} câu",
       "rowCancelled": "Kết quả đã bị hủy",
-      "rowAdjusted": "Giảng viên đã điều chỉnh từ {before}/10"
+      "rowAdjusted": "Giảng viên đã điều chỉnh từ {before}/10",
+      "noDetails": "Lượt làm này không còn lưu chi tiết từng câu trả lời vì được ghi nhận từ phiên bản cũ của hệ thống. Điểm của lượt làm vẫn được giữ nguyên."
     }
   },
   "live": {
