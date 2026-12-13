@@ -13,7 +13,7 @@ import { createSustained, createThrottle } from '@/lib/proctoring/vision/timing'
 import { disposeVision, loadFaceLandmarker, loadObjectDetector } from '@/lib/proctoring/vision/loadVision';
 
 export type VisionStatus = 'DETECTING' | 'FACE_FOUND' | 'NO_FACE' | 'MULTIPLE_FACES' | 'HEAD_TURNED' | 'EYE_AWAY' | 'TALKING' | 'OBJECT';
-export type VisionViolationType = 'EYE_GAZE_AWAY' | 'TALKING_DETECTED' | 'LIP_MOVEMENT' | 'PHONE_DETECTED' | 'BOOK_DETECTED' | 'SOUND_DETECTED';
+export type VisionViolationType = 'NO_FACE' | 'MULTIPLE_FACES' | 'EYE_GAZE_AWAY' | 'TALKING_DETECTED' | 'LIP_MOVEMENT' | 'PHONE_DETECTED' | 'BOOK_DETECTED' | 'SOUND_DETECTED';
 
 /** Dữ liệu từng khung hình cho lớp phủ hiển thị (ProctorOverlay) — chỉ để VẼ, không dùng để quyết định vi phạm. */
 export interface VisionFrame {
@@ -194,7 +194,10 @@ export function useProctoringVision(options: Options): void {
         gazeAway.reset();
         lip.reset();
         setStatus('NO_FACE');
-        if (noFace.update(true, now)) cbRef.current.onEscalate();
+        if (noFace.update(true, now)) {
+          emit('NO_FACE', 'Không thấy khuôn mặt trong khung hình liên tục (trình duyệt đo, chỉ là gợi ý để giảng viên xem lại).', 'NO_FACE', now);
+          cbRef.current.onEscalate();
+        }
         return;
       }
       noFace.reset();
@@ -204,7 +207,10 @@ export function useProctoringVision(options: Options): void {
         gazeAway.reset();
         lip.reset();
         setStatus('MULTIPLE_FACES');
-        if (multiFace.update(true, now)) cbRef.current.onEscalate();
+        if (multiFace.update(true, now)) {
+          emit('MULTIPLE_FACES', 'Có hơn một khuôn mặt trong khung hình liên tục (trình duyệt đo, chỉ là gợi ý để giảng viên xem lại).', 'MULTIPLE_FACES', now);
+          cbRef.current.onEscalate();
+        }
         return;
       }
       multiFace.reset();

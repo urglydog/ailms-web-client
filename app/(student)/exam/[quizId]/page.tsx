@@ -17,13 +17,13 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { FaceLandmarks68 } from '@vladmandic/face-api';
 import { useProctoringVision, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
 import { ProctorOverlay, type OverlayPart, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
-import { PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
+import { PROCTORING_FRAME_UPLOAD, PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
 import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
 import { ambientNoise, nextNoiseFloor, voiceRatio, voiceThreshold } from '@/lib/proctoring/vision/voice';
 
 /** Tín hiệu thị giác mới: hiển thị thông báo nhẹ (không nói "vi phạm n/max") vì BE có thể chỉ ghi nhận cho giảng viên. */
 const VISION_SIGNAL_TYPES: ReadonlySet<ViolationType> = new Set<ViolationType>([
-  'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED',
+  'NO_FACE', 'MULTIPLE_FACES', 'EYE_GAZE_AWAY', 'TALKING_DETECTED', 'LIP_MOVEMENT', 'PHONE_DETECTED', 'BOOK_DETECTED', 'SOUND_DETECTED',
 ] satisfies VisionViolationType[]);
 
 /** Loại vi phạm → bộ phận trên lớp phủ camera sẽ tô đỏ khi vi phạm đó được ghi nhận. */
@@ -622,6 +622,8 @@ export default function AntiCheatExamPage() {
       case 'DEVTOOLS_OPEN': return t('vDevtools');
       case 'IDLE_TOO_LONG': return t('vIdle');
       case 'AUDIO_VOICE_DETECTED': return t('vAudio');
+      case 'NO_FACE': return t('vNoFace');
+      case 'MULTIPLE_FACES': return t('vMultipleFaces');
       case 'EYE_GAZE_AWAY': return t('vEyeGazeAway');
       case 'TALKING_DETECTED': return t('vTalking');
       case 'LIP_MOVEMENT': return t('vLipMovement');
@@ -823,6 +825,8 @@ export default function AntiCheatExamPage() {
   // badge, dễ bị can thiệp phía client). Dùng chung cho cả nhánh khẩn cấp (mục 2) và nhánh random
   // polling (mục 2b) — throttle chung qua `lastFrameSentAtRef`.
   const sendProctorFrame = useCallback((minThrottleMs: number) => {
+    // Mặc định KHÔNG gửi ảnh webcam đi đâu (xem PROCTORING_FRAME_UPLOAD).
+    if (!PROCTORING_FRAME_UPLOAD) return false;
     const video = videoRef.current;
     if (!video || video.paused || video.ended || !video.videoWidth || !attemptData) return false;
     if (Date.now() - lastFrameSentAtRef.current < Math.max(minThrottleMs, frameBackoffMsRef.current)) return false;
@@ -878,6 +882,9 @@ export default function AntiCheatExamPage() {
   // trạng thái camera đóng băng ở lần quét cuối; effect gửi khung random thì bị dời lịch liên tục.
   const sendProctorFrameRef = useRef(sendProctorFrame);
   useEffect(() => { sendProctorFrameRef.current = sendProctorFrame; }, [sendProctorFrame]);
+  // Cùng lý do: `handleViolation` đổi identity khi đáp án đổi, nên effect quét mặt đọc qua ref để không bị dựng lại.
+  const handleViolationRef = useRef(handleViolation);
+  useEffect(() => { handleViolationRef.current = handleViolation; }, [handleViolation]);
 
   // 2. Face API Detection Loop — quét mỗi 2s (client-side, có thể bị bypass, chỉ để hiện badge
   // UX). Đồng thời làm "cò súng" sự kiện: nếu NO_FACE/MULTIPLE_FACES liên tục 3 chu kỳ (6s), lập
@@ -903,12 +910,15 @@ export default function AntiCheatExamPage() {
           ).withFaceLandmarks();
 
           let isAbnormal: boolean;
+          let faceIssue: 'NO_FACE' | 'MULTIPLE_FACES' | null = null;
 
           if (detections.length === 0) {
             setFaceStatus('NO_FACE');
+            faceIssue = 'NO_FACE';
             isAbnormal = true;
           } else if (detections.length > 1) {
             setFaceStatus('MULTIPLE_FACES');
+            faceIssue = 'MULTIPLE_FACES';
             isAbnormal = true;
           } else {
             // Head-pose (mục 2c) — CÔ LẬP riêng, lỗi ở đây tuyệt đối không được làm hỏng nhánh
@@ -952,6 +962,9 @@ export default function AntiCheatExamPage() {
 
           abnormalStreakRef.current += 1;
           if (abnormalStreakRef.current >= 3) {
+            // Không có mặt / nhiều mặt kéo dài: tự ghi thành gợi ý cho giảng viên (BE chống trùng 20 giây mỗi loại).
+            if (faceIssue === 'NO_FACE') handleViolationRef.current('NO_FACE', 'Không thấy khuôn mặt trong khung hình liên tục (trình duyệt đo, chỉ là gợi ý để giảng viên xem lại).');
+            if (faceIssue === 'MULTIPLE_FACES') handleViolationRef.current('MULTIPLE_FACES', 'Có hơn một khuôn mặt trong khung hình liên tục (trình duyệt đo, chỉ là gợi ý để giảng viên xem lại).');
             sendProctorFrameRef.current(15_000);
             abnormalStreakRef.current = 0;
           }
@@ -996,7 +1009,7 @@ export default function AntiCheatExamPage() {
   // 2b. Random polling (gaze/head-turn) — face-api không bắt được hướng nhìn, nên vẫn cần 1 chu kỳ
   // gửi ảnh ngẫu nhiên (30-60s, không cố định) để học viên không thể căn giờ gian lận.
   useEffect(() => {
-    if (!isProctored || !isStarted || !videoRef.current || result || !attemptData) return;
+    if (!PROCTORING_FRAME_UPLOAD || !isProctored || !isStarted || !videoRef.current || result || !attemptData) return;
 
     const scheduleNext = () => {
       // Có MediaPipe đo ánh mắt/đầu tại chỗ thì giãn Gemini ra 60–120s (giảm số lần gọi); đường cũ giữ 30–60s.

@@ -25,6 +25,7 @@ const RISK_STYLE: Record<string, string> = {
   LOW: 'text-success border-success/30 bg-success/5',
   MEDIUM: 'text-warning border-warning/40 bg-streak-bg',
   HIGH: 'text-danger border-danger/30 bg-danger/5',
+  UNKNOWN: 'text-ink-muted border-line bg-surface-raised',
 };
 
 const formatOffset = (sec: number) => {
@@ -139,7 +140,7 @@ export default function ProctoringAttemptDetailPage() {
           </span>
           {attempt.aiRiskLevel && (
             <span className={`badge border text-sm inline-flex items-center gap-1 ${RISK_STYLE[attempt.aiRiskLevel] || ''}`}>
-              <ShieldAlert className="w-3.5 h-3.5" /> {attempt.aiRiskLevel}
+              <ShieldAlert className="w-3.5 h-3.5" /> {attempt.aiRiskLevel === 'UNKNOWN' ? t('riskUnknown') : attempt.aiRiskLevel}
             </span>
           )}
         </div>

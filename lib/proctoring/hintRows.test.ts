@@ -43,8 +43,10 @@ describe('buildRows', () => {
     expect(rows.map((r) => r.index)).toEqual([0, 1]);
   });
 
-  it('HINT_TYPES gồm đúng 7 loại tín hiệu thị giác/âm thanh', () => {
-    expect(HINT_TYPES.size).toBe(7);
+  it('HINT_TYPES gồm đúng 10 loại tín hiệu thị giác/âm thanh (kể cả không có mặt, nhiều mặt)', () => {
+    expect(HINT_TYPES.size).toBe(10);
+    expect(HINT_TYPES.has('NO_FACE')).toBe(true);
+    expect(HINT_TYPES.has('MULTIPLE_FACES')).toBe(true);
     expect(HINT_TYPES.has('TAB_SWITCH')).toBe(false);
     expect(HINT_TYPES.has('SOUND_DETECTED')).toBe(true);
   });

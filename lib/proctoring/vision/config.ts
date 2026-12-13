@@ -23,6 +23,13 @@ export const VISION_PATHS = {
  */
 export const PROCTORING_VISION_ENABLED = process.env.NEXT_PUBLIC_PROCTORING_VISION === 'on';
 
+/**
+ * Gửi khung hình webcam lên máy chủ để Gemini phân tích. MẶC ĐỊNH TẮT (13/12/2026): ảnh khuôn mặt người thi không rời
+ * thiết bị; không có mặt / nhiều mặt do chính trình duyệt phát hiện và ghi dạng gợi ý. Chỉ đặt `on` khi nhóm và giảng viên
+ * đã thống nhất, và phải sửa lại chữ ở trang quy định thi + chính sách riêng tư (`rule4`, `s4p3`).
+ */
+export const PROCTORING_FRAME_UPLOAD = process.env.NEXT_PUBLIC_PROCTORING_FRAME_UPLOAD === 'on';
+
 export const PROCTORING_THRESHOLDS = {
   // --- Nhịp quét ---
   /** Face Landmarker ~5 khung/giây. */
