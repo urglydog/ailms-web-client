@@ -149,6 +149,7 @@ export default function AntiCheatExamPage() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const lastViolationTime = useRef(0);
+  const lastSignalTime = useRef<Partial<Record<ViolationType, number>>>({});
   const detectInterval = useRef<NodeJS.Timeout | null>(null);
   // UC-ANTICHEAT (event-driven, 27/09/2026): random polling 30-60s (gaze) + trigger khẩn khi
   // face-api báo bất thường liên tục — xem effect "2b" bên dưới.
@@ -649,8 +650,16 @@ export default function AntiCheatExamPage() {
   const handleViolation = useCallback((type: ViolationType, reason: string) => {
     if (isSubmitting || result || hasAutoSubmittedRef.current || !attemptData) return;
     const now = Date.now();
-    if (now - lastViolationTime.current < 2000) return;
-    lastViolationTime.current = now;
+    // Cổng chống ghi trùng 2 giây: vi phạm cứng (chuyển tab, thoát toàn màn hình...) dùng chung 1 cổng vì thường bắn cùng lúc.
+    // Tín hiệu thị giác/mic chỉ là gợi ý và đã có cổng riêng theo loại trong hook nên dùng cổng riêng theo loại — nếu dùng
+    // chung, sách/điện thoại bắn đúng lúc có tín hiệu khác sẽ bị nuốt và phải chờ thêm 20 giây (13/12/2026).
+    if (VISION_SIGNAL_TYPES.has(type)) {
+      if (now - (lastSignalTime.current[type] ?? 0) < 2000) return;
+      lastSignalTime.current[type] = now;
+    } else {
+      if (now - lastViolationTime.current < 2000) return;
+      lastViolationTime.current = now;
+    }
 
     recordViolationMutation({ attemptId: attemptData.attemptId, data: { type, detail: reason, clientOffsetSec: getVideoOffsetSec() } }, {
       onSuccess: (res) => {
