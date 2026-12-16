@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { LegalPageLayout, LegalSection } from '@/components/legal/LegalPageLayout';
+import { PROCTORING_RECORDING_RETENTION_DAYS } from '@/lib/proctoring/retention';
 
 export default function PrivacyPolicyPage() {
   const t = useTranslations('legal.privacy');
@@ -29,7 +30,7 @@ export default function PrivacyPolicyPage() {
         <p>{t('s4p1')}</p>
         <p>{t('s4p2')}</p>
         <p>{t('s4p3')}</p>
-        <p>{t('s4p4')}</p>
+        <p>{t('s4p4', { days: PROCTORING_RECORDING_RETENTION_DAYS })}</p>
         <p>{t('s4p5')}</p>
         <p>{t('s4p6')}</p>
       </LegalSection>

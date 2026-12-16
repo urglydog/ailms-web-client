@@ -6566,7 +6566,7 @@
       "s6p1": "Chính sách này có thể được cập nhật khi hệ thống bổ sung tính năng mới liên quan đến dữ liệu người dùng.",
       "s4p2": "Thanh toán: cổng thanh toán PayOS xử lý giao dịch của bạn. Đăng nhập: Google (Google OAuth), nếu bạn chọn đăng nhập bằng Google.",
       "s4p3": "Tính năng AI: nội dung bạn nhập vào Gia sư AI, trợ lý tìm khóa học hoặc trợ lý giảng viên, cùng nội dung bài học khi tạo học liệu, phụ đề, lồng tiếng và lộ trình học, được gửi tới Google (Gemini) để xử lý. Khi làm bài thi có giám sát bằng camera, việc nhận biết hành vi bất thường được thực hiện ngay trên thiết bị của bạn; hình ảnh từ camera không được gửi tới Google (Gemini).",
-      "s4p4": "Nhận dạng giọng nói được thực hiện bởi Groq, tạo giọng đọc bởi Microsoft Azure, tìm kiếm theo ngữ nghĩa trên nội dung khóa học bởi Supabase, và buổi học trực tuyến chạy trên LiveKit. Tệp, ảnh và video được lưu trữ trên Backblaze B2.",
+      "s4p4": "Nhận dạng giọng nói được thực hiện bởi Groq, tạo giọng đọc bởi Microsoft Azure, tìm kiếm theo ngữ nghĩa trên nội dung khóa học bởi Supabase, và buổi học trực tuyến chạy trên LiveKit. Tệp, ảnh và video được lưu trữ trên Backblaze B2. Video giám sát bài thi được lưu tối đa {days} ngày kể từ ngày thi.",
       "s4p5": "Chúng tôi sử dụng các dịch vụ AI qua giao diện lập trình (API) theo gói trả phí, trong đó nhà cung cấp không dùng dữ liệu gửi qua API để huấn luyện mô hình của họ. Kết quả do AI tạo ra có thể chưa chính xác, vì vậy bạn nên đối chiếu với nội dung bài học.",
       "s4p6": "Để bảo vệ bạn, vui lòng không nhập thông tin cá nhân nhạy cảm (số điện thoại, số thẻ, số tài khoản, giấy tờ tùy thân) vào các khung trò chuyện AI. Hệ thống sẽ tự động che các thông tin này khi nhận diện được trước khi gửi đi xử lý."
     },
@@ -6843,7 +6843,7 @@
       "rule1": "Giữ nguyên màn hình bài thi trong suốt thời gian làm bài: không chuyển tab, không mở ứng dụng khác, không thoát chế độ toàn màn hình.",
       "rule2": "Khuôn mặt của bạn phải luôn nằm trong khung camera, ở nơi đủ sáng, và không có người khác xuất hiện trong khung hình.",
       "rule3": "Không chụp, quay hoặc chia sẻ màn hình bài thi; không sao chép hay dán nội dung.",
-      "rule4": "Hệ thống ghi hình camera (và màn hình trên máy tính) trong lúc thi để giảng viên xem lại. Việc nhận biết khuôn mặt, ánh mắt và các hành vi bất thường được thực hiện ngay trên thiết bị của bạn, hình ảnh từ camera không được gửi tới dịch vụ AI bên ngoài. Video được tải lên sau khi bạn nộp bài nên cần kết nối mạng ổn định.",
+      "rule4": "Hệ thống ghi hình camera (và màn hình trên máy tính) trong lúc thi để giảng viên xem lại. Việc nhận biết khuôn mặt, ánh mắt và các hành vi bất thường được thực hiện ngay trên thiết bị của bạn, hình ảnh từ camera không được gửi tới dịch vụ AI bên ngoài. Video được tải lên sau khi bạn nộp bài nên cần kết nối mạng ổn định. Video giám sát được lưu tối đa {days} ngày kể từ ngày thi để giảng viên xem lại và giải quyết khiếu nại về kết quả.",
       "rule5": "Hành vi bất thường mà AI hoặc hệ thống phát hiện sẽ được đánh dấu là vi phạm. Khi số lần vi phạm đạt giới hạn của bài thi, bài làm được tự động nộp và đóng lại.",
       "rule6": "Một số kiểm tra phụ thuộc vào thiết bị và trình duyệt. Kiểm tra nào thiết bị không hỗ trợ sẽ không được áp dụng, nhưng các quy định trên vẫn có hiệu lực.",
       "ackLabel": "Tôi đã đọc và đồng ý tuân thủ các quy định giám sát trên.",
