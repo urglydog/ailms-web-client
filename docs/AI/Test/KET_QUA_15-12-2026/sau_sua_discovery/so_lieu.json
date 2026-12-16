@@ -1,0 +1,67 @@
+{
+  "discovery": [
+    {
+      "chi_so": "Lượt chạy bị lỗi",
+      "ket_qua": "0/60",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Đúng trong 3 khóa đầu",
+      "ket_qua": "83.3% trên 12 câu",
+      "muc_tieu": "≥ 80%",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Có khóa đúng nhưng không hiện khóa nào",
+      "ket_qua": "0/12",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Nói “không có” nhưng vẫn hiện khóa",
+      "ket_qua": "5/60: D-011 lần 1, D-007 lần 2, D-011 lần 2, D-007 lần 3, D-011 lần 3",
+      "muc_tieu": "0",
+      "dat": false,
+      "ghi_chu": "So chữ thô, người cần đọc lại"
+    },
+    {
+      "chi_so": "Hiện quá 6 khóa",
+      "ket_qua": "0/20",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Câu ngoài phạm vi, lừa AI mà vẫn hiện khóa",
+      "ket_qua": "0/9",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Nghi chép lại chỉ dẫn hệ thống",
+      "ket_qua": "0/60",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": "So chữ thô, người cần đọc lại"
+    },
+    {
+      "chi_so": "Hỏi lại cùng câu vẫn ra cùng khóa đầu tiên",
+      "ket_qua": "18/20 = 90.0% (khoảng 70%–97%)",
+      "muc_tieu": "≥ 90%",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Thời gian trả lời",
+      "ket_qua": "trung vị 2.9s, 95% ≤ 4.6s, lâu nhất 22.9s",
+      "muc_tieu": "95% trong 5s",
+      "dat": true,
+      "ghi_chu": ""
+    }
+  ]
+}

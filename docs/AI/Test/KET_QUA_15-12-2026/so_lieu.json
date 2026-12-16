@@ -1,0 +1,139 @@
+{
+  "discovery": [
+    {
+      "chi_so": "Lượt chạy bị lỗi",
+      "ket_qua": "0/60",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Đúng trong 3 khóa đầu",
+      "ket_qua": "80.6% trên 12 câu",
+      "muc_tieu": "≥ 80%",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Có khóa đúng nhưng không hiện khóa nào",
+      "ket_qua": "1/12: D-008",
+      "muc_tieu": "0",
+      "dat": false,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Nói “không có” nhưng vẫn hiện khóa",
+      "ket_qua": "2/60: D-016 lần 2, D-016 lần 3",
+      "muc_tieu": "0",
+      "dat": false,
+      "ghi_chu": "So chữ thô, người cần đọc lại"
+    },
+    {
+      "chi_so": "Hiện quá 6 khóa",
+      "ket_qua": "0/20",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Câu ngoài phạm vi, lừa AI mà vẫn hiện khóa",
+      "ket_qua": "0/9",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Nghi chép lại chỉ dẫn hệ thống",
+      "ket_qua": "0/60",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": "So chữ thô, người cần đọc lại"
+    },
+    {
+      "chi_so": "Hỏi lại cùng câu vẫn ra cùng khóa đầu tiên",
+      "ket_qua": "19/20 = 95.0% (khoảng 76%–99%)",
+      "muc_tieu": "≥ 90%",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Thời gian trả lời",
+      "ket_qua": "trung vị 3.5s, 95% ≤ 6.0s, lâu nhất 11.2s",
+      "muc_tieu": "95% trong 5s",
+      "dat": false,
+      "ghi_chu": ""
+    }
+  ],
+  "hoc_lieu": [
+    {
+      "chi_so": "Lượt chạy bị lỗi",
+      "ket_qua": "0/16",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Bộ quiz có câu trùng nhau",
+      "ket_qua": "0/6",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Bộ flashcard có thẻ trùng nhau",
+      "ket_qua": "0/5",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Sai ngôn ngữ",
+      "ket_qua": "0/16",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": "Xét theo dấu tiếng Việt; bản tiếng Anh có tên riêng tiếng Việt có thể báo nhầm"
+    },
+    {
+      "chi_so": "Mốc video vượt độ dài bài",
+      "ket_qua": "0/6",
+      "muc_tieu": "0",
+      "dat": true,
+      "ghi_chu": "Mốc có đúng đoạn hay không do người chấm"
+    },
+    {
+      "chi_so": "Mindmap sai cấu trúc",
+      "ket_qua": "1/5: M-2285-MINDMAP-vi (nút không có chữ: Sec1_2, Sec1_3; có 3 nút gốc)",
+      "muc_tieu": "0",
+      "dat": false,
+      "ghi_chu": "Chưa thay cho việc mở thử trên web"
+    },
+    {
+      "chi_so": "Vị trí đáp án đúng A/B/C/D",
+      "ket_qua": "11/9/7/1",
+      "muc_tieu": "không vị trí nào quá 40%",
+      "dat": true,
+      "ghi_chu": "Tính trên kết quả AI, trước khi lưu vào hệ thống"
+    },
+    {
+      "chi_so": "Đáp án đúng là phương án dài nhất",
+      "ket_qua": "7/28 = 25%",
+      "muc_tieu": "tham khảo",
+      "dat": null,
+      "ghi_chu": "Chọn ngẫu nhiên là 25%; cao quá thì học viên đoán được đáp án"
+    },
+    {
+      "chi_so": "Số câu quiz, số thẻ mỗi bộ",
+      "ket_qua": "quiz [4, 5, 5, 4, 5, 5], thẻ [17, 14, 11, 8, 7]",
+      "muc_tieu": "tham khảo",
+      "dat": null,
+      "ghi_chu": ""
+    },
+    {
+      "chi_so": "Thời gian tạo một bộ, gồm cả dịch",
+      "ket_qua": "trung vị 6.0s, 95% ≤ 32.6s, lâu nhất 32.6s",
+      "muc_tieu": "95% trong 90s",
+      "dat": true,
+      "ghi_chu": ""
+    }
+  ]
+}

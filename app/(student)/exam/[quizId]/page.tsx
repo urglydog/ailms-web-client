@@ -16,6 +16,7 @@ import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { FaceLandmarks68 } from '@vladmandic/face-api';
 import { useProctoringVision, type VisionStatus, type VisionViolationType } from '@/hooks/useProctoringVision';
+import { PROCTORING_RECORDING_RETENTION_DAYS } from '@/lib/proctoring/retention';
 import { ProctorOverlay, type OverlayPart, type ProctorOverlayHandle, type ProctorOverlayLabels } from '@/components/exam/ProctorOverlay';
 import { PROCTORING_FRAME_UPLOAD, PROCTORING_THRESHOLDS, PROCTORING_VISION_ENABLED } from '@/lib/proctoring/vision/config';
 import { isVisionSupported, loadFaceLandmarker } from '@/lib/proctoring/vision/loadVision';
@@ -1487,7 +1488,7 @@ export default function AntiCheatExamPage() {
                   <p className="m-0 text-sm text-ink-muted">{t('rulesIntro')}</p>
                   <ol className="mt-3 mb-0 list-decimal space-y-1.5 pl-5 text-sm text-ink">
                     {(['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6'] as const).map((key) => (
-                      <li key={key}>{t(key)}</li>
+                      <li key={key}>{t(key, { days: PROCTORING_RECORDING_RETENTION_DAYS })}</li>
                     ))}
                   </ol>
                   <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm font-semibold text-ink">

@@ -1,0 +1,31 @@
+{
+  "loai": "discovery",
+  "moi_truong": "server",
+  "bat_dau": "2026-12-15T16:10:52+07:00",
+  "ket_thuc": "2026-12-15T16:14:33+07:00",
+  "bo_du_lieu": "cau_hoi_discovery.jsonl",
+  "sha256_bo_du_lieu": "70baf2e8a0d0112b84ca136f82a55aebb94dda93b48475213ca2413235e5c15a",
+  "so_luot": 60,
+  "so_lan_lap": 3,
+  "so_loi": 0,
+  "giay": {
+    "trung_vi": 3.55,
+    "lon_nhat": 11.16
+  },
+  "cau_hinh": {
+    "gemini_model": "gemini-3.6-flash",
+    "gemini_embedding_model": "gemini-embedding-001",
+    "tutor_thinking_level": "low",
+    "discovery_thinking_level": "minimal",
+    "material_thinking_level": "low",
+    "dubbing_thinking_level": "minimal",
+    "rag_min_similarity": 0.7,
+    "rag_top_k": 5,
+    "rag_keyword_top_k": 2,
+    "discovery_min_similarity": 0.65,
+    "discovery_similarity_top_k": 6,
+    "discovery_candidate_pool_size": 400,
+    "groq_asr_model": "whisper-large-v3-turbo"
+  },
+  "ghi_chu": "Sau khi cai tien 13/12 (commit ffc2e0a), credit Google da nap lai"
+}

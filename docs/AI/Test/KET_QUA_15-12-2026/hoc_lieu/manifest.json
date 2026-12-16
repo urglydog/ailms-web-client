@@ -1,0 +1,31 @@
+{
+  "loai": "hoc_lieu",
+  "moi_truong": "server",
+  "bat_dau": "2026-12-15T16:14:40+07:00",
+  "ket_thuc": "2026-12-15T16:16:58+07:00",
+  "bo_du_lieu": "bai.tsv",
+  "sha256_bo_du_lieu": "352814564292864cb5b838fdb0e054baf03bde666a63b66710349e932c757783",
+  "so_luot": 16,
+  "so_lan_lap": 1,
+  "so_loi": 0,
+  "giay": {
+    "trung_vi": 6.0,
+    "lon_nhat": 32.63
+  },
+  "cau_hinh": {
+    "gemini_model": "gemini-3.6-flash",
+    "gemini_embedding_model": "gemini-embedding-001",
+    "tutor_thinking_level": "low",
+    "discovery_thinking_level": "minimal",
+    "material_thinking_level": "low",
+    "dubbing_thinking_level": "minimal",
+    "rag_min_similarity": 0.7,
+    "rag_top_k": 5,
+    "rag_keyword_top_k": 2,
+    "discovery_min_similarity": 0.65,
+    "discovery_similarity_top_k": 6,
+    "discovery_candidate_pool_size": 400,
+    "groq_asr_model": "whisper-large-v3-turbo"
+  },
+  "ghi_chu": "Sau khi cai tien, quy tac chi dung noi dung bai (09/12)"
+}

@@ -1,0 +1,260 @@
+ma_khoa_hoc	ten_khoa_hoc	trinh_do	mien_phi	gia_vnd	category_id
+1	Lập trình Web với React & Next.js	BEGINNER	khong	299000.00	1
+3	Nhập môn Trí tuệ nhân tạo	BEGINNER	khong	499000.00	3
+8	AI Agent	BEGINNER	khong	10000.00	3
+9	Unity	BEGINNER	khong	10000.00	3
+11	Tiếng anh giao tiếp	BEGINNER	khong	10000.00	5
+12	Lập  trình hướng đối tượng	BEGINNER	khong	10000.00	1
+13	HTML & CSS từ con số 0	BEGINNER	co	0.00	1
+24	Nghiên cứu người dùng và UX Writing	INTERMEDIATE	khong	279000.00	4
+49	AI Agents for Beginners	INTERMEDIATE	khong	249000.00	3
+92	Nền tảng khoa học máy tính	BEGINNER	khong	200000.00	2
+327	Learn Vue 3: Step by Step	BEGINNER	khong	249000.00	1
+328	Angular Tutorial for Beginners	BEGINNER	co	0.00	1
+329	Laravel 11 for Beginners	BEGINNER	khong	299000.00	1
+330	MERN Stack CRUD Application	INTERMEDIATE	khong	199000.00	1
+331	Bootstrap 5 Tutorial	BEGINNER	co	0.00	1
+332	HTML & CSS Crash Course	BEGINNER	co	0.00	1
+333	React 19 Complete Tutorial	INTERMEDIATE	khong	299000.00	1
+334	Power BI Ultimate Course	BEGINNER	khong	299000.00	2
+335	Machine Learning for Beginners	BEGINNER	khong	449000.00	3
+336	TypeScript Tutorial	INTERMEDIATE	khong	199000.00	1
+337	Tailwind CSS Tutorial	BEGINNER	co	0.00	1
+338	Pandas Tutorials — Data Analysis in Python	INTERMEDIATE	co	0.00	2
+339	Photoshop for Beginners — Complete Course	BEGINNER	co	0.00	44
+340	Blender Beginner Tutorial — The Donut	BEGINNER	co	0.00	44
+341	Godot 4 Tutorial — The Basics	BEGINNER	co	0.00	42
+342	Flutter Tutorial for Beginners	BEGINNER	khong	199000.00	45
+343	Docker Tutorial for Beginners	BEGINNER	co	0.00	46
+344	Kubernetes Tutorial for Beginners	INTERMEDIATE	khong	399000.00	46
+345	Linux for Hackers (and Everyone)	BEGINNER	co	0.00	46
+346	Public Speaking Training Series	BEGINNER	khong	149000.00	51
+347	Intro to Human Communication	BEGINNER	co	0.00	51
+348	Business Presentation Skills in English	INTERMEDIATE	khong	149000.00	51
+349	Interview Skills: Preparation and Practice	BEGINNER	co	0.00	53
+350	Critical Thinking: Reasoning and Evaluating Arguments	INTERMEDIATE	khong	199000.00	53
+351	Study Skills Crash Course	BEGINNER	co	0.00	53
+352	Personal Productivity and Time Management	BEGINNER	khong	249000.00	53
+353	Emotional Intelligence Masterclass	BEGINNER	co	0.00	53
+354	Leadership at Work	INTERMEDIATE	khong	349000.00	52
+355	Project Management for Beginners	BEGINNER	co	0.00	52
+356	Negotiation Skills at Work	INTERMEDIATE	khong	299000.00	52
+357	Teamwork Skills Masterclass	BEGINNER	co	0.00	52
+358	JavaScript Tutorial for Beginners	BEGINNER	co	0.00	1
+359	Python Programming for Beginners	BEGINNER	co	0.00	43
+360	Git & GitHub for Beginners	BEGINNER	co	0.00	43
+361	Object-Oriented Programming in Java	INTERMEDIATE	khong	249000.00	43
+362	Data Structures and Algorithms	INTERMEDIATE	khong	199000.00	43
+363	Node.js Tutorial for Beginners	INTERMEDIATE	khong	199000.00	1
+364	Complete MongoDB Tutorial	BEGINNER	khong	149000.00	2
+365	SQL for Beginners with MySQL	BEGINNER	co	0.00	2
+366	React Native for Beginners	INTERMEDIATE	khong	249000.00	45
+367	Android Development with Kotlin	BEGINNER	khong	299000.00	45
+368	PyTorch for Deep Learning: Beginner Course	INTERMEDIATE	khong	349000.00	3
+369	Prompt Engineering Course	BEGINNER	co	0.00	3
+370	FastAPI: Build Python Web APIs	INTERMEDIATE	khong	199000.00	1
+371	C# Programming Basics for Unity	BEGINNER	khong	149000.00	42
+372	Build Your First 3D Game in Unity	BEGINNER	co	0.00	42
+373	Cybersecurity Architecture Essentials	INTERMEDIATE	khong	249000.00	47
+374	Cybersecurity Foundations	BEGINNER	co	0.00	47
+375	CI/CD Tutorials: Jenkins, GitHub Actions and GitLab	INTERMEDIATE	khong	299000.00	46
+376	Figma for UI/UX Design	BEGINNER	co	0.00	4
+377	Excel from Basic to Advanced	BEGINNER	khong	149000.00	49
+378	Notion Fundamentals	BEGINNER	co	0.00	49
+379	Personal Finance Fundamentals	BEGINNER	khong	199000.00	48
+380	SEO for Beginners	BEGINNER	co	0.00	48
+381	Firebase Authentication and Firestore Crash Course	BEGINNER	khong	149000.00	1
+382	Build AI Apps with the Vercel AI SDK	INTERMEDIATE	khong	299000.00	1
+383	Laravel From Scratch: Build a PHP Web App	BEGINNER	khong	199000.00	1
+384	Introduction to Web Development	BEGINNER	co	0.00	1
+385	HTML and CSS for Beginners	BEGINNER	co	0.00	1
+386	GitHub Copilot CLI Crash Course	INTERMEDIATE	khong	99000.00	1
+387	Expo Router for React Native	INTERMEDIATE	khong	249000.00	1
+388	Node.js and Express Projects	INTERMEDIATE	khong	249000.00	1
+389	CSS Layout: Next Steps with Flexbox and Grid	INTERMEDIATE	khong	149000.00	1
+390	Python Django for Beginners	BEGINNER	khong	199000.00	1
+391	Astro Crash Course	BEGINNER	khong	99000.00	1
+392	Redux Toolkit with React	INTERMEDIATE	khong	249000.00	1
+393	FastAPI: Build and Deploy Python APIs	INTERMEDIATE	khong	299000.00	2
+394	Pandas for Beginners	BEGINNER	khong	99000.00	2
+395	Tableau Dashboard Tutorial	BEGINNER	khong	149000.00	2
+396	Logistic Regression Explained with StatQuest	INTERMEDIATE	khong	99000.00	2
+397	Data Visualisation with Matplotlib	BEGINNER	khong	149000.00	2
+398	Neural Networks from Scratch in Python	INTERMEDIATE	khong	249000.00	2
+399	Python for Data Beginners	BEGINNER	co	0.00	2
+400	Statistics and Machine Learning in R	INTERMEDIATE	khong	199000.00	2
+401	JavaScript Core Concepts for Beginners	BEGINNER	co	0.00	2
+402	Deep Learning with TensorFlow and Keras	INTERMEDIATE	khong	249000.00	2
+403	Power BI for Beginners	BEGINNER	khong	199000.00	2
+404	Deploy Neural Networks as Web Apps	INTERMEDIATE	khong	199000.00	3
+405	Essence of Calculus	BEGINNER	co	0.00	3
+406	TensorFlow 2 Beginner Course	BEGINNER	khong	149000.00	3
+407	Machine Learning Algorithms from Scratch	INTERMEDIATE	khong	249000.00	3
+408	Coding and Data Literacy for Beginners	BEGINNER	co	0.00	3
+409	Essence of Linear Algebra	BEGINNER	co	0.00	3
+410	Machine Learning in Python: Core Algorithms	INTERMEDIATE	khong	199000.00	3
+411	Practical Machine Learning Tools	INTERMEDIATE	khong	99000.00	3
+412	Deep Learning Fundamentals	BEGINNER	khong	199000.00	3
+413	LangChain: Build LLM Applications	INTERMEDIATE	khong	299000.00	3
+414	Lockdown Math: Algebra, Trigonometry and Complex Numbers	BEGINNER	co	0.00	3
+415	C# Programming for Beginners	BEGINNER	co	0.00	42
+416	Procedural Generation with Wave Function Collapse in Unity	ADVANCED	khong	249000.00	42
+417	Unity 2D RPG Mechanics	INTERMEDIATE	khong	199000.00	42
+418	3D Game Techniques in Godot	INTERMEDIATE	khong	149000.00	42
+419	Grid Systems and Pathfinding in Unity	INTERMEDIATE	khong	249000.00	42
+420	Build an Inventory System in Unity 2D	INTERMEDIATE	khong	199000.00	42
+421	Make a 2D Game in Unity	BEGINNER	khong	149000.00	42
+422	Game User Interfaces in Godot	INTERMEDIATE	khong	99000.00	42
+423	Node.js for Beginners	BEGINNER	khong	149000.00	45
+424	Swift for Beginners	BEGINNER	co	0.00	45
+425	Android Core Concepts	INTERMEDIATE	khong	199000.00	45
+426	Flutter and Dart: Build Mobile Apps	BEGINNER	khong	199000.00	45
+427	How to Make an iPhone App with SwiftUI	BEGINNER	co	0.00	45
+428	Android Fundamentals for Beginners	BEGINNER	khong	249000.00	45
+429	Android Jetpack: ViewModel, LiveData and Room	INTERMEDIATE	khong	199000.00	45
+430	Android Basics in Kotlin	BEGINNER	co	0.00	45
+431	Dart Programming for Flutter	BEGINNER	khong	149000.00	45
+432	Terraform for Beginners	BEGINNER	khong	199000.00	46
+433	Python Right Now	BEGINNER	co	0.00	46
+434	IT Fundamentals: Git, Networking, Linux and NGINX	BEGINNER	khong	149000.00	46
+435	Shell Scripting for Beginners	BEGINNER	khong	99000.00	46
+436	Spring AI Tutorial	INTERMEDIATE	khong	199000.00	46
+437	Ethical Hacking First Steps	BEGINNER	khong	149000.00	46
+438	Docker and Kubernetes for Beginners	BEGINNER	khong	299000.00	46
+439	Model Context Protocol for Beginners	INTERMEDIATE	khong	149000.00	46
+440	Python Essentials for DevOps	BEGINNER	khong	99000.00	46
+441	NoSQL and Apache Cassandra	INTERMEDIATE	khong	149000.00	46
+442	Raspberry Pi Projects	INTERMEDIATE	khong	149000.00	46
+443	Ansible for Beginners	BEGINNER	khong	149000.00	46
+444	Spring Boot 3 from Zero to Security	BEGINNER	khong	299000.00	46
+445	CCNP ENCOR and BGP Labs	ADVANCED	khong	349000.00	47
+446	Capture the Flag: Beginner Quest Walkthroughs	INTERMEDIATE	khong	149000.00	47
+447	Wireless Networking Explained	BEGINNER	co	0.00	47
+448	Web Security and Bug Bounty	ADVANCED	khong	249000.00	47
+449	2D Graphics with C++ and SDL	INTERMEDIATE	khong	149000.00	47
+450	Linux Kernel and System Security Basics	ADVANCED	khong	249000.00	47
+451	Wireshark and Network Analysis	INTERMEDIATE	khong	199000.00	47
+452	C++ First Steps	BEGINNER	co	0.00	47
+453	Machine Learning Fundamentals	BEGINNER	khong	149000.00	43
+454	Rust Programming: The Complete Language Tour	INTERMEDIATE	khong	299000.00	43
+455	Machine Learning for Creative Coding with ml5.js	BEGINNER	khong	149000.00	43
+456	C++ Basics: Variables, Types and Input Output	BEGINNER	co	0.00	43
+457	Creative Coding Challenges	INTERMEDIATE	khong	99000.00	43
+458	CS50: Programming with R	BEGINNER	co	0.00	43
+459	Introduction to Algorithms	BEGINNER	khong	99000.00	43
+460	Node.js Core Modules	BEGINNER	khong	149000.00	43
+461	3D Graphics with p5.js and WebGL	INTERMEDIATE	khong	99000.00	43
+462	CS50: Artificial Intelligence with Python	INTERMEDIATE	khong	199000.00	43
+463	Angular Development with Mosh	INTERMEDIATE	khong	199000.00	43
+464	Video and Computer Vision with Processing	INTERMEDIATE	khong	99000.00	43
+465	CS50: Databases with SQL	BEGINNER	co	0.00	43
+466	Combinational Circuits in VHDL	INTERMEDIATE	khong	149000.00	43
+467	C# Programming Concepts	INTERMEDIATE	khong	149000.00	43
+468	Sound Programming with p5.js	BEGINNER	khong	99000.00	43
+469	CS50P: Introduction to Programming with Python	BEGINNER	co	0.00	43
+470	Practical Design Tutorials	BEGINNER	khong	149000.00	4
+471	Running Remote Design Sprints	INTERMEDIATE	khong	199000.00	4
+472	UX Roadmapping	INTERMEDIATE	khong	149000.00	4
+473	FigJam for Teaching and Collaboration	BEGINNER	co	0.00	4
+474	Working with UX Stakeholders	INTERMEDIATE	khong	149000.00	4
+475	Figma Design for Beginners	BEGINNER	co	0.00	4
+476	Freelancing as a Designer	BEGINNER	khong	99000.00	4
+477	Getting Started in UX Design	BEGINNER	khong	99000.00	4
+478	Blender Beginner Donut Course	BEGINNER	co	0.00	44
+479	Photoshop Fundamentals	BEGINNER	khong	199000.00	44
+480	After Effects Transitions	INTERMEDIATE	khong	149000.00	44
+481	Logo Design Projects	BEGINNER	khong	149000.00	44
+482	Magazine Cover Design	BEGINNER	khong	99000.00	44
+483	YouTube Video Production and Editing	BEGINNER	khong	199000.00	44
+484	Advanced Photoshop Concepts	ADVANCED	khong	249000.00	44
+485	Texture in After Effects	INTERMEDIATE	khong	199000.00	44
+486	GIMP Image Editing	BEGINNER	co	0.00	44
+487	Photography Editing and Lighting	BEGINNER	khong	149000.00	44
+488	Blender Furniture Modelling: The Couch	INTERMEDIATE	khong	149000.00	44
+489	Photoshop Techniques for Everyday Edits	BEGINNER	khong	199000.00	44
+490	Motion Design Workflow	INTERMEDIATE	khong	199000.00	44
+491	Excel 365 Basics for Work	BEGINNER	khong	199000.00	49
+492	Excel VBA and Macros	INTERMEDIATE	khong	249000.00	49
+493	Working with Claude AI	BEGINNER	khong	149000.00	49
+494	Excel from Beginner to Confident	BEGINNER	co	0.00	49
+495	Excel Skills for Beginners	BEGINNER	khong	149000.00	49
+496	CapCut Video Editing: Beginner to Pro	BEGINNER	khong	199000.00	49
+497	Advanced Data Analysis with Excel and Power BI	ADVANCED	khong	299000.00	49
+498	Power Pivot and DAX	INTERMEDIATE	khong	199000.00	49
+499	Microsoft 365 Apps Made Easy	BEGINNER	khong	99000.00	49
+500	Excel and Power BI Data Analysis Basics	BEGINNER	co	0.00	49
+501	Workflow Automation with Power Automate	INTERMEDIATE	khong	199000.00	49
+502	Video Editors for Beginners	BEGINNER	khong	99000.00	49
+503	AI Presentation Tools	BEGINNER	khong	99000.00	49
+504	Turning Customers into Fans	BEGINNER	khong	99000.00	48
+505	Accounting Basics: Full Beginner Course	BEGINNER	khong	199000.00	48
+506	Behavioural Finance: How We Think About Money	BEGINNER	co	0.00	48
+507	Algebra Basics: Expressions	BEGINNER	co	0.00	43
+508	Accounting in Two Minutes	BEGINNER	khong	99000.00	48
+509	Smart Shopping and Saving Money	BEGINNER	co	0.00	48
+510	Algebra: Linear Equations and Inequalities	BEGINNER	co	0.00	43
+511	Financial Statements Explained	INTERMEDIATE	khong	149000.00	48
+512	Investing Basics	BEGINNER	khong	99000.00	48
+513	Algebra: Graphing Lines and Slope	BEGINNER	co	0.00	43
+514	Essentials of Global Health	INTERMEDIATE	co	0.00	53
+515	Introduction to Theory of Literature	ADVANCED	co	0.00	53
+516	Introduction to Ancient Greek History	INTERMEDIATE	co	0.00	53
+517	Project Management Tools from the PMBOK Guide	INTERMEDIATE	khong	199000.00	52
+518	Project Management 101	BEGINNER	khong	199000.00	52
+519	Personal Effectiveness for Managers	BEGINNER	khong	99000.00	52
+520	Project Management Concepts Compared	INTERMEDIATE	khong	149000.00	52
+521	Agile and Scrum Essentials	BEGINNER	khong	149000.00	52
+522	Project Documents and Deliverables	INTERMEDIATE	khong	149000.00	52
+523	PMP Exam Practice Questions	ADVANCED	khong	249000.00	52
+524	How to Be More Confident	BEGINNER	khong	199000.00	51
+525	Influence and Leadership Communication	INTERMEDIATE	khong	149000.00	51
+526	Everyday Charisma and Social Skills	BEGINNER	khong	99000.00	51
+527	Charisma Boosters: Mindsets and Habits	BEGINNER	co	0.00	51
+528	Crash Course Geology	BEGINNER	co	0.00	53
+529	Statistics for the Real World	BEGINNER	khong	199000.00	2
+530	Study Skills that Work	BEGINNER	co	0.00	53
+531	Latin American Literature	BEGINNER	co	0.00	53
+532	Career Paths: How to Become	BEGINNER	co	0.00	53
+533	Productivity and Learning Habits	BEGINNER	khong	99000.00	53
+534	Crash Course Sociology	BEGINNER	khong	199000.00	53
+535	Introduction to Psychology	BEGINNER	khong	199000.00	53
+536	Google Gemini Step by Step	BEGINNER	co	0.00	49
+537	Unity 2D Game Recipes	INTERMEDIATE	khong	199000.00	42
+538	Systems from Popular Games in Unity	INTERMEDIATE	khong	199000.00	42
+539	Procedural Voxel Worlds in Unity: Generation	ADVANCED	khong	249000.00	42
+540	Make a Tower Defense Game in Unity	INTERMEDIATE	khong	249000.00	42
+541	Make Your First Video Game in Unity	BEGINNER	co	0.00	42
+542	Shader Graph Effects in Unity	INTERMEDIATE	khong	149000.00	42
+543	Procedural Voxel Worlds in Unity: Terrain Engine	ADVANCED	khong	249000.00	42
+544	User Interface Design Essentials	BEGINNER	khong	149000.00	4
+545	Qualitative UX Research Methods	INTERMEDIATE	khong	249000.00	4
+546	Designing with Figma in Practice	BEGINNER	khong	99000.00	4
+547	QuickBooks Online Bookkeeping	BEGINNER	khong	199000.00	48
+548	Introduction to Economics	BEGINNER	co	0.00	48
+549	Yale Introduction to Psychology	BEGINNER	co	0.00	53
+550	Introduction to Political Philosophy	INTERMEDIATE	co	0.00	53
+551	Paid Advertising Fundamentals	INTERMEDIATE	khong	199000.00	48
+552	SEO Success Strategies	BEGINNER	khong	149000.00	48
+553	Game Programming with Python and Pygame	BEGINNER	khong	149000.00	42
+554	Fuzzing and Exploit Research: The Sudo Bug	ADVANCED	khong	299000.00	47
+555	Retrofit and REST APIs on Android	INTERMEDIATE	khong	199000.00	45
+556	Kotlin Multiplatform Guide	INTERMEDIATE	khong	249000.00	45
+557	Jetpack Compose for Android	INTERMEDIATE	khong	299000.00	45
+558	Build a Video Player App with the YouTube API	INTERMEDIATE	khong	149000.00	45
+559	Deep Learning with PyTorch	INTERMEDIATE	khong	249000.00	3
+560	Reinforcement Learning Foundations	INTERMEDIATE	khong	249000.00	3
+561	Advanced Python	INTERMEDIATE	khong	199000.00	43
+562	Differential Equations Visualised	INTERMEDIATE	co	0.00	43
+563	Structuring Machine Learning Projects	INTERMEDIATE	khong	199000.00	3
+564	Project Scope and Change Control	INTERMEDIATE	khong	149000.00	52
+565	Project Procurement Management	INTERMEDIATE	khong	149000.00	52
+566	R for Data Analysts	BEGINNER	khong	149000.00	2
+567	Linear Regression and Linear Models	BEGINNER	khong	99000.00	2
+568	Linux and Mac Terminal Skills	BEGINNER	khong	149000.00	2
+569	Docker for Absolute Beginners	BEGINNER	khong	149000.00	46
+570	Git for Beginners	BEGINNER	co	0.00	46
+571	Bash for Beginners	BEGINNER	co	0.00	46
+572	Unit Testing with Vitest	INTERMEDIATE	khong	99000.00	1
+573	Svelte for Beginners	BEGINNER	khong	199000.00	1
+574	Modern Laravel Apps with Inertia.js	INTERMEDIATE	khong	249000.00	1
+575	CSS Essentials in Short Lessons	BEGINNER	co	0.00	1
