@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: false },
 
   images: {
+    // BUG THẬT (17/12/2026): Vercel Hobby hết hạn mức tối ưu ảnh trong tháng → mọi ảnh `next/image` chưa có
+    // trong bộ đệm trả 402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED (ảnh vỡ, chỉ hiện chữ alt) — gặp đầu tiên ở
+    // thẻ khóa học của chatbot Discovery. Tắt tối ưu để trình duyệt tải ảnh thẳng từ nguồn (YouTube/Backblaze
+    // đều đã có CDN), không phụ thuộc hạn mức Vercel nữa.
+    unoptimized: true,
     remotePatterns: [
       // Ảnh bìa khoá học và avatar nằm trên Backblaze B2 sau Cloudflare CDN
       { protocol: 'https', hostname: '*.backblazeb2.com' },
