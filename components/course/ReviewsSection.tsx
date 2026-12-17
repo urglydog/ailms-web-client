@@ -5,7 +5,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { StarRatingInput } from '@/components/ui/StarRatingInput';
 import { useCourseReviews, useCreateReview } from '@/hooks/useReviews';
 import { ApiError } from '@/lib/api/client';
-import { getCurrentRole } from '@/lib/auth/token';
+import { canUseLearnerFeatures } from '@/lib/auth/token';
 
 const AVATAR_COLORS = ['#0891B2', '#7C3AED', '#16A34A', '#EA580C', '#DB2777', '#0284C7'];
 
@@ -25,6 +25,10 @@ function formatDate(iso: string, locale: string): string {
  * Không kiểm tra "đã sở hữu khóa chưa" trước khi hiện form (tránh gọi thêm 1 API riêng
  * chỉ để kiểm tra) — cứ hiện form cho mọi Student đã đăng nhập, nếu BE từ chối vì chưa sở
  * hữu (BR-ENROLL-01) thì hiện thông báo lỗi ngay dưới form.
+ *
+ * BUG THẬT (17/12/2026): form trước đây chỉ hiện cho STUDENT, trong khi BE đã cho cả INSTRUCTOR
+ * đánh giá từ 20/09 (tài khoản lên Giảng viên vẫn học khóa đã mua) → giảng viên không thấy chỗ
+ * đánh giá. Dùng chung điều kiện `canUseLearnerFeatures()` với BE `hasAnyRole('STUDENT','INSTRUCTOR')`.
  */
 export function ReviewsSection({ courseId }: { courseId: number }) {
   const t = useTranslations('courseDetail.reviewsList');
@@ -40,7 +44,7 @@ export function ReviewsSection({ courseId }: { courseId: number }) {
     setIsMounted(true);
   }, []);
 
-  const isStudent = isMounted && getCurrentRole() === 'STUDENT';
+  const canReview = isMounted && canUseLearnerFeatures();
   const reviews = data?.content ?? [];
 
   const handleSubmit = (e: FormEvent) => {
@@ -60,7 +64,7 @@ export function ReviewsSection({ courseId }: { courseId: number }) {
 
   return (
     <div className="flex flex-col gap-5">
-      {isStudent && !submitted && (
+      {canReview && !submitted && (
         <form onSubmit={handleSubmit} className="card flex flex-col gap-3 p-5">
           <span className="font-display text-sm font-semibold text-ink">{t('writeTitle')}</span>
           <StarRatingInput value={rating} onChange={setRating} />
