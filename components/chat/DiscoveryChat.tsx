@@ -3,7 +3,9 @@
 import { TypingDots } from '@/components/ui/TypingDots';
 
 import { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { BookOpen } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
@@ -27,6 +29,8 @@ interface DiscoveryCourseCard {
   is_free: boolean;
   rating: number;
   level_label: string;
+  /** Ảnh bìa khóa học (17/12/2026); null khi khóa chưa có ảnh. */
+  thumbnail_url?: string | null;
 }
 
 interface DiscoveryChatResponse {
@@ -157,6 +161,13 @@ export function DiscoveryChat() {
                   <div className="mt-2 flex w-full max-w-full overflow-x-auto gap-3 pb-2 pt-1 no-scrollbar">
                     {msg.courses.map(c => (
                       <Link key={c.id} href={`/courses/${c.slug}`} className="min-w-[220px] max-w-[220px] flex-shrink-0 bg-surface-raised border border-line rounded-xl p-3 flex flex-col gap-2 no-underline hover:border-accent shadow-sm transition-colors">
+                        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-surface">
+                          {c.thumbnail_url ? (
+                            <Image src={c.thumbnail_url} alt={c.title} fill sizes="220px" className="object-cover" />
+                          ) : (
+                            <BookOpen className="h-6 w-6 text-ink-faint" aria-hidden />
+                          )}
+                        </div>
                         <span className="font-semibold text-sm line-clamp-2 text-ink">{c.title}</span>
                         <span className="text-xs text-ink-muted">GV. {c.instructor_name}</span>
                         <div className="flex items-center justify-between mt-auto pt-2 border-t border-line-soft">
